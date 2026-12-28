@@ -29,6 +29,7 @@ import { forgetOpened, initialOpened, replaceAddress, useOpened } from '../navig
 import { saysGone } from '../read-failure.ts';
 import { Masthead, SHORT_DATE } from '../ui.tsx';
 import { Icon } from '../icons.tsx';
+import { OW } from './owlery-styles.ts';
 // The ink pad's pure rules live in one file, shared with the family's note on the kitchen wall (wall/note/).
 import {
   beginInkGesture,
@@ -1639,17 +1640,17 @@ function ComposeView({
       <Masthead title="Enviar una carta" />
       <div className="pad">
         <button
-          className="ow-back"
+          className={OW.back}
           type="button"
           disabled={pending}
           onClick={() => sentAwaitingMailbox ? void retryMailbox() : back()}
         >
           {sentAwaitingMailbox ? 'Probar el buzón otra vez' : '← volver'}
         </button>
-        {beneath ? <p className="ow-error" role="status">{beneath}</p> : null}
+        {beneath ? <p className={OW.error} role="status">{beneath}</p> : null}
         <form className="card ow-compose" onSubmit={giveToOwl}>
-          <fieldset className="ow-fieldset" disabled={draftLocked}>
-            <legend className="label">¿Para quién?</legend>
+          <fieldset className={OW.fieldset} disabled={draftLocked}>
+            <legend className={OW.legend}>¿Para quién?</legend>
             <div className="ow-recipients">
               {recipients.map((person) => (
                 <button
@@ -1978,14 +1979,14 @@ function ComposeView({
             <b>Mamá y Papá pueden leer el correo.</b>{' '}
             Esa es la regla de la casa, dicha en voz alta — los búhos se guardan todo lo demás.
           </p>
-          {notice ? <p className="ow-error" aria-live="polite">{notice}</p> : null}
+          {notice ? <p className={OW.composeError} aria-live="polite">{notice}</p> : null}
           <button className="cta ow-compose-send" type="submit" disabled={!ready}>
             {sentAwaitingMailbox
               ? 'Probar el buzón otra vez'
               : recording ? 'Termina tu grabación primero' : `Dársela a ${mailbox.owl.name}`}
           </button>
         </form>
-        <p className="ow-quiet">
+        <p className={OW.quiet}>
           {mailbox.owl.name} tarda entre dos y diez minutos. Tiene sus mañas.
         </p>
       </div>
@@ -2049,21 +2050,21 @@ function LetterView({
         <h1 className="pvisually-hidden">Una carta</h1>
         <Masthead title="Una carta" />
         <div className="pad">
-          <button className="ow-back" type="button" onClick={back}>← volver</button>
-          <article className="ow-env">
-            <div className="ow-flap">
+          <button className={OW.back} type="button" onClick={back}>← volver</button>
+          <article className={OW.env}>
+            <div className={OW.flap}>
               <svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">
                 <path d="M0 0 L50 28 L100 0" />
               </svg>
-              <div className="ow-wax">{from.charAt(0).toUpperCase()}</div>
+              <div className={OW.flapWax}>{from.charAt(0).toUpperCase()}</div>
             </div>
-            <div className="ow-address">
-              <div className="ow-to">Para {me.name}</div>
-              <p className="ow-byline">de {from} · traída por {owleryCarrierName(letter.carried_by)}</p>
+            <div className={OW.address}>
+              <div className={OW.to}>Para {me.name}</div>
+              <p className={OW.byline}>de {from} · traída por {owleryCarrierName(letter.carried_by)}</p>
             </div>
-            {notice ? <p className="ow-error" aria-live="polite">{notice}</p> : null}
+            {notice ? <p className={OW.envError} aria-live="polite">{notice}</p> : null}
             <button
-              className="ow-seal-button ow-break-seal"
+              className={OW.breakSeal}
               type="button"
               disabled={pending}
               onClick={() => void breakSeal()}
@@ -2071,7 +2072,7 @@ function LetterView({
               Romper el sello ❧
             </button>
           </article>
-          <p className="ow-quiet">Esperó sellada hasta que llegaste.</p>
+          <p className={OW.quiet}>Esperó sellada hasta que llegaste.</p>
         </div>
       </main>
     );
@@ -2082,14 +2083,14 @@ function LetterView({
       <h1 className="pvisually-hidden">De {from}</h1>
       <Masthead title={`De ${from}`} />
       <div className="pad">
-        <button className="ow-back" type="button" onClick={back}>← volver</button>
+        <button className={OW.back} type="button" onClick={back}>← volver</button>
         {retry ? (
-          <p className="ow-error" role="status">
+          <p className={OW.error} role="status">
             Esta carta no se pudo leer de nuevo ahora; esta es la copia anterior.{' '}
-            <button className="ow-back" type="button" onClick={retry}>Intentar de nuevo</button>
+            <button className={OW.back} type="button" onClick={retry}>Intentar de nuevo</button>
           </p>
         ) : null}
-        <article className="card ow-open-letter">
+        <article className={OW.openLetter}>
           <LayeredLetter letter={opened} from={from} className="ow-open-parch" />
           {opened.voice ? <VoiceBlock from={from} voice={opened.voice} also /> : null}
           <div className="ow-postmark">
@@ -2097,14 +2098,14 @@ function LetterView({
             {postHour(opened.deliver_at)}
           </div>
           <button
-            className="ow-seal-button ow-reply"
+            className={OW.reply}
             type="button"
             onClick={() => sendBack(opened.sender)}
           >
             Enviar una de vuelta ❧
           </button>
         </article>
-        <p className="ow-quiet">Se guarda sola en tu cofre de recuerdos.</p>
+        <p className={OW.quiet}>Se guarda sola en tu cofre de recuerdos.</p>
       </div>
     </main>
   );
@@ -2181,11 +2182,11 @@ function ChestView({
       <h1 className="pvisually-hidden">El cofre de recuerdos</h1>
       <Masthead title="El cofre de recuerdos" sub={allLetters ? `${total} guardadas` : undefined} />
       <div className="pad">
-        <button className="ow-back" type="button" onClick={back}>← volver</button>
-        <nav className="ow-filters" aria-label="Filtrar el cofre de recuerdos">
+        <button className={OW.back} type="button" onClick={back}>← volver</button>
+        <nav className={OW.filters} aria-label="Filtrar el cofre de recuerdos">
           {filters.map((option) => (
             <button
-              className="ow-filter"
+              className={OW.filter}
               type="button"
               key={option.value || 'all'}
               aria-pressed={filter === option.value}
@@ -2196,17 +2197,17 @@ function ChestView({
             </button>
           ))}
         </nav>
-        {notice ? <p className="ow-error" aria-live="polite">{notice}</p> : null}
+        {notice ? <p className={OW.error} aria-live="polite">{notice}</p> : null}
         {letters === null ? (
-          <p className="ow-quiet">El cofre se está abriendo…</p>
+          <p className={OW.quiet}>El cofre se está abriendo…</p>
         ) : (
-          <div className="ow-chest">
+          <div className={OW.chest}>
             {letters.map((kept) => {
               const from = owlerySenderName(kept.sender, roster);
               const audience = owleryAudienceName(kept.audience, roster);
               return (
-                <article className="ow-chest-card" key={kept.id}>
-                  <div className="ow-chest-route">
+                <article className={OW.chestCard} key={kept.id}>
+                  <div className={OW.chestRoute}>
                     {kept.sender === me.id ? `Para ${audience}` : `De ${from}`}
                   </div>
                   <div className="ow-postmark">
@@ -2219,7 +2220,7 @@ function ChestView({
             })}
           </div>
         )}
-        <p className="ow-quiet">
+        <p className={OW.quiet}>
           {total} {total === 1 ? 'carta' : 'cartas'}. Este cofre solo crece.
         </p>
       </div>
@@ -2265,30 +2266,30 @@ function OutboxView({
       <h1 className="pvisually-hidden">Cartas enviadas</h1>
       <Masthead title="Cartas enviadas" sub={letters ? `${letters.length} enviadas` : undefined} />
       <div className="pad">
-        <button className="ow-back" type="button" onClick={back}>← volver</button>
+        <button className={OW.back} type="button" onClick={back}>← volver</button>
         {loading ? (
-          <p className="ow-quiet">Las cartas enviadas están reuniéndose…</p>
+          <p className={OW.quiet}>Las cartas enviadas están reuniéndose…</p>
         ) : error ? (
-          <div className="ow-column">
-            <p className="ow-error" aria-live="polite">{error}</p>
-            <button className="ow-back" type="button" onClick={retry}>Intentar de nuevo</button>
+          <div className={OW.column}>
+            <p className={OW.error} aria-live="polite">{error}</p>
+            <button className={OW.back} type="button" onClick={retry}>Intentar de nuevo</button>
           </div>
         ) : stale ? (
-          <div className="ow-column">
-            <p className="ow-error" aria-live="polite">Las cartas enviadas no se pudieron leer de nuevo ahora; estas son las anteriores.</p>
-            <button className="ow-back" type="button" onClick={retry}>Intentar de nuevo</button>
+          <div className={OW.column}>
+            <p className={OW.error} aria-live="polite">Las cartas enviadas no se pudieron leer de nuevo ahora; estas son las anteriores.</p>
+            <button className={OW.back} type="button" onClick={retry}>Intentar de nuevo</button>
           </div>
         ) : null}
         {loading || error ? null : letters?.length === 0 ? (
-          <p className="ow-quiet">Tu búho aún no ha enviado ninguna carta.</p>
+          <p className={OW.quiet}>Tu búho aún no ha enviado ninguna carta.</p>
         ) : letters ? (
-          <div className="ow-chest ow-outbox">
+          <div className={`${OW.chest} ow-outbox`}>
             {letters.map((letter) => {
               const audience = owleryAudienceName(letter.audience, roster);
               return (
-                <article className="ow-chest-card" key={letter.id}>
-                  <div className="ow-chest-route">Para {audience}</div>
-                  <div className="ow-outbox-status">{statusCopy(letter)}</div>
+                <article className={OW.chestCard} key={letter.id}>
+                  <div className={OW.chestRoute}>Para {audience}</div>
+                  <div className={OW.outboxStatus}>{statusCopy(letter)}</div>
                   <LayeredLetter letter={letter} from={me.name} className="ow-chest-parch" />
                   {letter.voice ? <VoiceBlock from={me.name} voice={letter.voice} /> : null}
                 </article>
@@ -2628,8 +2629,8 @@ export function Owlery({ me }: { me: Person }) {
         <h1 className="pvisually-hidden">Una carta</h1>
         <Masthead title="Una carta" />
         <div className="pad">
-          <button className="ow-back" type="button" onClick={backToMailbox}>← volver</button>
-          <p className={failed ? 'ow-error' : 'ow-quiet'} role="status">
+          <button className={OW.back} type="button" onClick={backToMailbox}>← volver</button>
+          <p className={failed ? OW.error : OW.quiet} role="status">
             {failed ? 'Esta carta no se pudo leer ahora.' : 'Abriendo la carta…'}
           </p>
           {failed ? <button className="cta" type="button" onClick={() => readLetter(failed)}>Intentar de nuevo</button> : null}
@@ -2681,13 +2682,13 @@ export function Owlery({ me }: { me: Person }) {
         <h1 className="pvisually-hidden">El Búho</h1>
         <Masthead title="El Búho" sub="primera visita" />
         <div className="pad">
-          <form className="card ow-claim" onSubmit={chooseOwl}>
-            <fieldset className="ow-fieldset">
-              <legend className="label">Elige tu búho</legend>
-              <div className="ow-grid">
+          <form className={OW.claim} onSubmit={chooseOwl}>
+            <fieldset className={OW.fieldset}>
+              <legend className={OW.legend}>Elige tu búho</legend>
+              <div className={OW.grid}>
                 {([1, 2, 3, 4] as const).map((option) => (
                   <button
-                    className="ow-pick"
+                    className={OW.pick}
                     type="button"
                     key={option}
                     aria-label={`Retrato de búho ${option}`}
@@ -2697,7 +2698,7 @@ export function Owlery({ me }: { me: Person }) {
                       setNotice(null);
                     }}
                   >
-                    <span className="ow-ring">
+                    <span className={OW.ring}>
                       <OwlPortrait portrait={option} />
                     </span>
                   </button>
@@ -2705,10 +2706,10 @@ export function Owlery({ me }: { me: Person }) {
               </div>
             </fieldset>
 
-            <label className="label ow-name-label" htmlFor="owl-name">¿Y su nombre?</label>
+            <label className={OW.nameLabel} htmlFor="owl-name">¿Y su nombre?</label>
             <input
               id="owl-name"
-              className="field"
+              className={OW.field}
               value={owlName}
               maxLength={40}
               autoComplete="off"
@@ -2717,13 +2718,13 @@ export function Owlery({ me }: { me: Person }) {
                 setNotice(null);
               }}
             />
-            <p className="ow-hint">Llevará todas las cartas que envíes. Elige bien.</p>
-            {notice ? <p className="ow-error" aria-live="polite">{notice}</p> : null}
-            <button className="cta ow-claim-button" type="submit" disabled={!owlName.trim() || pending}>
+            <p className={OW.hint}>Llevará todas las cartas que envíes. Elige bien.</p>
+            {notice ? <p className={OW.claimError} aria-live="polite">{notice}</p> : null}
+            <button className={OW.claimButton} type="submit" disabled={!owlName.trim() || pending}>
               Es mía ❧
             </button>
           </form>
-          <p className="ow-quiet">Puedes visitarla cuando quieras. A ella le gusta.</p>
+          <p className={OW.quiet}>Puedes visitarla cuando quieras. A ella le gusta.</p>
         </div>
       </main>
     );
@@ -2734,7 +2735,7 @@ export function Owlery({ me }: { me: Person }) {
       <main className="touch" aria-label={`El Búho de ${me.name}`}>
         <h1 className="pvisually-hidden">El Búho</h1>
         <Masthead title="El Búho" />
-        {notice ? <p className="ow-error ow-load-error" aria-live="polite">{notice}</p> : null}
+        {notice ? <p className={OW.loadError} aria-live="polite">{notice}</p> : null}
       </main>
     );
   }
@@ -2749,21 +2750,21 @@ export function Owlery({ me }: { me: Person }) {
     <main className="touch wide" aria-label={`El Búho de ${me.name}`}>
       <h1 className="pvisually-hidden">El Búho</h1>
       <Masthead title="El Búho" sub={SHORT_DATE(new Date())} />
-      <div className="pad ow-mailbox">
-        <div className="ow-column">
-          <section className="ow-owlrow" aria-label={`Estado de vuelo de ${mailbox.owl.name}`}>
-            <span className="ow-ring" data-care={owlRingState(mailbox.care)}>
+      <div className={`pad ${OW.mailbox}`}>
+        <div className={OW.column}>
+          <section className={OW.owlrow} aria-label={`Estado de vuelo de ${mailbox.owl.name}`}>
+            <span className={OW.ring} data-care={owlRingState(mailbox.care)}>
               <OwlPortrait portrait={mailbox.owl.portrait} />
               {mailbox.care?.hungry || mailbox.care?.ruffled ? (
-                <span className="ow-care-badge" aria-hidden="true">
+                <span className={OW.careBadge} aria-hidden="true">
                   {mailbox.care.hungry ? '🍖' : null}
                   {mailbox.care.ruffled ? '🪮' : null}
                 </span>
               ) : null}
             </span>
             <div>
-              <div className="ow-name">{mailbox.owl.name}</div>
-              <div className="ow-status">
+              <div className={OW.name}>{mailbox.owl.name}</div>
+              <div className={OW.status}>
                 {mailbox.owl_away ? (
                   <><b>Fuera</b> — llevando tu carta a {mailbox.flying_to}.</>
                 ) : (
@@ -2774,11 +2775,11 @@ export function Owlery({ me }: { me: Person }) {
           </section>
 
           {mailbox.care && cornerCopy ? (
-            <section className="ow-care card" aria-label={`El rincón de ${mailbox.owl.name}`}>
-              <p className="ow-care-status" aria-live="polite" aria-atomic="true">
+            <section className={OW.care} aria-label={`El rincón de ${mailbox.owl.name}`}>
+              <p className={OW.careStatus} aria-live="polite" aria-atomic="true">
                 {cornerCopy.status}
               </p>
-              <div className="ow-care-actions">
+              <div className={OW.careActions}>
                 <button
                   className="cta"
                   type="button"
@@ -2800,20 +2801,20 @@ export function Owlery({ me }: { me: Person }) {
                   {preening ? 'Acicalándola…' : 'Acicalar'}
                 </button>
               </div>
-              {notice ? <p className="ow-error" aria-live="polite">{notice}</p> : null}
-              {cornerCopy.small ? <p className="ow-care-note">{cornerCopy.small}</p> : null}
-              <p className="ow-care-jar">🫙 El tarro de premios está lleno — siempre lo está.</p>
-              <div className="ow-care-shelf">
-                <p className="label">Estantería de tesoros</p>
+              {notice ? <p className={OW.careError} aria-live="polite">{notice}</p> : null}
+              {cornerCopy.small ? <p className={`ow-care-note ${OW.careLine}`}>{cornerCopy.small}</p> : null}
+              <p className={`ow-care-jar ${OW.careLine}`}>🫙 El tarro de premios está lleno — siempre lo está.</p>
+              <div className={OW.shelf}>
+                <p className={OW.shelfLabel}>Estantería de tesoros</p>
                 {mailbox.care.trinkets.earned.length > 0 ? (
                   <ul
-                    className="ow-trinkets"
+                    className={OW.trinkets}
                     aria-label={`La estantería de tesoros de ${mailbox.owl.name}`}
                   >
                     {mailbox.care.trinkets.earned.map((trinket) => (
                       <li key={trinket.key}>
                         <span aria-hidden="true">{trinket.glyph}</span>
-                        <span className="ow-trinket-label">
+                        <span className={OW.trinketLabel}>
                           {trinket.label}
                           <small>a las {trinket.at} cartas</small>
                         </span>
@@ -2822,7 +2823,7 @@ export function Owlery({ me }: { me: Person }) {
                     {mailbox.care.trinkets.next ? (
                       <li className="ow-trinket-next">
                         <span aria-hidden="true">{mailbox.care.trinkets.next.trinket.glyph}</span>
-                        <span className="ow-trinket-label">
+                        <span className={OW.trinketLabel}>
                           {mailbox.care.trinkets.next.trinket.label} ·{' '}
                           {mailbox.care.trinkets.next.needs === 1
                             ? 'falta 1 carta'
@@ -2832,10 +2833,10 @@ export function Owlery({ me }: { me: Person }) {
                     ) : null}
                   </ul>
                 ) : (
-                  <p className="ow-care-first">Su primer tesoro llega a las 5 cartas.</p>
+                  <p className={`ow-care-first ${OW.careLine}`}>Su primer tesoro llega a las 5 cartas.</p>
                 )}
               </div>
-              <p className="ow-care-flights">
+              <p className={`ow-care-flights ${OW.careLine}`}>
                 {mailbox.owl.name} ha llevado {mailbox.care.flights} cartas
               </p>
             </section>
@@ -2843,10 +2844,10 @@ export function Owlery({ me }: { me: Person }) {
 
           {mailbox.owl_away ? (
             <>
-              <section className="ow-flight ow-outbound-flight" aria-label="Búho en vuelo">
+              <section className={OW.flightOut} aria-label="Búho en vuelo">
                 <FlyingOwl />
               </section>
-              <p className="ow-quiet">
+              <p className={OW.quiet}>
                 Estará en casa cuando se entregue la carta.<br />
                 Entonces podrás enviar la siguiente.
               </p>
@@ -2854,7 +2855,7 @@ export function Owlery({ me }: { me: Person }) {
           ) : null}
 
           {mailbox.flights_in > 0 ? (
-            <section className="ow-flight">
+            <section className={OW.flight}>
               <FlyingOwl />
               <div>
                 Un búho viene volando hacia ti…
@@ -2863,23 +2864,23 @@ export function Owlery({ me }: { me: Person }) {
             </section>
           ) : null}
 
-          <section className={mailbox.sealed.length === 0 ? 'card ow-inbox-empty' : undefined}>
+          <section className={mailbox.sealed.length === 0 ? OW.inboxEmpty : undefined}>
             <p className="label">Cartas selladas</p>
             {mailbox.sealed.length === 0 ? <p className="meta">—</p> : null}
-            <div className="ow-column">
+            <div className={OW.column}>
               {mailbox.sealed.map((letter) => {
                 const from = senderName(letter);
                 return (
-                  <article className="ow-post" key={letter.id}>
-                    <div className="ow-wax">{from.charAt(0).toUpperCase()}</div>
-                    <div className="ow-from">
-                      <div className="ow-name">De {from}</div>
-                      <div className="ow-when">
+                  <article className={OW.post} key={letter.id}>
+                    <div className={OW.wax}>{from.charAt(0).toUpperCase()}</div>
+                    <div className={OW.from}>
+                      <div className={OW.name}>De {from}</div>
+                      <div className={OW.when}>
                         llegó {letter.landed} · traída por {owleryCarrierName(letter.carried_by)}
                       </div>
                     </div>
                     <button
-                      className="ow-seal-button"
+                      className={OW.seal}
                       type="button"
                       onClick={() => {
                         setLetterWaiting(null);
@@ -2896,11 +2897,11 @@ export function Owlery({ me }: { me: Person }) {
           </section>
         </div>
 
-        <div className="ow-column">
+        <div className={OW.column}>
           {mailbox.broadcasts.length > 0 ? (
             <section>
               <p className="label">Para todos</p>
-              <div className="ow-column">
+              <div className={OW.column}>
                 {mailbox.broadcasts.map((letter) => {
                   const from = senderName(letter);
                   const layers = letterLayers(letter);
@@ -2939,9 +2940,9 @@ export function Owlery({ me }: { me: Person }) {
             </section>
           ) : null}
 
-          <div className="ow-actions">
+          <div className={OW.actions}>
             <button
-              className="cta ow-send"
+              className={OW.send}
               type="button"
               disabled={mailbox.owl_away}
               onClick={() => {
@@ -2952,19 +2953,19 @@ export function Owlery({ me }: { me: Person }) {
               ✒ Enviar una carta
             </button>
             {mailbox.owl_away ? (
-              <p className="ow-quiet">
+              <p className={OW.quiet}>
                 El botón espera contigo. Ese es todo el límite.
               </p>
             ) : null}
-            <div className="ow-secondary-actions">
-              <button className="cta ow-chest-button" type="button" onClick={() => setView('chest')}>
+            <div className={OW.secondary}>
+              <button className={OW.chestButton} type="button" onClick={() => setView('chest')}>
                 El cofre de recuerdos · {mailbox.chest_count}
               </button>
-              <button className="cta ow-chest-button" type="button" onClick={openOutbox}>
+              <button className={OW.chestButton} type="button" onClick={openOutbox}>
                 Cartas enviadas · {outbox === null ? '…' : outbox.length}
               </button>
             </div>
-            {outboxError ? <p className="ow-error" aria-live="polite">{outboxError}</p> : null}
+            {outboxError ? <p className={OW.error} aria-live="polite">{outboxError}</p> : null}
           </div>
         </div>
       </div>

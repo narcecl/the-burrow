@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, setSystemTime, test } from 'bun:test';
+import { OW } from '../client/src/screens/owlery-styles.ts';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -1623,16 +1624,10 @@ describe('owlery client surface contract', () => {
     expect(app).toContain("path === '/owlery'");
     expect(app).toContain('<Owlery me={me} />');
 
-    for (const selector of [
-      '.ow-owlrow',
-      '.ow-ring',
-      '.ow-flight',
-      '.ow-post',
-      '.ow-bcast',
-      '.ow-wax',
-    ]) {
-      expect(css).toContain(selector);
+    for (const [classes, hook] of [[OW.owlrow, 'ow-owlrow'], [OW.ring, 'ow-ring'], [OW.flight, 'ow-flight'], [OW.post, 'ow-post'], [OW.wax, 'ow-wax']] as const) {
+      expect(classes.split(' ')).toContain(hook);
     }
+    expect(css).toContain('.ow-bcast');
     expect(css).toContain('@keyframes ow-bob');
     expect(css).toContain('@media (min-width: 900px)');
   });
@@ -1640,31 +1635,20 @@ describe('owlery client surface contract', () => {
   test('Owlery CSS preserves the approved surface and action hierarchy', () => {
     const css = client('app.css');
 
-    expect(css).toContain('.ow-secondary-actions');
-    expect(css).toMatch(
-      /\.ow-outbox-status\s*\{[^}]*color:\s*var\(--ink-2\)[^}]*font-family:\s*var\(--hand\)/s,
-    );
-    expect(css).toMatch(
-      /\.ow-back:focus-visible\s*\{[^}]*outline:[^;}]*var\(--on-accent\)[^}]*\}/s,
-    );
-    expect(css).toMatch(
-      /\.ow-seal-button:focus-visible[\s\S]*?\{[^}]*outline:[^;}]*var\(--accent\)[^}]*\}/,
-    );
-    expect(css).toMatch(
-      /\.ow-seal-button\s*\{[^}]*border:[^;}]*var\(--accent\)[^}]*color:\s*var\(--accent-ink\)/s,
-    );
-    expect(css).toMatch(
-      /\.ow-send\s*\{[^}]*border:[^;}]*var\(--accent\)[^}]*box-shadow:\s*var\(--shadow\)/s,
-    );
-    expect(css).toMatch(
-      /\.ow-chest-button\s*\{[^}]*background-color:\s*transparent[^}]*color:\s*var\(--on-bg-2\)[^}]*border[^;}]*var\(--on-bg-3\)/s,
-    );
-    expect(css).toMatch(
-      /\.ow-claim\s*\{[^}]*background-color:\s*var\(--surface\)[^}]*background-image:\s*none/s,
-    );
-    expect(css).toMatch(
-      /\.ow-claim \.field\s*\{[^}]*margin-top:\s*0[^}]*padding:\s*11px 12px[^}]*background-color:\s*var\(--surface-2\)[^}]*border:\s*1px solid var\(--line-soft\)/s,
-    );
+    expect(OW.secondary).toContain('ow-secondary-actions');
+    expect(OW.outboxStatus).toContain('text-ink-2');
+    expect(OW.outboxStatus).toContain('font-hand');
+    expect(OW.back).toContain('focus-visible:outline-on-accent');
+    expect(OW.seal).toContain('focus-visible:outline-accent');
+    expect(OW.seal).toContain('[border:1px_solid_var(--accent)]');
+    expect(OW.seal).toContain('text-accent-ink');
+    expect(OW.send).toContain('[border:var(--border)_solid_var(--accent)]!');
+    expect(OW.send).toContain('[box-shadow:var(--shadow)]!');
+    expect(OW.chestButton).toContain('bg-transparent!');
+    expect(OW.chestButton).toContain('text-on-bg-2!');
+    expect(OW.chestButton).toContain('[border:var(--border)_solid_var(--on-bg-3)]!');
+    expect(OW.claim).toContain('[background:var(--surface)]!');
+    for (const part of ['mt-0!', 'px-3!', 'py-[11px]!', 'bg-surface-2!', '[border:1px_solid_var(--line-soft)]!']) expect(OW.field).toContain(part);
     expect(css).toMatch(
       /\.ow-voicepill\s*\{[^}]*display:\s*inline-flex[^}]*align-items:\s*center[^}]*gap:\s*8px[^}]*border:[^;}]*var\(--gold-ink\)[^}]*border-radius:\s*999px[^}]*padding:\s*7px 13px/s,
     );
@@ -1920,27 +1904,15 @@ describe('owlery client surface contract', () => {
   test('the remaining Owlery CSS covers the envelope, chest, and panel with the right ink scales', () => {
     const css = client('app.css');
 
-    for (const selector of [
-      '.ow-env',
-      '.ow-flap',
-      '.ow-open-letter',
-      '.ow-chest',
-      '.ow-chest-card',
-      '.ow-filter',
-      '.ow-panel-post',
-      '.ow-panel-flight',
-      '.ow-panel-broadcasts',
-    ]) {
+    for (const selector of ['.ow-panel-post', '.ow-panel-flight', '.ow-panel-broadcasts']) {
       expect(css).toContain(selector);
     }
-    expect(css).toMatch(
-      /\.ow-env\s*\{[^}]*background-color:\s*var\(--surface\)[^}]*color:\s*var\(--ink\)/s,
-    );
+    for (const [classes, hook] of [[OW.env, 'ow-env'], [OW.flap, 'ow-flap'], [OW.openLetter, 'ow-open-letter'], [OW.chest, 'ow-chest'], [OW.chestCard, 'ow-chest-card'], [OW.filter, 'ow-filter']] as const) {
+      expect(classes.split(' ')).toContain(hook);
+    }
+    for (const cream of [OW.env, OW.chestCard]) expect(cream.split(' ')).toEqual(expect.arrayContaining(['bg-surface', 'text-ink']));
     expect(css).toMatch(
       /\.ow-panel-post\s*\{[^}]*color:\s*var\(--on-bg-2\)/s,
-    );
-    expect(css).toMatch(
-      /\.ow-chest-card\s*\{[^}]*background-color:\s*var\(--surface\)[^}]*color:\s*var\(--ink\)/s,
     );
   });
 });

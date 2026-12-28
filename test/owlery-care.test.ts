@@ -1,3 +1,4 @@
+import { OW } from '../client/src/screens/owlery-styles.ts';
 import { afterAll, beforeAll, describe, expect, setSystemTime, spyOn, test } from 'bun:test';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -321,7 +322,7 @@ describe("her owl's corner", () => {
     const cssSource = readFileSync(new URL('../client/src/app.css', import.meta.url), 'utf8');
     const owleryStart = cssSource.indexOf('/* ── owlery:');
     const owleryEnd = cssSource.indexOf('/* ── The Quill', owleryStart);
-    const cornerStart = owlerySource.indexOf('<section className="ow-care card"');
+    const cornerStart = owlerySource.indexOf('<section className={OW.care}');
     const cornerEnd = owlerySource.indexOf('{mailbox.owl_away ?', cornerStart);
 
     expect(owlerySource.length).toBeGreaterThan(0);
@@ -337,30 +338,28 @@ describe("her owl's corner", () => {
     expect(cornerSource.length).toBeGreaterThan(0);
 
     expect(owlerySource).toContain('data-care={owlRingState(');
-    expect(owlerySource).toContain('className="ow-care-badge"');
-    expect(owlerySource).toContain('className="ow-care card"');
-    expect(owlerySource).toContain('className="ow-trinkets"');
+    expect(owlerySource).toContain('className={OW.careBadge}');
+    expect(owlerySource).toContain('className={OW.care}');
+    expect(owlerySource).toContain('className={OW.trinkets}');
     expect(owlerySource).toContain('🫙 El tarro de premios está lleno — siempre lo está.');
     expect(owlerySource).toContain('Su primer tesoro llega a las 5 cartas.');
     expect(owlerySource).not.toContain('<use ');
     expect(owlerySource.match(/<svg\b/g) ?? []).toHaveLength(6);
     expect(cornerSource).toContain(
-      '{notice ? <p className="ow-error" aria-live="polite">{notice}</p> : null}',
+      '{notice ? <p className={OW.careError} aria-live="polite">{notice}</p> : null}',
     );
 
     expect(apiSource).toContain("'/api/m/owlery/owl/feed'");
     expect(apiSource).toContain("'/api/m/owlery/owl/preen'");
     expect(apiSource).toContain('care: OwlCare | null');
 
-    expect(owleryCss).toContain('.ow-care');
-    expect(owleryCss).toContain('.ow-trinkets');
-    expect(owleryCss).toContain('.ow-trinket-next');
-    expect(owleryCss).toMatch(/\.ow-trinket-next\s*\{[^}]*opacity:\s*\.55/s);
-    expect(owleryCss).toContain('[data-care~="hungry"]');
-    expect(owleryCss).toMatch(/\.ow-owlrow\s*>\s*div\s*\{[^}]*min-width:\s*0/s);
-    expect(owleryCss).toMatch(/\.ow-name\s*\{[^}]*overflow-wrap:\s*anywhere/s);
-    expect(owleryCss).toMatch(/\.ow-care\s*\{[^}]*overflow-wrap:\s*anywhere/s);
-    expect(owleryCss).toMatch(/\.ow-care-actions\s+\.cta\s*\{[^}]*min-height:\s*44px/s);
+    expect(OW.care).toMatch(/^ow-care card /);
+    expect(OW.careActions).toContain('[&_.cta]:min-h-11!');
+    expect(OW.trinkets).toContain('[&>.ow-trinket-next]:opacity-55');
+    expect(OW.ring).toContain('data-[care~=hungry]:text-accent-ink');
+    expect(OW.owlrow).toContain('[&>div]:min-w-0');
+    expect(OW.name).toContain('wrap-anywhere');
+    expect(OW.care).toContain('wrap-anywhere');
     expect(owleryCss).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i);
     expect(owleryCss).not.toMatch(/transition\s*:[^;]*background/i);
     expect(owleryCss).not.toMatch(/transition\s*:[^;]*color/i);
@@ -373,9 +372,9 @@ describe("her owl's corner", () => {
     );
     const cssSource = readFileSync(new URL('../client/src/app.css', import.meta.url), 'utf8');
     const tokensSource = readFileSync(new URL('../design/tokens.css', import.meta.url), 'utf8');
-    const labelRule = cssSource.match(/\.ow-trinket-label\s*\{([^}]*)\}/)?.[1];
-    const metadataRule = cssSource.match(/\.ow-trinkets small\s*\{([^}]*)\}/)?.[1];
-    const nextRule = cssSource.match(/\.ow-trinket-next\s*\{([^}]*)\}/)?.[1];
+    const labelRule = OW.trinketLabel;
+    const metadataRule = OW.trinkets.split(' ').filter((c) => c.startsWith('[&_small]:')).join(' ');
+    const nextRule = OW.trinkets.split(' ').filter((c) => c.startsWith('[&>.ow-trinket-next]:')).join(' ');
     const cardGradient = cssSource.match(
       /\.card\s*\{[^}]*background-image:\s*linear-gradient\(180deg,\s*var\(--([a-z0-9-]+)\),\s*var\(--([a-z0-9-]+)\)\)/s,
     );
@@ -399,20 +398,14 @@ describe("her owl's corner", () => {
     expect(cardGradient, 'the card gradient exposes both token endpoints').toBeDefined();
     if (!labelRule || !metadataRule || !nextRule || !cardGradient) return;
 
-    expect(owlerySource.match(/className="ow-trinket-label"/g) ?? []).toHaveLength(2);
-    expect(labelRule).toMatch(/color:\s*var\(--ink\)/);
-    expect(labelRule).toMatch(/font-size:\s*19px/);
-    const labelWeight = Number(labelRule.match(/font-weight:\s*(\d+)/)?.[1]);
-    expect(labelWeight).toBeGreaterThanOrEqual(700);
-    expect(metadataRule).toMatch(/color:\s*var\(--ink-2\)/);
-    expect(metadataRule).toMatch(/font-size:\s*12px/);
-    expect(metadataRule).toMatch(/font-weight:\s*400/);
-    expect(cssSource).not.toMatch(/\.ow-trinkets li > span:last-child\s*\{/);
-    expect(labelRule + metadataRule + nextRule).not.toMatch(
-      /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i,
-    );
-
-    const opacity = Number(nextRule.match(/opacity:\s*([\d.]+)/)?.[1]);
+    expect(owlerySource.match(/className=\{OW\.trinketLabel\}/g) ?? []).toHaveLength(2);
+    expect(labelRule).toMatch(/(^| )text-ink( |$)/);
+    expect(labelRule).toContain('text-[19px]');
+    expect(labelRule).toContain('font-bold');
+    expect(metadataRule).toContain('[&_small]:text-ink-2');
+    expect(metadataRule).toContain('[&_small]:text-[12px]');
+    expect(metadataRule).toContain('[&_small]:font-normal');
+    const opacity = Number(nextRule.match(/opacity-(\d+)/)?.[1]) / 100;
     expect(opacity).toBe(0.55);
     const endpoints = cardGradient.slice(1);
     expect(endpoints).toEqual(['surface', 'surface-2']);

@@ -999,11 +999,6 @@ svg.perch-owl { width: 26px; height: 26px; color: var(--on-accent); }
      between the exit and its balance had 262, so it broke onto two lines.
      (0,3,0)+ so it outranks guided.css's (0,2,0) padding resets; the
      container's own top padding gives way to the inset row, as .main's does. */
-  
-  
-  
-  
-  
 }
 
 .side-foot { flex: none; margin-top: auto; padding-top: var(--sp-4); }
@@ -2421,223 +2416,10 @@ body > .tasks-family-modal > .tasks-overlay {
 
 /* ── owlery: mailbox + first-visit foundation ───────────────── */
 
-.ow-mailbox {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 16px;
-  align-items: start;
-}
-.ow-column {
-  display: grid;
-  gap: 12px;
-  align-content: start;
-}
-
-.ow-owlrow {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  padding: 11px 14px;
-  background-color: var(--surface);
-  border: var(--border) solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  color: var(--ink);
-}
-.ow-owlrow > div { min-width: 0; }
-.ow-ring {
-  position: relative;
-  width: 56px;
-  height: 56px;
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: var(--surface-2);
-  border: 2px solid var(--line);
-  border-radius: 50%;
-  box-shadow:
-    inset 0 0 0 3px var(--surface),
-    inset 0 0 0 4px var(--line-soft);
-  color: var(--gold-ink);
-}
-.ow-ring svg { width: 40px; height: 40px; }
-.ow-ring[data-care~="hungry"] { color: var(--accent-ink); }
-.ow-ring[data-care~="ruffled"] svg { transform: rotate(-6deg); }
-.ow-care-badge {
-  position: absolute;
-  right: -5px;
-  bottom: -4px;
-  display: grid;
-  min-width: 18px;
-  min-height: 18px;
-  padding: 2px;
-  place-items: center;
-  background-color: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  font-size: 12px;
-  line-height: 1;
-}
-.ow-name {
-  overflow-wrap: anywhere;
-  color: var(--ink);
-  font-family: var(--display);
-  font-size: 18px;
-}
-.ow-status { font-size: 12px; color: var(--ink-2); }
-.ow-status b { color: var(--gold-ink); font-weight: 400; }
-
-.ow-care {
-  display: grid;
-  min-width: 0;
-  gap: 10px;
-  color: var(--ink-2);
-  overflow-wrap: anywhere;
-}
-.ow-care-status {
-  margin: 0;
-  color: var(--ink-2);
-  font-family: var(--display);
-  font-size: 16px;
-  line-height: 1.35;
-}
-.ow-care .ow-error { margin: 0; color: var(--ink-2); }
-.ow-care-actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-.ow-care-actions .cta {
-  min-width: 0;
-  min-height: 44px;
-}
-.ow-care-actions .cta:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-.ow-care-note,
-.ow-care-jar,
-.ow-care-first,
-.ow-care-flights {
-  margin: 0;
-  color: var(--ink-2);
-  font-size: 12px;
-  line-height: 1.45;
-}
-.ow-care-shelf { min-width: 0; }
-.ow-care-shelf .label { color: var(--ink-2); }
-.ow-trinkets {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.ow-trinkets li {
-  display: flex;
-  flex: 1 1 148px;
-  align-items: center;
-  min-width: 44px;
-  min-height: 44px;
-  max-width: 100%;
-  gap: 8px;
-  padding: 7px 9px;
-  border: 1px solid var(--line-soft);
-  color: var(--ink-2);
-  font-size: 12px;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-}
-.ow-trinket-label {
-  color: var(--ink);
-  font-size: 19px;
-  font-weight: 700;
-}
-.ow-trinkets small {
-  display: block;
-  color: var(--ink-2);
-  font-size: 12px;
-  font-weight: 400;
-}
-.ow-trinket-next { opacity: .55; border-style: dashed; }
-
-.ow-flight {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  padding: 12px 14px;
-  border: 1px dashed var(--on-bg-3);
-  border-radius: var(--radius);
-  color: var(--on-bg-2);
-  font-size: 13.5px;
-  line-height: 1.45;
-}
-.ow-flight .ow-fly {
-  width: 62px;
-  flex: 0 0 auto;
-  color: var(--on-accent);
-  animation: ow-bob 2.8s ease-in-out infinite;
-}
-.ow-outbound-flight {
-  justify-content: center;
-  padding: 26px 14px;
-}
-.ow-outbound-flight .ow-fly { width: 84px; }
-.ow-flight span { display: block; color: var(--on-bg-3); font-size: 12px; }
 @keyframes ow-bob {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-5px); }
 }
-
-.ow-post {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  background-color: var(--surface);
-  border: var(--border) solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  color: var(--ink);
-}
-.ow-from { flex: 1 1 auto; min-width: 0; }
-.ow-when { color: var(--ink-2); font-size: 12px; }
-.ow-wax {
-  width: 36px;
-  height: 36px;
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background:
-    radial-gradient(circle at 34% 28%, var(--wax-hi), transparent 42%),
-    radial-gradient(circle at 70% 80%, var(--wax-lo), transparent 58%),
-    var(--accent);
-  border-radius: 47% 53% 50% 50% / 52% 46% 54% 48%;
-  box-shadow: 0 2px 3px var(--wax-lo), inset 0 0 0 2px var(--wax-lo);
-  color: var(--surface);
-  font-family: var(--display);
-  font-size: 15px;
-}
-.ow-seal-button {
-  flex: 0 0 auto;
-  padding: 7px 12px;
-  cursor: pointer;
-  background-color: transparent;
-  border: 1px solid var(--accent);
-  border-radius: var(--radius-sm);
-  color: var(--accent-ink);
-  font-family: var(--display);
-  font-size: 11px;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-}
-.ow-seal-button:focus-visible,
-.ow-pick:focus-visible,
-.ow-claim-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.ow-back:focus-visible { outline: 2px solid var(--on-accent); outline-offset: 2px; }
 
 .ow-bcast {
   background-color: var(--surface-2);
@@ -2750,111 +2532,6 @@ body > .tasks-family-modal > .tasks-overlay {
   text-transform: uppercase;
   opacity: .85;
 }
-
-.ow-actions { display: grid; gap: 10px; }
-.ow-send {
-  border: var(--border) solid var(--accent);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-}
-.ow-chest-button {
-  background-color: transparent;
-  color: var(--on-bg-2);
-  border: var(--border) solid var(--on-bg-3);
-  box-shadow: none;
-}
-.ow-secondary-actions {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 10px;
-}
-.ow-inbox-empty { margin: 0; }
-.ow-inbox-empty .meta { margin: 0; text-align: center; }
-
-/* Desk pass (2026-10-31), lane 2c: the Owlery mailbox at desk width only. */
-@media (min-width: 1100px) {
-  /* D-22: the mailbox's pieces flow through two balanced columns in their
-     reading order (the owl, her corner, the sealed letters, the post desk),
-     so neither column ends hundreds of pixels above the other. The left
-     column's wrapper is a plain div; its pieces become the flow's items. */
-  .ow-mailbox { display: block; columns: 2; column-gap: 16px; }
-  .ow-mailbox > .ow-column:first-child { display: contents; }
-  .ow-mailbox > .ow-column:first-child > *,
-  .ow-mailbox > .ow-column:last-child { break-inside: avoid; margin: 0 0 12px; }
-
-  /* D-30: the owl's row takes the house card padding. */
-  .ow-owlrow { padding: var(--card-padding); }
-
-  /* D-23: every trinket row is one height. The next trinket's count stays in
-     its 19 px bold name (the dimmed tile keeps large-text contrast, pinned by
-     test/owlery-care.test.ts), so the rows share the tallest tile's height. */
-  .ow-trinkets { grid-auto-rows: 1fr; }
-}
-/* D-24: an empty mailbox reads as the house empty state (.card.empty): its
-   label and its dash centred together, the card frame kept. At every width
-   since the 2026-11-01 phone pass (D-09), with the desk's exact value. */
-.ow-inbox-empty { text-align: center; }
-.ow-quiet {
-  margin: 0;
-  padding: 4px 8px 2px;
-  color: var(--on-bg-3);
-  font-size: 12.5px;
-  line-height: 1.45;
-  text-align: center;
-}
-.ow-back {
-  padding: 9px 12px;
-  cursor: pointer;
-  background-color: transparent;
-  border: 1px solid var(--on-bg-3);
-  border-radius: var(--radius-sm);
-  color: var(--on-bg-2);
-  font-family: var(--display);
-  font-size: 11px;
-  letter-spacing: .18em;
-  text-transform: uppercase;
-}
-.ow-load-error { padding: 0 20px; text-align: center; }
-.ow-error { color: var(--on-accent); font-size: 12px; }
-
-.ow-claim {
-  padding: 18px;
-  background-color: var(--surface);
-  background-image: none;
-  color: var(--ink);
-}
-.ow-claim .label { color: var(--ink-2); }
-.ow-claim .field {
-  margin-top: 0;
-  padding: 11px 12px;
-  background-color: var(--surface-2);
-  border: 1px solid var(--line-soft);
-  border-radius: var(--radius-sm);
-  font-size: 15px;
-}
-.ow-fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
-.ow-fieldset .label { padding: 0; }
-.ow-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
-.ow-pick {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 7px;
-  padding: 11px 4px 9px;
-  cursor: pointer;
-  background-color: transparent;
-  border: 1px solid var(--line-soft);
-  border-radius: var(--radius-sm);
-}
-.ow-pick[aria-pressed='true'] {
-  padding: 10px 3px 8px;
-  background-color: var(--surface-2);
-  border: 2px solid var(--accent);
-}
-.ow-name-label { display: block; margin-top: 20px; }
-.ow-hint { margin: 9px 0 0; color: var(--ink-2); font-size: 12px; line-height: 1.45; }
-.ow-claim .ow-error { color: var(--accent-ink); }
-.ow-claim-button { margin-top: 18px; }
 
 .ow-compose {
   display: grid;
@@ -3036,7 +2713,7 @@ body > .tasks-family-modal > .tasks-overlay {
   line-height: 1.45;
 }
 .ow-disclosure b { color: var(--accent-ink); font-weight: 400; }
-.ow-compose .ow-error { margin: 0; color: var(--accent-ink); }
+
 .ow-compose-send {
   border: var(--border) solid var(--accent);
   border-radius: var(--radius);
@@ -3050,61 +2727,6 @@ body > .tasks-family-modal > .tasks-overlay {
 .ow-voice-discard:focus-visible,
 .ow-compose-send:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.ow-env {
-  margin-top: 14px;
-  padding: 0 16px 18px;
-  overflow: hidden;
-  background-color: var(--surface);
-  border: var(--border) solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  color: var(--ink);
-}
-.ow-flap {
-  position: relative;
-  height: 84px;
-  margin: 0 -16px;
-  background-color: var(--surface-2);
-  border-bottom: 1px solid var(--line-soft);
-}
-.ow-flap svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.ow-flap path {
-  fill: none;
-  stroke: var(--line-soft);
-  stroke-width: 1.4;
-  vector-effect: non-scaling-stroke;
-}
-.ow-flap .ow-wax {
-  position: absolute;
-  left: 50%;
-  bottom: -23px;
-  z-index: 2;
-  width: 46px;
-  height: 46px;
-  transform: translateX(-50%) rotate(-4deg);
-  font-size: 19px;
-}
-.ow-address { margin-top: 36px; text-align: center; }
-.ow-to { color: var(--ink); font-family: var(--display); font-size: 25px; }
-.ow-byline { margin: 5px 0 14px; color: var(--ink-2); font-size: 12px; }
-.ow-env .ow-error { margin: 0 0 10px; color: var(--accent-ink); text-align: center; }
-.ow-break-seal {
-  width: 100%;
-  padding: 14px;
-  background-color: var(--accent);
-  color: var(--surface);
-  font-size: 12px;
-}
-
-.ow-open-letter {
-  display: grid;
-  gap: 14px;
-  margin-top: 14px;
-  padding: 18px;
-  background-color: var(--surface);
-  background-image: none;
-  color: var(--ink);
-}
 .ow-open-parch,
 .ow-chest-parch {
   position: relative;
@@ -3121,67 +2743,7 @@ body > .tasks-family-modal > .tasks-overlay {
 }
 .ow-open-letter .ow-voiceblock,
 .ow-chest-card .ow-voiceblock { margin: 0; }
-.ow-reply {
-  width: 100%;
-  padding: 14px;
-  background-color: var(--accent);
-  color: var(--surface);
-  font-size: 12px;
-}
 
-.ow-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  margin: 14px 0;
-}
-.ow-filter {
-  padding: 8px 12px;
-  cursor: pointer;
-  background-color: transparent;
-  border: 1px solid var(--on-bg-3);
-  border-radius: var(--radius-sm);
-  color: var(--on-bg-2);
-  font-family: var(--display);
-  font-size: 11px;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-}
-.ow-filter[aria-pressed='true'] {
-  background-color: var(--surface);
-  border-color: var(--line);
-  color: var(--accent-ink);
-}
-.ow-filter:disabled { cursor: default; opacity: .55; }
-.ow-chest {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 14px;
-  align-items: start;
-}
-.ow-chest-card {
-  display: grid;
-  gap: 11px;
-  padding: 15px 16px;
-  background-color: var(--surface);
-  border: var(--border) solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  color: var(--ink);
-}
-.ow-chest-route {
-  color: var(--ink-2);
-  font-family: var(--display);
-  font-size: 11px;
-  letter-spacing: .18em;
-  text-transform: uppercase;
-}
-.ow-outbox-status {
-  color: var(--ink-2);
-  font-family: var(--hand);
-  font-size: 17px;
-  line-height: 1.4;
-}
 .ow-chest-parch { min-height: 108px; }
 .ow-chest-card .ow-postmark { margin-bottom: 1px; }
 
@@ -3236,11 +2798,6 @@ body > .tasks-family-modal > .tasks-overlay {
   font-size: 14px;
   text-align: center;
 }
-.ow-filter:focus-visible,
-.ow-break-seal:focus-visible,
-.ow-reply:focus-visible { outline: 2px solid var(--on-accent); outline-offset: 2px; }
-.ow-env .ow-break-seal:focus-visible,
-.ow-open-letter .ow-reply:focus-visible { outline-color: var(--accent); }
 
 /* ── The Quill ─────────────────────────────────────────────────────────────
    The passage, copy surface, Home arrival and Keeper records paint cream, so
@@ -3757,16 +3314,7 @@ body > .tasks-family-modal > .tasks-overlay {
 }
 
 @media (min-width: 900px) {
-  .ow-mailbox, .ow-chest { grid-template-columns: 1fr 1fr; }
-  
-  
-  
-  
-  
   .ad-bulk-deck { grid-template-columns: minmax(0, 1fr) minmax(220px, auto); }
-  
-  
-  
   .ad-dial-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ad-dial-pair > .ad-dial:first-child { padding-right: 20px; }
   .ad-dial-pair > .ad-dial + .ad-dial {
@@ -3777,7 +3325,6 @@ body > .tasks-family-modal > .tasks-overlay {
 }
 
 @media (max-width: 620px) {
-  
   .rm-growing-passages li,
   .ad-ladder-rungs li { grid-template-columns: minmax(0, 1fr); }
   .ad-ladder-passage > header { display: grid; }
@@ -3786,7 +3333,6 @@ body > .tasks-family-modal > .tasks-overlay {
   .ad-ladder-rungs small { text-align: left; }
   .ad-quill-record-head { display: grid; }
   .ad-quill-reps li { grid-template-columns: 1fr 1fr; }
-  
 }
 
 /* ---------------- The Illuminator ----------------
@@ -4264,7 +3810,6 @@ body > .tasks-family-modal > .tasks-overlay {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ow-flight .ow-fly,
   .ow-panel-flight .ow-fly { animation: none; }
 }
 
@@ -4274,27 +3819,18 @@ body > .tasks-family-modal > .tasks-overlay {
 @media (min-width: 1100px) {
   /* E-07: twelve areas as equal tiles in full rows (two rows of six, or three
      of four where the frame is narrower), never a stray tile on its own row. */
-  
   @media (min-width: 1340px) {
-    
   }
-  
   /* E-08: the tile's words sit in its middle; the note keeps no reserved line. */
-  
-  
   /* E-27: the chosen area wears the shared selected look (.seg): the double
      gold keyline and a bold, underlined name; its note is not underlined. The
      2 px of extra keyline come out of the padding, so nothing shifts. */
-  
-  
 
   /* E-22: a card's small label sits 8 px over its title wherever the two are
      the card's own children (Whole-shelf actions had 22 px). */
-  
 
   /* E-25: main actions are sized by their words and start on the left, as in
      every other area (Quill's two and Keys' Mint were full-width bars). */
-  
   .ad-page form.ad-card > .ad-button { justify-self: start; }
 
   /* E-24: a field for a one-to-three digit number is sized for its number,
@@ -4306,8 +3842,6 @@ body > .tasks-family-modal > .tasks-overlay {
   /* E-29: seven lighter-day tiles in one row of seven. */
   .ad-page .ad-dial .days { grid-template-columns: repeat(7, minmax(0, 1fr)); }
   /* E-16: the audit log's columns stand under the filter row's fields. */
-  
-  
 
   /* E-01: a spell's five parts get a row of their own across the whole
      spellbook (glyph, name, audience, place), its four buttons on the line
@@ -4504,20 +4038,11 @@ body > .tasks-family-modal > .tasks-overlay {
   /* D-12: one red button. Send is the shared .cta, as Feed and Preen are (no
      keyline, the small radius, 45 px); the outlined chest buttons are the same
      45 px with the quiet 1 px keyline every outlined button wears. */
-  .ow-send,
   .ow-compose-send { border: 0; border-radius: var(--radius-sm); box-shadow: none; }
-  .ow-chest-button { border-width: 1px; padding-block: 13px; }
   /* D-16: the compose tools, the chest's filters and the way back reach the
      44 px tap floor like every other control on the page. */
-  .ow-tool,
-  .ow-filter,
-  .ow-back { min-height: 44px; }
-  /* D-17: the chest's filters are two equal columns, so no chip is left on a
-     row of its own. */
-  .ow-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  /* D-10: the next trinket takes the shelf's full width, so its one line is
-     not folded into a half-row three lines tall beside the earned ones. */
-  .ow-trinkets > .ow-trinket-next { grid-column: 1 / -1; }
+  .ow-tool { min-height: 44px; }
+
 
   /* ── Family ── */
   /* A-14: the way back is the shared .back: 13 px display type in its quiet
@@ -4535,33 +4060,25 @@ body > .tasks-family-modal > .tasks-overlay {
   /* ── the Map's chrome (its floor art, hotspots and markers are untouched) ── */
   /* G01/D-04: the Map's frame takes the page gutter, so its head and floor
      switch start on every other page's edge. The floor scales with it. */
-  
   /* D-02: a stuck floor switch sits under the status-bar inset, never under
      the clock and battery. */
-  
   /* D-13: the presents line wraps at its words; balancing it broke the line
      before a separator dot. */
-  
 
   /* ── the Keeper's Desk ── */
   /* E-16 and G08: an area's label, title and head button start on the cards'
      edge; the heads' 2 px inset is gone. */
-  
   /* E-07: every area head reads the same: its small label in the one label
      ink, its intro line at 13 px like Family activity's. */
-  
   .ad-page :is(.training-keeper-intro, .bread-keeper-intro) { font-size: 13px; line-height: 1.5; }
   /* E-04: the area switcher shows part of its third tile, so the areas past
      the edge are evident. */
-  
   /* E-10: a row of actions fills its card: one button spans it, two or three
      share it, so stacked buttons end on one right edge (the house's phone
      form, as Assign, Save dial and Mint this key already are). */
-  
   .ad-page .ad-dial > .ad-button { justify-self: stretch; width: 100%; }
   /* E-11: the Guests roster's empty line is the card's own centred line,
      without a second padded block around it. */
-  
   /* E-12: a person's sign-in line and a key's scope never strand one word on
      a line of its own. */
   .ad-page :is(.ad-person-copy small, .ad-scopes label) { text-wrap: pretty; }
@@ -4589,7 +4106,6 @@ body > .tasks-family-modal > .tasks-overlay {
      first starts. */
   .ad-page .ad-quill-record:last-child,
   .ad-page .ad-quill-record:last-child .ad-quill-reps li:last-child { padding-bottom: 0; }
-  
   /* E-03: the family table's scroll edge is visible: a soft shade marks each
      side where more columns wait, and clears when that side is reached. The
      shade is the quiet face (--surface-3), so the card ink over it still
