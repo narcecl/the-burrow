@@ -13,7 +13,7 @@
  * pages a day too full even so (day-sheet.ts).
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import type { MapWeather } from '../../api.ts';
+import type { WallWeather } from '../../api.ts';
 import { EventPeople } from '../people/EventPeople.tsx';
 import { EventRings } from '../people/EventRings.tsx';
 import { facesChosen, useWallPeople } from '../people/faces.tsx';
@@ -185,7 +185,7 @@ function Week({ week, model, shown, longName, onOpen, showQuiet, weather, now }:
   onOpen: (day: string) => void;
   showQuiet: boolean;
   /** The panel's weather: each coming day's tile carries its forecast (run ISA wall-kit ISC-31). */
-  weather?: MapWeather;
+  weather?: WallWeather;
   now: number;
 }) {
   const mark = workMark(model.work);
@@ -240,7 +240,7 @@ function Week({ week, model, shown, longName, onOpen, showQuiet, weather, now }:
 export function WallMonth({ model, data, kept, failed, now, visible, weather }: {
   model: MonthModel;
   /** The panel's weather, for each coming day's forecast (run ISA wall-kit ISC-31); absent, none is drawn. */
-  weather?: MapWeather;
+  weather?: WallWeather;
   data: WallCalendarMonth | null;
   kept: KeptWindow | null;
   /** The newest read of this month failed: what is drawn is what the wall last held. */

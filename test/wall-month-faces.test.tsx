@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import type { CalendarFeed, MapWeather, WallPerson } from '../client/src/api.ts';
+import type { CalendarFeed, WallPerson, WallWeather } from '../client/src/api.ts';
 import { WallFacesProvider } from '../client/src/wall/people/faces.tsx';
 import { buildMonth, dayCard, type WallCalendarMonth, type WallMonthEvent } from '../client/src/wall/views/month.ts';
 import { WallDaySheet, WallMonth } from '../client/src/wall/views/WallMonth.tsx';
@@ -37,14 +37,14 @@ const DATA: WallCalendarMonth = {
   month: '2026-11', today: '2026-11-24', now: new Date(NOW).toISOString(), tz: 'America/Chicago', grid: { from: '2026-11-01', to: '2026-12-05' },
   kept: { from: '2026-10-25', to: '2027-01-23' }, events: EVENTS, work_label: 'Papa', synced_at: new Date(NOW - 60_000).toISOString(), stale: false, feeds: FEEDS,
 };
-const WEATHER: MapWeather = {
+const WEATHER: WallWeather = {
   now: null,
   forecast: [{ day: '2026-11-24', condition: 'cloudy', high: 60, low: 47 }, { day: '2026-11-25', condition: 'rainy', high: 54, low: 45 }, { day: '2026-11-23', condition: 'sunny', high: 70, low: 50 }],
   forecast_at: new Date(NOW - 20 * 60_000).toISOString(),
 };
 const withFaces = (node: ReactNode, people: WallPerson[] = PEOPLE) => renderToStaticMarkup(createElement(WallFacesProvider, { people, children: node }));
 const model = buildMonth({ cursor: { year: 2026, month: 10 }, data: DATA, kept: DATA.kept, now: NOW, failed: false });
-const month = (people: WallPerson[], weather?: MapWeather) => withFaces(createElement(WallMonth, { model, data: DATA, kept: DATA.kept, failed: false, now: NOW, visible: false, weather }), people);
+const month = (people: WallPerson[], weather?: WallWeather) => withFaces(createElement(WallMonth, { model, data: DATA, kept: DATA.kept, failed: false, now: NOW, visible: false, weather }), people);
 const tile = (html: string, day: string) => {
   const from = html.indexOf(`data-month-day="${day}"`);
   return html.slice(from, html.indexOf('</button>', from));

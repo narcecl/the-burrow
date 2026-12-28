@@ -58,14 +58,14 @@ describe('keeper desk client policy', () => {
       { scope: 'core:write', label: 'The Burrow (core) — write' },
       { scope: 'scriptorium:read', label: 'The Remembrall — read' },
       { scope: 'scriptorium:write', label: 'The Remembrall — write' },
-      { scope: 'map:read', label: "Marauder's Map — read" },
-      { scope: 'map:write', label: "Marauder's Map — write" },
+      { scope: 'owlery:read', label: 'The Owlery — read' },
+      { scope: 'owlery:write', label: 'The Owlery — write' },
       { scope: 'retired:read', label: 'Retired — read' },
     ];
 
     expect(guestModuleOptions(options)).toEqual([
       { id: 'scriptorium', label: 'The Remembrall' },
-      { id: 'map', label: "Marauder's Map" },
+      { id: 'owlery', label: 'The Owlery' },
     ]);
   });
 

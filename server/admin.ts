@@ -41,7 +41,6 @@ export type ActivityWeek = {
   minutes: number;
   letters: number;
   copywork: number;
-  map: number;
   other: number;
 };
 
@@ -66,7 +65,7 @@ export type ActivityLogItem = {
   user_id: string;
   name: string;
   glyph: string;
-  feature: 'memory' | 'letters' | 'copywork' | 'map' | 'other';
+  feature: 'memory' | 'letters' | 'copywork' | 'other';
   what: string;
 };
 
@@ -82,7 +81,6 @@ const EMPTY_COUNTS = {
   minutes: 0,
   letters: 0,
   copywork: 0,
-  map: 0,
   other: 0,
 };
 
@@ -190,8 +188,7 @@ export function activityOverview(
     if (ignoredAuditAction(row.action)) continue;
     const week = weekFor(row.user_id, row.at);
     if (!week) continue;
-    if (row.action.startsWith('map.')) week.map++;
-    else week.other++;
+    week.other++;
   }
 
   for (const person of people) {
@@ -201,7 +198,6 @@ export function activityOverview(
       person.totals.minutes += week.minutes;
       person.totals.letters += week.letters;
       person.totals.copywork += week.copywork;
-      person.totals.map += week.map;
       person.totals.other += week.other;
     }
     person.totals.minutes = Math.round(person.totals.minutes * 100) / 100;
@@ -226,8 +222,6 @@ function entityWords(target: string | null): string {
 }
 
 function auditWords(action: string, target: string | null): string {
-  if (action === 'map.toggle') return `toggled the ${entityWords(target)}`;
-  if (action === 'map.media') return `used the ${entityWords(target)}`;
   if (action === 'session.login') return 'signed in';
   if (action === 'session.logout') return 'signed out';
   if (action.startsWith('scriptorium.')) return 'tended The Remembrall';
@@ -320,7 +314,7 @@ export function activityLog(
         user_id: row.user_id,
         name: row.name,
         glyph: row.glyph,
-        feature: row.action.startsWith('map.') ? 'map' as const : 'other' as const,
+        feature: 'other' as const,
         what: auditWords(row.action, row.target),
       })),
   );
@@ -424,7 +418,6 @@ function scopeOptions() {
   labels.set('music:keeper', "Music · home speakers (acts for a Keeper)");
   labels.set('pensieve:keeper', "Pensieve · who is who in the photos (acts for a Keeper)");
   labels.set('tasks:keeper', "Tasks · keeper's desk (acts for a Keeper); never Burrow Koin's gifts, takes, prices or approvals, what a task pays, who earns, the shape of a paying task or a PIN: those are a parent's on a phone");
-  labels.set('map:keeper', "The Marauder's Map · keeper's desk (acts for a Keeper)");
   labels.set('house:keeper', "The House · keeper's desk (acts for a Keeper)");
   return mintableScopes().map((scope) => ({
     scope, label: labels.get(scope)!, family_only: FAMILY_ONLY_MODULES.has(scope.split(':')[0]),

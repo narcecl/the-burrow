@@ -3,7 +3,7 @@
  * board owns the shell and the home board, views owns what the doors open,
  * pat owns her presence. Every lane carries this file word for word.
  */
-import type { api, MapDevice } from '../api.ts';
+import type { api } from '../api.ts';
 
 export const WALL_W = 1920;
 export const WALL_H = 1080;
@@ -17,9 +17,9 @@ export const WALL_H = 1080;
  * opened from the note on the home board, so the wall never reloads under a
  * hand that is writing.
  */
-export type WallView = 'home' | 'day' | 'family' | 'house' | 'memories' | 'note';
-/** The three doors the dock opens, named, so a new view is never a door by accident. */
-export type WallDoor = 'day' | 'family' | 'house';
+export type WallView = 'home' | 'day' | 'family' | 'memories' | 'note';
+/** The two doors the dock opens, named, so a new view is never a door by accident. */
+export type WallDoor = 'day' | 'family';
 
 /** What GET /api/panel answers. */
 export type WallPanel = Awaited<ReturnType<typeof api.panel>>;
@@ -29,7 +29,6 @@ export const WALL_DOCK = [
   { id: 'day', label: 'THE DAY', sub: 'calendar · photos' },
   { id: 'family', label: 'FAMILY', sub: 'tasks · verses' },
   { id: 'pat', label: 'PAT', sub: 'say "Hey Pat" or tap' },
-  { id: 'house', label: 'THE HOUSE', sub: 'the Map · lights · spells' },
 ] as const;
 
 /** Where each /api/panel block is shown: the home board, a door, or both (ISC-13). */
@@ -43,7 +42,6 @@ export const WALL_BLOCK_PLACES: Record<string, readonly WallView[]> = {
   owlery: ['home', 'day'],
   tasks: ['home', 'family'],
   scriptorium: ['home', 'family'],
-  map: ['home', 'house'],
   house: ['home'],
 };
 
@@ -83,13 +81,6 @@ export interface WallViewHostProps {
    * before everything: the view's own reads always win.
    */
   panelAsked?: number;
-  /**
-   * The newest answer to a command the home board sent (the Music card's play
-   * or pause): the device as the house answered, numbered on the page's
-   * answer-order count as it arrived, so THE HOUSE shows it over any read of
-   * its own asked before it (ISC-196).
-   */
-  houseAnswer?: { device: MapDevice; at: number } | null;
   /** Read /api/panel again now; resolves once the shell holds the answer. Call it after every tick. */
   reload: () => Promise<void>;
   onHome: () => void;

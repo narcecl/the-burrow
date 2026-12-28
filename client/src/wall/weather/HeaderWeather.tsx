@@ -15,7 +15,7 @@
  * the panel the wall already read and the Burrow's own kit files; the
  * component asks nothing of anyone.
  */
-import type { MapWeather } from '../../api.ts';
+import type { WallWeather } from '../../api.ts';
 import { KitPicture } from '../kit/KitPicture.tsx';
 import type { KitLists } from '../kit/kit.ts';
 import { currentWeather } from './sky.ts';
@@ -24,7 +24,7 @@ import './wall-weather.css';
 export const READY: boolean = true;
 
 /** `kit` is the kit's lists: the wall's own, or a test's. */
-export type HeaderWeatherProps = { weather: MapWeather | undefined; now: Date; kit?: KitLists };
+export type HeaderWeatherProps = { weather: WallWeather | undefined; now: Date; kit?: KitLists };
 
 export function HeaderWeather({ weather, now, kit }: HeaderWeatherProps) {
   const sky = currentWeather(weather, now);

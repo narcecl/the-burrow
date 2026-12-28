@@ -135,26 +135,26 @@ describe('guest authentication and grants', () => {
     for (const scope of KEEPER_SCOPES) expect(memberScopes).not.toContain(scope);
     expect(actorFor(app, guest.id).scopes).toEqual(['core:read']);
 
-    setGrants(app.db, guest.id, ['map']);
-    expect(listGrants(app.db, guest.id)).toEqual(['map']);
+    setGrants(app.db, guest.id, ['grocery']);
+    expect(listGrants(app.db, guest.id)).toEqual(['grocery']);
     expect(actorFor(app, guest.id).scopes).toEqual([
       'core:read',
-      'map:read',
-      'map:write',
+      'grocery:read',
+      'grocery:write',
     ]);
   });
 
   test('grant replacement rejects unknown modules and non-guests without changing rows', () => {
     const app = freshApp();
     const guest = createGuest(app);
-    setGrants(app.db, guest.id, ['map']);
+    setGrants(app.db, guest.id, ['grocery']);
 
-    expect(() => setGrants(app.db, guest.id, ['map', 'not-a-module'])).toThrow(
+    expect(() => setGrants(app.db, guest.id, ['grocery', 'not-a-module'])).toThrow(
       'not-a-module',
     );
-    expect(listGrants(app.db, guest.id)).toEqual(['map']);
+    expect(listGrants(app.db, guest.id)).toEqual(['grocery']);
 
-    expect(() => setGrants(app.db, userId('Nora'), ['map'])).toThrow('guests');
+    expect(() => setGrants(app.db, userId('Nora'), ['grocery'])).toThrow('guests');
     expect(listGrants(app.db, userId('Nora'))).toEqual([]);
   });
 
@@ -215,8 +215,8 @@ describe('guest authentication and grants', () => {
   test('a role change away from guest revokes grants for good', () => {
     const app = freshApp();
     const guest = createGuest(app);
-    setGrants(app.db, guest.id, ['map']);
-    expect(listGrants(app.db, guest.id)).toEqual(['map']);
+    setGrants(app.db, guest.id, ['grocery']);
+    expect(listGrants(app.db, guest.id)).toEqual(['grocery']);
 
     updateUser(app.db, guest.id, { role: 'member' });
     expect(listGrants(app.db, guest.id)).toEqual([]);

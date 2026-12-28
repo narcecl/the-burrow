@@ -150,9 +150,7 @@ describe('F1 · opening (ISC-1 to ISC-4)', () => {
     const NOT_MEMORIES: Record<string, string> = {
       'wall/people/PersonMark.tsx': 'a family member\'s face, a crop a parent picked, served by the faces read; never a Pensieve memory',
       'wall/kit/KitPicture.tsx': 'painted pictures the Burrow serves from /wall/kit/; no photo at all',
-      'wall/views/WallHouse.tsx': 'a house camera\'s still from the Map\'s snapshot read (the card PanelMapView drew before the new Map); never a Pensieve memory',
       'wall/front/Masthead.tsx': 'the front page\'s title, the kit\'s painted masthead; no photo at all',
-      'wall/map/WallMapFloor.tsx': 'the Map floor\'s own drawing, /map/ink-f1.webp and ink-f2.webp, the house plan traced into flat ink (wall-map run ISA ISC-17); no photo at all',
     };
     expect(drawing).toEqual([...MEMORIES, ...Object.keys(NOT_MEMORIES)].sort());
     // A file that is not a memory never draws one: it holds no Pensieve photo address and does not import the viewer's model.
@@ -511,8 +509,8 @@ describe('F3 · the wall\'s rules (ISC-14, ISC-15, ISC-16, ISC-19, ISC-33, ISC-3
     expect(shell.indexOf('{memories && <WallMemories')).toBeLessThan(shell.indexOf('<PatLayer />'));
     // It closes itself too, so Pat's and the timers' layers stay siblings on the stage, drawn after it.
     expect(shell.slice(shell.indexOf('{memories && <WallMemories'), shell.indexOf('<PatLayer />'))).toMatch(/\/>\}\s*$/);
-    const door = (under: boolean) => renderToStaticMarkup(createElement(WallViewHost, { view: 'house', panel: null, reload: async () => {}, onHome: noop, focusPerson: null, under }));
-    expect(door(true)).toMatch(/<div class="wall-view wall-view-house"[^>]* inert=""/);
+    const door = (under: boolean) => renderToStaticMarkup(createElement(WallViewHost, { view: 'day', panel: null, reload: async () => {}, onHome: noop, focusPerson: null, under }));
+    expect(door(true)).toMatch(/<div class="wall-view wall-view-day"[^>]* inert=""/);
     expect(door(false)).not.toContain('inert');
     expect(source('client/src/wall/home/HomeBoard.tsx')).toContain('<div className="wall-home" inert={under}>');
     expect(source('client/src/wall/wall-memories.css')).toContain('.wall-home[inert], .wall-view[inert] { visibility: hidden; }');

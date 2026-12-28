@@ -88,12 +88,12 @@ describe('ISC-31 a door left untouched returns home, never while Pat is active',
   test('idle: while Pat is active the door stays, and her finish starts a fresh 90 s', async () => {
     const h = harness(() => IDLE);
     await flush();
-    h.at('house', true);
+    h.at('day', true);
     await h.clock.advance(5 * WALL_IDLE_MS);
-    expect(h.view()).toBe('house');
-    h.at('house', false);
+    expect(h.view()).toBe('day');
+    h.at('day', false);
     await h.clock.advance(WALL_IDLE_MS - 1);
-    expect(h.view()).toBe('house');
+    expect(h.view()).toBe('day');
     await h.clock.advance(1);
     expect(h.view()).toBe('home');
     h.auto.stop();
@@ -109,7 +109,7 @@ describe('ISC-31 a door left untouched returns home, never while Pat is active',
 });
 
 describe('ISC-85 Zone Mode takes the wall from any view within 5 s and the idle return leaves it alone', () => {
-  for (const from of ['home', 'day', 'house'] as const) {
+  for (const from of ['home', 'day'] as const) {
     test(`zone: a session that starts while the wall shows ${from} puts the scoreboard up within 5 s`, async () => {
       let zone = IDLE;
       const h = harness(() => zone);
@@ -252,7 +252,7 @@ const PANEL = {
   },
 } as unknown as WallPanel;
 
-const render = (view: 'day' | 'family' | 'house', panel: WallPanel | null = PANEL, focusPerson: string | null = null) =>
+const render = (view: 'day' | 'family', panel: WallPanel | null = PANEL, focusPerson: string | null = null) =>
   renderToStaticMarkup(createElement(WallViewHost, { view, panel, reload: async () => {}, onHome: NOOP, focusPerson }));
 
 /** Render as a page at `/panel<search>`: only the address tells the kitchen kiosk (`?voice=1`) from any other screen. */
@@ -265,7 +265,7 @@ function atAddress<T>(search: string, run: () => T): T {
 }
 
 describe('ISC-29 and ISC-30 each door opens a full-stage view with one Home control', () => {
-  for (const view of ['day', 'family', 'house'] as const) {
+  for (const view of ['day', 'family'] as const) {
     test(`open: ${view} renders its root at once, before any read`, () => {
       const html = render(view);
       expect(html).toContain(`data-wall-view-root="${view}"`);
@@ -376,26 +376,21 @@ describe('ISC-13 each block behind a door is on that door', () => {
   const marks: Record<string, string> = {
     calendar: 'class="cal-panel"', pensieve: 'class="pv-panel"', devotions: 'class="bread-panel"', grocery: 'panel-groceries',
     owlery: 'ow-panel-post', copywork: 'quill-panel', christmas: 'data-christmas-wall', tasks: 'aria-label="Tasks board"',
-    scriptorium: 'wall-remembrall', typing: 'typing', telly: 'telly-panel', map: 'map-panel-full',
+    scriptorium: 'wall-remembrall', typing: 'typing', telly: 'telly-panel',
   };
   test('reachable: every door names its blocks from the contract, and draws each one', () => {
-    const doors = ['day', 'family', 'house'] as const;
+    const doors = ['day', 'family'] as const;
     let checked = 0;
     for (const [block, places] of Object.entries(WALL_BLOCK_PLACES)) {
       for (const door of doors) {
         if (!places.includes(door)) continue;
         expect(wallDoorBlocks(door)).toContain(block);
-        if (block === 'map' || block === 'christmas') continue; // THE HOUSE's map needs a full map block; its own test below.
+        if (block === 'christmas') continue;
         expect(render(door), `${block} behind ${door}`).toContain(marks[block]!);
         checked++;
       }
     }
     expect(checked).toBeGreaterThan(4);
-  });
-
-  test('reachable: THE HOUSE with no map says so in words instead of an empty stage', () => {
-    const html = render('house');
-    expect(html).toContain('The Map is not on the wall today.');
   });
 });
 
@@ -586,9 +581,4 @@ describe('ISC-2 behind FAMILY: whole rows, the rest counted in words or paged', 
     expect(VIEWS_CSS).toMatch(/\.tasks-wall-hosted \.tasks-list-more\.btn \{[^}]*min-height: 72px;/);
   });
 
-  test('ISC-4 behind THE HOUSE: the floor switch and the spells keep 64 px at any zoom', () => {
-    const rule = VIEWS_CSS.match(/\.wall-view \.wall-house \.map-floor-switch button,\s*\n\.wall-view \.wall-house \.map-spell-button \{([^}]*)\}/)?.[1] ?? '';
-    expect(rule).toContain('min-width: calc(64px / var(--wall-pane-zoom, 1));');
-    expect(rule).toContain('min-height: calc(64px / var(--wall-pane-zoom, 1));');
-  });
 });

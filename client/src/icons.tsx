@@ -105,12 +105,6 @@ const PATHS = {
       <path d="M12 12h9M18 12v3M21 12v2" />
     </>
   ),
-  map: (
-    <>
-      <path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" />
-      <path d="M9 4v14M15 6v14" />
-    </>
-  ),
   basket: (
     <>
       <path d="M3 10h18l-2 10H5z" />

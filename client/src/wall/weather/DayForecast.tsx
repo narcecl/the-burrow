@@ -19,7 +19,7 @@
  * sky with no mark, leaves the box empty, never a glyph. Everything comes from
  * the panel the wall already read and the Burrow's own kit files.
  */
-import type { MapWeather } from '../../api.ts';
+import type { WallWeather } from '../../api.ts';
 import { KitPicture } from '../kit/KitPicture.tsx';
 import type { KitLists } from '../kit/kit.ts';
 import { forecastFor } from './sky.ts';
@@ -29,7 +29,7 @@ export const READY: boolean = true;
 
 export type DayForecastSize = 'week' | 'month' | 'line';
 /** `now` is the wall's clock, for the forecast's age; `kit` is the kit's lists, a test's own in a test. */
-export type DayForecastProps = { weather: MapWeather | undefined; day: string; now: Date; on: 'card' | 'ground'; size?: DayForecastSize; kit?: KitLists };
+export type DayForecastProps = { weather: WallWeather | undefined; day: string; now: Date; on: 'card' | 'ground'; size?: DayForecastSize; kit?: KitLists };
 
 /** The mark's box at each size, in CSS px (wall-weather.css). */
 export const DAY_MARK_PX: Readonly<Record<DayForecastSize, number>> = { week: 44, month: 34, line: 48 };

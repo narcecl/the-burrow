@@ -1,4 +1,4 @@
-import type { MapWeather } from '../../api.ts';
+import type { WallWeather } from '../../api.ts';
 import { houseClock } from './header.ts';
 import { houseShortDate } from '../timers/model.ts';
 import { TimerPills } from '../timers/Timers.tsx';
@@ -11,7 +11,7 @@ export type WallHeaderProps = {
   now: Date;
   lost: string | null;
   /** The Map block's weather, for the weather place. */
-  weather?: MapWeather;
+  weather?: WallWeather;
   /** The board's places that are on. */
   places?: readonly WallPlaceId[];
 };

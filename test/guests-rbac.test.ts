@@ -1,30 +1,19 @@
-import { afterAll, afterEach, beforeAll, describe, expect, test } from 'bun:test';
+import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createApp } from '../server/app.ts';
 import { COOKIE, createUser } from '../server/auth.ts';
 import { rid, sha256 } from '../server/lib/ids.ts';
-import { HomeAssistantClient, type HAState } from '../server/modules/map/ha.ts';
-import { configureMapHomeAssistant } from '../server/modules/map/index.ts';
 import { seedUsers, userId } from '../server/seed.ts';
 
 type App = ReturnType<typeof createApp>;
-
-const MAP_ENTITY = 'light.guest_candle';
-const TOKEN = 'guest-rbac-fixture-token';
-const offlineWebSocket = class {
-  constructor() {
-    throw new Error('websocket intentionally unavailable in guest RBAC fixture');
-  }
-} as unknown as new (url: string | URL, protocols?: string | string[]) => WebSocket;
 
 const MEMBER_NAV = [
   { label: 'Home', glyph: '🏠', href: '/', order: 10 },
   { label: 'The Calendar', glyph: '🗓', href: '/calendar', order: 18 },
   { label: 'Remembrall', glyph: '📖', href: '/remembrall', order: 20 },
   { label: 'The Owlery', glyph: '✉', href: '/owlery', order: 40 },
-  { label: "Marauder's Map", glyph: '🗺', href: '/map', order: 60 },
   { label: 'Music', glyph: '♫', href: '/music', order: 61 },
   { label: 'Tasks', glyph: '✅', href: '/tasks', order: 72 },
   { label: 'Groceries', glyph: '🧺', href: '/grocery', order: 74 },
@@ -48,7 +37,6 @@ const MEMBER_WIDGETS = {
     verses: 0,
   },
   owlery: { sealed: 0 },
-  map: { candles: 0, quiet: true },
   music: { room: null },
   pensieve: { status: 'not_connected', asOf: null, total: 0, dayYears: [], years: [] },
   tasks: { day: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/), current_part: expect.stringMatching(/^(morning|afternoon|evening)$/), user_id: userId('Nora'), read_aloud: false, items: expect.any(Array) },
@@ -91,7 +79,6 @@ const MEMBER_WIDGETS = {
 };
 
 let tmp: string;
-let client: HomeAssistantClient | undefined;
 
 function freshApp(): App {
   const app = createApp(join(tmp, `${rid('guest-rbac')}.sqlite`));
@@ -143,56 +130,8 @@ function adminCall(
   return app.fetch(request(`/api/admin${path}`, { ...init, cookie }));
 }
 
-function guestState(state: 'on' | 'off'): HAState {
-  return {
-    entity_id: MAP_ENTITY,
-    state,
-    attributes: { friendly_name: 'Guest candle' },
-    last_changed: '2026-08-05T12:00:00.000Z',
-  };
-}
-
-async function connectMap(app: App): Promise<void> {
-  let state = guestState('on');
-  client = new HomeAssistantClient('http://ha.fixture', TOKEN, {
-    fetch: (async (input, init) => {
-      const outbound = input instanceof Request ? input : new Request(input, init);
-      const url = new URL(outbound.url);
-      if (url.pathname === '/api/states' && outbound.method === 'GET') {
-        return Response.json([state]);
-      }
-      if (url.pathname === `/api/states/${MAP_ENTITY}` && outbound.method === 'GET') {
-        return Response.json(state);
-      }
-      if (url.pathname === '/api/services/light/toggle' && outbound.method === 'POST') {
-        state = guestState(state.state === 'on' ? 'off' : 'on');
-        return Response.json({ accepted: true });
-      }
-      return new Response('not found', { status: 404 });
-    }) as typeof fetch,
-    WebSocket: offlineWebSocket,
-    setTimeout: () => 1,
-    clearTimeout: () => {},
-    setInterval: () => 2,
-    clearInterval: () => {},
-  });
-  await client.start();
-  configureMapHomeAssistant(client);
-  app.db.query(
-    `INSERT INTO map_entities
-       (entity_id, room, floor, x, y, kind, display_name, hidden, updated_at)
-     VALUES (?, 'kitchen', 1, 18, 25, 'light', 'Guest candle', 0, ?)`,
-  ).run(MAP_ENTITY, '2026-08-05T12:00:00.000Z');
-}
-
 beforeAll(() => {
   tmp = mkdtempSync(join(tmpdir(), 'burrow-guests-rbac-test-'));
-});
-
-afterEach(() => {
-  configureMapHomeAssistant(null);
-  client?.stop();
-  client = undefined;
 });
 
 afterAll(() => {
@@ -200,9 +139,8 @@ afterAll(() => {
 });
 
 describe('guest RBAC and Keeper API', () => {
-  test('a map grant is the guest\'s whole visible and callable module surface', async () => {
+  test('a grocery grant is the guest\'s whole visible and callable module surface', async () => {
     const app = freshApp();
-    await connectMap(app);
     const keeper = sessionFor(app, userId('Alex'), 'keeper');
     const secret = 'candle-window-42';
 
@@ -228,10 +166,10 @@ describe('guest RBAC and Keeper API', () => {
 
     const granted = await adminCall(app, keeper, `/people/${guest.id}/grants`, {
       method: 'PUT',
-      body: { grants: ['map'] },
+      body: { grants: ['grocery'] },
     });
     expect(granted.status).toBe(200);
-    expect(await granted.json()).toMatchObject({ id: guest.id, grants: ['map'] });
+    expect(await granted.json()).toMatchObject({ id: guest.id, grants: ['grocery'] });
 
     const guestCookie = sessionFor(app, guest.id, 'guest');
     const guestSession = await app.fetch(request('/api/session', { cookie: guestCookie }));
@@ -245,7 +183,7 @@ describe('guest RBAC and Keeper API', () => {
       },
       nav: [
         { label: 'Home', glyph: '🏠', href: '/', order: 10 },
-        { label: "Marauder's Map", glyph: '🗺', href: '/map', order: 60 },
+        { label: 'Groceries', glyph: '🧺', href: '/grocery', order: 74 },
       ],
       season: EVERYDAY_SEASON,
       branding: BRANDING,
@@ -256,29 +194,25 @@ describe('guest RBAC and Keeper API', () => {
     expect(await home.json()).toEqual({
       nav: [
         { label: 'Home', glyph: '🏠', href: '/', order: 10 },
-        { label: "Marauder's Map", glyph: '🗺', href: '/map', order: 60 },
+        { label: 'Groceries', glyph: '🧺', href: '/grocery', order: 74 },
       ],
-      widgets: { map: { candles: 0, quiet: true } },
+      widgets: { grocery: { needs: 0 } },
     });
 
     for (let visit = 0; visit < 2; visit++) {
-      const response = await app.fetch(request('/api/m/map/state', { cookie: guestCookie }));
+      const response = await app.fetch(request('/api/m/grocery/state', { cookie: guestCookie }));
       expect(response.status).toBe(200);
       const state = await response.json() as Record<string, unknown>;
       expect(state).not.toHaveProperty('oathSworn');
-      expect((state.floors as unknown[]).length).toBe(2);
-      expect((state.devices as unknown[]).length).toBeGreaterThan(0);
+      expect(Array.isArray(state.items)).toBe(true);
     }
-    const toggle = await app.fetch(request('/api/m/map/toggle', {
+    const added = await app.fetch(request('/api/m/grocery/items', {
       method: 'POST',
       cookie: guestCookie,
-      body: { entity_id: MAP_ENTITY },
+      body: { name: 'Candles' },
     }));
-    expect(toggle.status).toBe(200);
-    expect(await toggle.json()).toMatchObject({
-      ok: true,
-      entity: { entity_id: MAP_ENTITY, state: 'off' },
-    });
+    expect(added.status).toBe(200);
+    expect(await added.json()).toMatchObject({ name: 'Candles' });
 
     for (const path of [
       '/api/m/owlery/mailbox',
@@ -301,7 +235,7 @@ describe('guest RBAC and Keeper API', () => {
     expect(await disabled.json()).toMatchObject({
       id: guest.id,
       disabled_at: expect.any(String),
-      grants: ['map'],
+      grants: ['grocery'],
     });
     expect(await (await app.fetch(request('/api/session', { cookie: guestCookie }))).json()).toEqual({
       user: null,
@@ -314,7 +248,7 @@ describe('guest RBAC and Keeper API', () => {
     expect(await enabled.json()).toMatchObject({
       id: guest.id,
       disabled_at: null,
-      grants: ['map'],
+      grants: ['grocery'],
     });
 
     const auditRows = app.db
@@ -325,7 +259,7 @@ describe('guest RBAC and Keeper API', () => {
       .all(guest.id);
     expect(auditRows).toEqual([
       { action: 'admin.person.create', target: guest.id, meta: expect.any(String) },
-      { action: 'admin.grants.set', target: guest.id, meta: '{"grants":["map"]}' },
+      { action: 'admin.grants.set', target: guest.id, meta: '{"grants":["grocery"]}' },
       { action: 'admin.person.disable', target: guest.id, meta: '{}' },
       { action: 'admin.person.enable', target: guest.id, meta: '{}' },
     ]);
@@ -342,7 +276,7 @@ describe('guest RBAC and Keeper API', () => {
       glyph: '🕯',
     });
     const guestCookie = sessionFor(app, guest.id, 'zero-guest');
-    expect((await app.fetch(request('/api/m/map/state', { cookie: guestCookie }))).status).toBe(403);
+    expect((await app.fetch(request('/api/m/grocery/state', { cookie: guestCookie }))).status).toBe(403);
 
     app.db.query("UPDATE users SET role = 'member' WHERE id = ?").run(userId('Sam'));
     const demote = await adminCall(app, keeper, `/people/${userId('Alex')}`, {

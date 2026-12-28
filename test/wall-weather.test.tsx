@@ -10,7 +10,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import type { MapWeather } from '../client/src/api.ts';
+import type { WallWeather } from '../client/src/api.ts';
 import type { WallPanel } from '../client/src/wall/contract.ts';
 import { todaysPanel } from '../client/src/wall/home/reader.ts';
 import { WALL_CARDS, WALL_PLACES } from '../client/src/wall/home/places.ts';
@@ -38,7 +38,7 @@ const MIN = 60_000;
 const HOUR = 60 * MIN;
 
 // A forecast the house gave ten minutes ago unless a test says when (forecast_at, the lead's call of 2026-11-22 14:01).
-const wx = (now: Partial<NonNullable<MapWeather['now']>> | null = {}, forecast: MapWeather['forecast'] = [], forecastAt: string | null = forecast.length ? ago(10 * MIN) : null): MapWeather => ({
+const wx = (now: Partial<NonNullable<WallWeather['now']>> | null = {}, forecast: WallWeather['forecast'] = [], forecastAt: string | null = forecast.length ? ago(10 * MIN) : null): WallWeather => ({
   now: now === null ? null : { condition: 'partlycloudy', temperature: 61.4, unit: '°F', observed_at: ago(20 * MIN), stale: false, ...now },
   forecast,
   forecast_at: forecastAt,
@@ -47,7 +47,7 @@ const wx = (now: Partial<NonNullable<MapWeather['now']>> | null = {}, forecast: 
 const unhoisted = (markup: string) => markup.replace(/<link rel="preload"[^>]*>/g, '');
 // The kit without its weather marks: every mark's box stays empty, never a glyph.
 const NO_WX: KitLists = { ...KIT, wx: [] };
-const WEEK: MapWeather['forecast'] = [
+const WEEK: WallWeather['forecast'] = [
   { day: '2026-11-22', condition: 'partlycloudy', high: 61, low: 45 },
   { day: '2026-11-23', condition: 'rainy', high: 54, low: 47 },
   { day: '2026-11-24', condition: 'lightning-rainy', high: 58, low: null },
@@ -121,8 +121,8 @@ describe('the header\'s weather (ISC-30, ISC-32)', () => {
   test('a panel from another house day carries no weather to the header (the one day rule, todaysPanel)', () => {
     const panel = { today: '2026-11-21T21:30:00Z', blocks: { house: { weather: wx() } } } as unknown as WallPanel;
     const held = todaysPanel(panel, NOW)!;
-    expect((held.blocks.house as { weather?: MapWeather }).weather).toBeUndefined();
-    expect(html(createElement(HeaderWeather, { weather: (held.blocks.house as { weather?: MapWeather }).weather, now: NOW }))).toBe('');
+    expect((held.blocks.house as { weather?: WallWeather }).weather).toBeUndefined();
+    expect(html(createElement(HeaderWeather, { weather: (held.blocks.house as { weather?: WallWeather }).weather, now: NOW }))).toBe('');
   });
 
   test('a temperature the house did not send leaves the word alone', () => {

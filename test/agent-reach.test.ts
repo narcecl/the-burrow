@@ -32,10 +32,6 @@ import { MODULES } from '../server/modules/index.ts';
  *   as one. (Its POST and DELETE are login and logout: a cookie is a person's,
  *   and an agent never gets one.)
  *
- *   `GET /api/m/map/stream/:entityId` answers 404 with a placeholder id — the
- *   entity is not a camera, which the handler decides BEFORE it ever asks Home
- *   Assistant for a stream. It is reachable, so it is not in the set.
- *
  * Audit the audit: the corpus is asserted first, and the sweep's own floor
  * (`MIN_ROUTES`) makes it throw rather than report if it enumerated nothing.
  */
@@ -159,10 +155,6 @@ describe('the core enumeration covers every route in server/app.ts', () => {
 });
 
 describe('the agent-reach audit', () => {
-  test('real handler 404s remain reachable', async () => {
-    const result = await sweep();
-    expect(result.keeperBlocked.some(row => row.path === '/api/m/map/stream/:entityId')).toBe(false);
-  });
 
   test('enumerates a real corpus: every module, plus core and the desk', () => {
     const routes = [...CORE_ROUTES, ...ADMIN_ROUTES, ...moduleRoutes()];
@@ -247,7 +239,7 @@ describe('the agent-reach audit', () => {
     }
   }, 60_000);
 
-  test('the two routes the plan expected to be closed are reachable, and why', async () => {
+  test('the session route the plan expected to be closed is reachable, and why', async () => {
     const result = await sweep();
     const find = (method: string, path: string): ReachRow => {
       const row = result.rows.find((candidate) =>
@@ -259,11 +251,6 @@ describe('the agent-reach audit', () => {
     // signed in. There is no `/api/session*` wall for an agent to hit.
     expect(REACHED(find('GET', '/api/session').keeper)).toBe(true);
     expect(find('GET', '/api/session').keeper).toBe(200);
-    // The Map's camera stream refuses a placeholder entity as "not a camera",
-    // before Home Assistant is consulted at all.
-    const stream = find('GET', '/api/m/map/stream/:entityId');
-    expect(REACHED(stream.keeper)).toBe(true);
-    expect(stream.keeper).toBe(404);
   }, 60_000);
 
   test('a member-bound token reaches no admin-gated route anywhere', async () => {

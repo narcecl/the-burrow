@@ -14,10 +14,6 @@ export const PROBE_DEADLINE_MS = 10_000;
 export function requestTimeoutSeconds(method: string, pathname: string, listener: 'burrow' | 'anki' = 'burrow'): number | null {
   if (listener === 'anki') return 75;
   if (method === 'GET' && ['/api/m/scriptorium/anki/open', '/api/m/scriptorium/anki/status'].some(path => matchPath(path, pathname))) return 75;
-  // Dinner awaits HA's bounded bootstrap and then its bounded service POST
-  // (up to eight seconds each); keep the reply alive until acceptance/refusal.
-  if (method === 'POST' && pathname.startsWith('/api/m/map/')
-    && matchPath('/dinner', pathname.slice('/api/m/map'.length))) return 20;
   // The wall's music runs the same commands (run ISA burrow-wall-command-center F5), so it keeps the same allowance.
   if (method === 'POST' && ['play', 'control', 'group'].some(action => matchPath(`/api/m/music/${action}`, pathname) || matchPath(`/api/panel/m/music/${action}`, pathname))) return 30;
   // Pensieve's reads wait on the house Immich: a search, or an asset check and then its bytes.

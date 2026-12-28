@@ -57,7 +57,7 @@ function plantToken(app: App, name: string, boundTo: string | null): string {
       name,
       sha256(raw),
       'core:read core:write owlery:read owlery:write ' +
-        'map:read map:write scriptorium:read scriptorium:write',
+        'grocery:read grocery:write scriptorium:read scriptorium:write',
       boundTo,
       new Date().toISOString(),
     );
@@ -103,8 +103,8 @@ const SITES = [
     keeperMayName: false,
   },
   {
-    site: 'map /state',
-    path: '/api/m/map/state',
+    site: 'owlery /outbox',
+    path: '/api/m/owlery/outbox',
     method: 'GET',
     body: undefined as unknown,
     keeperMayName: false,

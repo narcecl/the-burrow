@@ -196,14 +196,14 @@ describe('cookie actor impersonation', () => {
       auth_kind: 'password',
       glyph: '🕯',
     });
-    setGrants(app.db, guest.id, ['map']);
+    setGrants(app.db, guest.id, ['grocery']);
     const session = sessionFor(app, userId('Alex'), guest.id);
 
     const actor = resolveActor(app.db, request('/api/session', { cookie: session.cookie }));
 
     expectUser(actor, guest.id);
     expect(actor.via).toEqual({ id: userId('Alex'), name: 'Alex' });
-    expect(actor.scopes).toEqual(['core:read', 'map:read', 'map:write']);
+    expect(actor.scopes).toEqual(['core:read', 'grocery:read', 'grocery:write']);
   });
 
   test('invalid targets and a non-admin real user clear acting_as and fall back to self', () => {

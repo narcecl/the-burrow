@@ -24,7 +24,6 @@ import { seedFeeds } from '../server/modules/calendar/feeds.ts';
 import * as wallEvents from '../server/modules/calendar/wall-events.ts';
 import * as week from '../server/modules/calendar/week.ts';
 import * as wallWrite from '../server/modules/calendar/write/index.ts';
-import { map } from '../server/modules/map/index.ts';
 import * as timerStart from '../server/modules/house/timer-start.ts';
 import * as weather from '../server/modules/house/weather.ts';
 import { pensieve } from '../server/modules/pensieve/index.ts';
@@ -37,7 +36,7 @@ import { allMigrations } from '../server/modules/index.ts';
 import { RESERVED_MIGRATIONS } from '../server/modules/reserved-migrations.ts';
 import { seedUsers, userId } from '../server/seed.ts';
 import type {
-  CalendarCountdown, CalendarVoiceAdd, CalendarWallAdds, MapWeather, PensieveFront, WallPerson,
+  CalendarCountdown, CalendarVoiceAdd, CalendarWallAdds, PensieveFront, WallPerson, WallWeather,
 } from '../client/src/api.ts';
 import type {
   CalendarCountdown as ServerCountdown, CalendarVoiceAdd as ServerVoiceAdd, CalendarWallAdds as ServerWallAdds,
@@ -287,7 +286,6 @@ describe('the Pensieve and Map seams, while their lanes are off', () => {
     const app = freshApp();
     const blocks = (await (await app.fetch(new Request('http://burrow.local/api/panel'), '192.0.2.42')).json()).blocks;
     expect(Object.keys(blocks.pensieve).sort()).toEqual(['asOf', 'slides', 'status', ...(faces.READY ? ['people'] : []), ...(front.READY ? ['front'] : [])].sort());
-    expect(Object.keys(blocks.map).length).toBeGreaterThan(3);
     // No coordinates are configured here, so the House block still carries no weather key.
     expect(Object.keys(blocks.house ?? {})).not.toContain('weather');
     const wall = (path: string, method = 'GET') =>
@@ -307,7 +305,6 @@ describe('the Pensieve and Map seams, while their lanes are off', () => {
     expect(pensieve.exportContent(app.db, new TextNormalization())).toEqual([]);
     if (!faces.READY) expect(() => pensieve.restore!(app.db, [{ path: 'pensieve/faces.json', content: '[]' }], peopleInDb(app.db), new TextNormalization()))
       .toThrow(/pensieve export is incomplete/);
-    expect(map.exportContent(app.db, new TextNormalization()).every(({ path }) => path.startsWith('map/'))).toBe(true);
     app.db.close();
   });
 });
@@ -325,7 +322,7 @@ const SAME = {
   voiceAdd: true satisfies Exact<CalendarVoiceAdd, ServerVoiceAdd>,
   person: true satisfies Exact<WallPerson, faces.WallPersonView>,
   front: true satisfies Exact<PensieveFront, front.FrontView>,
-  weather: true satisfies Exact<MapWeather, weather.WeatherView>,
+  weather: true satisfies Exact<WallWeather, weather.WeatherView>,
 };
 
 describe('the lanes\' shapes, typed once', () => {

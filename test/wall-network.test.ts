@@ -100,7 +100,7 @@ describe('ISC-12 the wall\'s API refuses the public door', () => {
       const get = (path: string, tunnel: boolean) => app.fetch(new Request(`http://burrow.local${path}`, {
         headers: { host: 'burrow.local', ...(tunnel ? { 'cf-connecting-ip': '203.0.113.7' } : {}) },
       }));
-      const paths = ['/api/panel', '/api/panel/m/tasks/today', '/api/panel/m/grocery/state', '/api/panel/m/map/state', '/api/panel/m/tasks/zone-mode', '/api/panel/m/pensieve/asset/x/preview', '/api/panel/m/pensieve/asset/x/thumb', '/api/panel/m/pensieve/memories', '/api/panel/m/nobody/here'];
+      const paths = ['/api/panel', '/api/panel/m/tasks/today', '/api/panel/m/grocery/state', '/api/panel/m/tasks/zone-mode', '/api/panel/m/pensieve/asset/x/preview', '/api/panel/m/pensieve/asset/x/thumb', '/api/panel/m/pensieve/memories', '/api/panel/m/nobody/here'];
       expect((await get('/api/panel', false)).status, 'the LAN reads the wall').toBe(200);
       for (const path of paths) expect((await get(path, true)).status, path).toBe(404);
       // Writes through the door are refused the same way.

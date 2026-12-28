@@ -14,7 +14,7 @@
  * an old reading current, nor keep showing a forecast over two hours old
  * (ISC-32; `forecast_at`, the lead's call of 2026-11-22 14:01).
  */
-import type { MapWeather, MapWeatherDay } from '../../api.ts';
+import type { WallWeather, WallWeatherDay } from '../../api.ts';
 import { houseDay } from '../home/header.ts';
 
 /** Weather older than this is not current (ISC-32): the server's rule, applied again on the wall's clock. */
@@ -76,7 +76,7 @@ export type WeatherNow =
   | { kind: 'current'; temperature: string | null; word: string; mark: string }
   | { kind: 'old'; temperature: string | null; word: string; mark: string; age: string };
 
-export function currentWeather(weather: MapWeather | undefined, now: Date): WeatherNow | null {
+export function currentWeather(weather: WallWeather | undefined, now: Date): WeatherNow | null {
   const reading = weather?.now;
   if (!reading) return null;
   const word = skyWord(reading.condition);
@@ -101,17 +101,17 @@ export type DaySky = { day: string; word: string | null; mark: string | null; hi
  * house gave it under two hours ago on the wall's own clock. A forecast with no
  * time, or a time from the future, is not shown.
  */
-export function forecastHeld(weather: MapWeather | undefined, now: Date): boolean {
+export function forecastHeld(weather: WallWeather | undefined, now: Date): boolean {
   const given = weather?.forecast_at ? Date.parse(weather.forecast_at) : NaN;
   if (!Number.isFinite(given)) return false;
   const age = now.getTime() - given;
   return age <= WEATHER_MAX_AGE_MS && age >= -60_000;
 }
 
-export function forecastFor(weather: MapWeather | undefined, day: string, now: Date): DaySky | null {
+export function forecastFor(weather: WallWeather | undefined, day: string, now: Date): DaySky | null {
   if (day < houseDay(now)) return null;
   if (!forecastHeld(weather, now)) return null;
-  const entry: MapWeatherDay | undefined = weather?.forecast.find((item) => item.day === day);
+  const entry: WallWeatherDay | undefined = weather?.forecast.find((item) => item.day === day);
   if (!entry) return null;
   const word = skyWord(entry.condition);
   const high = degrees(entry.high);

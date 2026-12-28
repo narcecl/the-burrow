@@ -26,7 +26,7 @@ import { READY as PEOPLE } from '../people/EventPeople.tsx';
 import { facesChosen } from '../people/faces.tsx';
 import { TODAY_BUDGET, TODAY_ROW_PX, type TodayRowKind } from './today.ts';
 import { createContext } from 'react';
-import type { CalendarCountdown, GroceryDinner, MapWeather, WallPerson } from '../../api.ts';
+import type { CalendarCountdown, GroceryDinner, WallPerson, WallWeather } from '../../api.ts';
 import { comingCountdowns } from '../countdowns/countdowns.ts';
 import { dinnerOn } from '../dinner/dinner.ts';
 import { currentWeather } from '../weather/sky.ts';
@@ -66,7 +66,7 @@ export function wallPlacesToday(
   on: readonly WallPlaceId[],
   dinner: readonly GroceryDinner[] | null | undefined,
   day: string,
-  weather?: MapWeather,
+  weather?: WallWeather,
   now?: Date,
   people?: readonly WallPerson[] | null,
   countdowns?: readonly CalendarCountdown[] | null,

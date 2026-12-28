@@ -1,10 +1,9 @@
 /**
- * What the wall's three doors open (run ISA burrow-wall-command-center, F2):
- * THE DAY, FAMILY and THE HOUSE, each filling the 1920x1080 stage with one Home
- * control, hosting the Burrow's existing wall sections rather than redrawing
- * them. `WALL_BLOCK_PLACES` in the contract says which block sits behind which
- * door; `WALL_DOOR_BLOCKS` below is the same list, read from it, so a block the
- * contract moves moves here too.
+ * What the wall's two doors open (run ISA burrow-wall-command-center, F2):
+ * THE DAY and FAMILY, each filling the 1920x1080 stage with one Home control,
+ * hosting the Burrow's existing wall sections rather than redrawing them.
+ * `WALL_BLOCK_PLACES` in the contract says which block sits behind which door;
+ * `wallDoorBlocks` below reads it, so a block the contract moves moves here too.
  *
  * `useWallAutoView` is the wall's own clock on top of the shell's view: the idle
  * return (ISC-31) and Zone Mode's hold (ISC-85).
@@ -15,7 +14,6 @@ import { WALL_BLOCK_PLACES, type WallAutoViewArgs, type WallDoor, type WallPanel
 import { createWallAutoView, type WallAutoView } from './auto-view.ts';
 import { WallDayDoor } from './WallDayDoor.tsx';
 import { shareWallZone, WallFamily } from './WallFamily.tsx';
-import { WallHouse } from './WallHouse.tsx';
 import { WallNote } from '../note/WallNote.tsx';
 import { wallNoteUse } from '../note/use.ts';
 import '../wall-views.css';
@@ -27,13 +25,13 @@ export function wallDoorBlocks(door: WallDoor): string[] {
 
 /**
  * What a door is handed before the house has first answered: no block. The
- * door still opens, starts its own reads (THE DAY's month, THE HOUSE's Map,
- * the house list) and says in its own words what it does not have, and the
- * first panel fills the rest in (ISC-197). No door reads `today`.
+ * door still opens, starts its own reads (THE DAY's month, the house list)
+ * and says in its own words what it does not have, and the first panel fills
+ * the rest in (ISC-197). No door reads `today`.
  */
 const NO_PANEL: WallPanel = { today: '', blocks: {} };
 
-export function WallViewHost({ view, panel: given, panelAsked = 0, houseAnswer, reload, onHome, focusPerson, onMemories, under = false }: WallViewHostProps) {
+export function WallViewHost({ view, panel: given, panelAsked = 0, reload, onHome, focusPerson, onMemories, under = false }: WallViewHostProps) {
   const panel = given ?? NO_PANEL;
   return (
     <div className={`wall-view wall-view-${view}`} data-wall-view-root={view} data-wall-blocks={view === 'note' ? '' : wallDoorBlocks(view).join(' ')} inert={under}>
@@ -42,11 +40,8 @@ export function WallViewHost({ view, panel: given, panelAsked = 0, houseAnswer, 
         <WallNote panel={panel} reload={reload} onHome={onHome} />
       ) : view === 'day' ? (
         <WallDayDoor panel={panel} onHome={onHome} onMemories={onMemories} />
-      ) : view === 'family' ? (
-        <WallFamily panel={panel} panelAsked={panelAsked} reload={reload} onHome={onHome} focusPerson={focusPerson} />
       ) : (
-        // THE HOUSE draws its own bar, so its Home wipes the Map's ink before the board returns (ISC-2).
-        <WallHouse panel={panel} panelAsked={panelAsked} answer={houseAnswer} onHome={onHome} />
+        <WallFamily panel={panel} panelAsked={panelAsked} reload={reload} onHome={onHome} focusPerson={focusPerson} />
       )}
     </div>
   );

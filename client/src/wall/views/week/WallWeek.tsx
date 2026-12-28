@@ -11,7 +11,7 @@
  * the hours shown fit the page, and anything outside them is named on its day.
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import type { CalendarEvent, GroceryDinner, MapWeather, WallPerson } from '../../../api.ts';
+import type { CalendarEvent, GroceryDinner, WallPerson, WallWeather } from '../../../api.ts';
 import { dinnerOn } from '../../dinner/dinner.ts';
 import { forecastFor } from '../../weather/sky.ts';
 import type { WallPanel } from '../../contract.ts';
@@ -526,7 +526,7 @@ export function WeekEventSheet({ model, data, id, day, now, people, weather, din
   day: string;
   now: number;
   people: readonly WallPerson[];
-  weather: MapWeather | undefined;
+  weather: WallWeather | undefined;
   dinner: GroceryDinner[] | undefined;
   onClose: () => void;
 }) {

@@ -35,7 +35,7 @@ import { maySeeCardMedia } from './modules/scriptorium/index.ts';
 import { readBranding } from './seed.ts';
 import { hasUntrustedProxyHeader, inNets } from './lib/nets.ts';
 import { houseTimeZone } from './modules/calendar/time.ts';
-import { isDemoMode, isMapDemo, withRequestDemoMode } from './demo/index.ts';
+import { isDemoMode, withRequestDemoMode } from './demo/index.ts';
 
 /**
  * EVERY module that can put a media id in its own tables, and its verdict on

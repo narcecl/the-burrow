@@ -77,14 +77,12 @@ describe('Zero-Key Demo Mode & Sample Data (ISC-14..20)', () => {
       };
       expect(body.branding.houseName).toBe('The Burrow');
 
-      for (const id of ['scriptorium', 'owlery', 'grocery', 'calendar', 'pensieve', 'tasks', 'map']) {
+      for (const id of ['scriptorium', 'owlery', 'grocery', 'calendar', 'pensieve', 'tasks']) {
         expect(body.blocks).toHaveProperty(id);
         expect(body.blocks[id]).not.toBeNull();
       }
       // No weather coordinates in this process: the House block carries no invented weather.
       expect(body.blocks.house).toEqual({});
-      expect(Array.isArray(body.blocks.map.devices)).toBe(true);
-      expect(body.blocks.map.devices.length).toBeGreaterThan(10);
       expect(body.blocks.calendar.events.length).toBeGreaterThan(0);
       expect(body.blocks.pensieve.status).toBe('ok');
       expect(body.blocks.pensieve.slides.length).toBeGreaterThan(0);
@@ -181,49 +179,7 @@ describe('Zero-Key Demo Mode & Sample Data (ISC-14..20)', () => {
     }
   });
 
-  test('demo map: map state and toggle work in memory without Home Assistant configured', async () => {
-    const app = createApp(join(tmp, 'map.sqlite'));
-    seed(app.db);
-    const cookie = sessionCookie(app, 'Alex');
-    try {
-      const stateRes = await app.fetch(
-        new Request('http://burrow.local/api/m/map/state', {
-          headers: { host: 'burrow.local', cookie },
-        }),
-      );
-      expect(stateRes.status).toBe(200);
-      const state = (await stateRes.json()) as {
-        floors: unknown[];
-        devices: { entity_id: string; kind: string; state: string }[];
-        dogs: { room: string; mode: string };
-      };
-      expect(state.floors).toHaveLength(2);
-      expect(state.devices.length).toBeGreaterThan(10);
-      expect(state.dogs.room).toBeTruthy();
-
-      const light = state.devices.find((d) => d.kind === 'light')!;
-      const toggleRes = await app.fetch(
-        new Request('http://burrow.local/api/m/map/toggle', {
-          method: 'POST',
-          headers: {
-            host: 'burrow.local',
-            origin: 'http://burrow.local',
-            cookie,
-            'content-type': 'application/json',
-          },
-          body: JSON.stringify({ entity_id: light.entity_id }),
-        }),
-      );
-      expect(toggleRes.status).toBe(200);
-      const toggled = (await toggleRes.json()) as { ok: boolean; entity: { state: string } };
-      expect(toggled.ok).toBe(true);
-      expect(toggled.entity.state).toBe(light.state === 'on' ? 'off' : 'on');
-    } finally {
-      app.db.close();
-    }
-  });
-
-  test('no durable pollution: reading demo endpoints and toggling demo devices writes zero rows to cache tables or exports', async () => {
+  test('no durable pollution: reading demo endpoints writes zero rows to cache tables or exports', async () => {
     const app = createApp(join(tmp, 'clean.sqlite'));
     seed(app.db);
     const cookie = sessionCookie(app, 'Alex');
@@ -235,9 +191,8 @@ describe('Zero-Key Demo Mode & Sample Data (ISC-14..20)', () => {
       await app.fetch(new Request('http://burrow.local/api/panel', { headers: { host: 'burrow.local' } }));
       await app.fetch(new Request('http://burrow.local/api/m/calendar/today', { headers: { host: 'burrow.local', cookie } }));
       await app.fetch(new Request('http://burrow.local/api/m/pensieve/today', { headers: { host: 'burrow.local', cookie } }));
-      await app.fetch(new Request('http://burrow.local/api/m/map/state', { headers: { host: 'burrow.local', cookie } }));
 
-      for (const table of ['calendar_events', 'pensieve_cache', 'pensieve_sync', 'map_dog_sightings']) {
+      for (const table of ['calendar_events', 'pensieve_cache', 'pensieve_sync']) {
         const count = app.db.query<{ n: number }, []>(`SELECT COUNT(*) AS n FROM ${table}`).get()!.n;
         expect(count, `${table} must remain empty in demo mode`).toBe(0);
       }
@@ -269,7 +224,7 @@ describe('Zero-Key Demo Mode & Sample Data (ISC-14..20)', () => {
     expect(credsText).toContain('1111');
   });
 
-  test('partial config: setting BURROW_HA_URL disables Map demo while Calendar and Pensieve remain in demo mode', async () => {
+  test('partial config: setting BURROW_HA_URL leaves Calendar and Pensieve in demo mode', async () => {
     process.env.BURROW_HA_URL = 'http://127.0.0.1:18123';
     process.env.BURROW_HA_TOKEN = 'test-ha-token';
 
@@ -277,15 +232,6 @@ describe('Zero-Key Demo Mode & Sample Data (ISC-14..20)', () => {
     seed(app.db);
     const cookie = sessionCookie(app, 'Alex');
     try {
-      const mapRes = await app.fetch(
-        new Request('http://burrow.local/api/m/map/state', {
-          headers: { host: 'burrow.local', cookie },
-        }),
-      );
-      expect(mapRes.status).toBe(200);
-      const mapBody = (await mapRes.json()) as { devices: { state: string }[] };
-      expect(mapBody.devices).toEqual([]);
-
       const calRes = await app.fetch(
         new Request('http://burrow.local/api/m/calendar/today', {
           headers: { host: 'burrow.local', cookie },

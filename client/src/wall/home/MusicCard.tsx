@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
-import { api, type MapPanelBlock, type WallMusicList } from '../../api.ts';
-import { musicCard } from './music.ts';
+import { api, type WallMusicList } from '../../api.ts';
 import { wallKeepRoom, wallMusicChips, wallNowPlaying, wallPlayRooms } from './music-live.ts';
 import { useWallMusic, type WallMusic } from './useWallMusic.ts';
 import { MusicAsk, MusicSheet } from './MusicSheet.tsx';
@@ -11,76 +10,37 @@ const PAUSE = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4.5v14H6
 const PLAY = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z" /></svg>;
 
 /**
- * MUSIC on the home board. Pass 2 (run ISA burrow-wall-command-center F5):
- * the card reads the speakers itself every 4 s (useWallMusic) and offers back,
- * play or pause, next, everyone's hearted lists and the Rooms sheet, where each
- * room is chosen and its volume set. Until that first read answers it shows
- * pass 1: what the Map block's media players report, with play or pause
- * through the Map media route (music.ts). Playing is told by the word, the
- * turning record and the button's own label, never by colour alone (ISC-9).
+ * MUSIC on the home board (run ISA burrow-wall-command-center F5): the card
+ * reads the speakers itself every 4 s (useWallMusic) and offers back, play or
+ * pause, next, everyone's hearted lists and the Rooms sheet, where each room
+ * is chosen and its volume set. Until that first read answers it does not
+ * claim silence. Playing is told by the word, the turning record and the
+ * button's own label, never by colour alone (ISC-9).
  */
-export function MusicCard({
-  map,
-  busy,
-  problem,
-  onMedia,
-  music,
-}: {
-  map: MapPanelBlock | null | undefined;
-  busy: boolean;
-  problem: string;
-  onMedia: (entityId: string, action: 'play' | 'pause') => void;
-  /** A test hands in the speakers as read; the wall reads them itself. */
-  music?: WallMusic;
-}) {
-  // The player this card showed last: after Pause the card stays on the speaker it paused (music.ts).
+export function MusicCard({ music }: { music?: WallMusic }) {
+  // The player this card showed last: after Pause the card stays on the speaker it paused.
   const [last, setLast] = useState<string | null>(null);
   const own = useWallMusic();
   const live = music ?? own;
   const [open, setOpen] = useState(false);
   const [chosen, setChosen] = useState<string[]>([]);
-  const view = musicCard(map, last);
   // The room the wall itself paused, and when: the card keeps it until it is played again or a while passes.
   const [pausedHere, setPausedHere] = useState<{ room: string; at: number } | null>(null);
   const np = live.state ? wallNowPlaying(live.state, last, wallKeepRoom(live.state, last, pausedHere, Date.now())) : null;
-  const showing = live.state ? np?.room ?? null : view.kind === 'player' ? view.entityId : null;
+  const showing = live.state ? np?.room ?? null : null;
   useEffect(() => {
     if (showing) setLast(showing);
   }, [showing]);
 
   if (!live.state) {
     return (
-      <section className="wall-card wall-music" data-wall-card="music" data-playing={view.kind === 'player' && view.state === 'playing' ? 'true' : 'false'} aria-label="Music">
-        <h2 className="wall-label">Music {view.kind === 'player' ? <em>{view.rooms} · {view.state === 'playing' ? 'Playing' : 'Paused'}</em> : null}</h2>
-        {view.kind === 'unknown' ? (
-          <div className="wall-np wall-np-idle">
-            <div className="wall-disc" aria-hidden="true" />
-            <div><b>Not sure what is playing</b><span>The speakers are not on the wall yet</span></div>
-          </div>
-        ) : view.kind === 'idle' ? (
-          <div className="wall-np wall-np-idle">
-            <div className="wall-disc" aria-hidden="true" />
-            <div><b>Nothing playing</b><span>Music on the house speakers shows here</span></div>
-          </div>
-        ) : (
-          <div className="wall-np">
-            <div className="wall-disc" aria-hidden="true" />
-            <div className="wall-np-words"><b>{view.title}</b><span>{view.by}</span></div>
-            <div className="wall-ctl">
-              <button
-                type="button"
-                className="wall-ctl-big"
-                aria-label={view.state === 'playing' ? 'Pause' : 'Play'}
-                aria-busy={busy}
-                disabled={busy}
-                onClick={() => onMedia(view.entityId, view.state === 'playing' ? 'pause' : 'play')}
-              >
-                {view.state === 'playing' ? PAUSE : PLAY}
-              </button>
-            </div>
-          </div>
-        )}
-        {problem ? <p className="wall-music-line" role="alert">{problem}</p> : null}
+      <section className="wall-card wall-music" data-wall-card="music" data-playing="false" aria-label="Music">
+        <h2 className="wall-label">Music</h2>
+        <div className="wall-np wall-np-idle">
+          <div className="wall-disc" aria-hidden="true" />
+          <div><b>Not sure what is playing</b><span>The speakers are not on the wall yet</span></div>
+        </div>
+        {live.problem ? <p className="wall-music-line" role="alert">{live.problem}</p> : null}
       </section>
     );
   }

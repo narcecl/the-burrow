@@ -215,26 +215,13 @@ describe('ISC-8 & ISC-42 LAN-only /api/panel* proxy guard and loopback default f
     }
   });
 
-  test('Map and Music panel write routes refuse non-BURROW_WALL_NETS IPs (203.0.113.5 and 192.168.1.1 when unset) with 404 and zero state change while succeeding from 127.0.0.1 (ISC-52, F02)', async () => {
+  test('Music panel write routes refuse non-BURROW_WALL_NETS IPs (203.0.113.5 and 192.168.1.1 when unset) with 404 and zero state change while succeeding from 127.0.0.1 (ISC-52, F02)', async () => {
     resetDemoState();
-    const app = createApp(join(tmp, 'map-music-fence.sqlite'));
+    const app = createApp(join(tmp, 'music-fence.sqlite'));
     seed(app.db);
     try {
       expect(process.env.BURROW_WALL_NETS).toBeUndefined();
 
-      // Inspect initial Map device state
-      const mapBeforeRes = await app.fetch(
-        new Request('http://burrow.local/api/panel/m/map/state', { headers: { host: 'burrow.local' } }),
-      );
-      expect(mapBeforeRes.status).toBe(200);
-      const mapBefore = (await mapBeforeRes.json()) as {
-        devices: { entity_id: string; kind: string; state: string }[];
-      };
-      const light = mapBefore.devices.find((d) => d.kind === 'light')!;
-      expect(light).toBeDefined();
-      const initialLightState = light.state;
-
-      // Inspect initial Music room state
       const musicBeforeRes = await app.fetch(
         new Request('http://burrow.local/api/panel/m/music/state', { headers: { host: 'burrow.local' } }),
       );
@@ -249,20 +236,6 @@ describe('ISC-8 & ISC-42 LAN-only /api/panel* proxy guard and loopback default f
       const targetVolume = Math.abs(initialRoomVolume - 0.55) < 0.05 ? 0.35 : 0.55;
 
       for (const blockedIp of ['203.0.113.5', '192.168.1.1']) {
-        const toggleRefused = await app.fetch(
-          new Request('http://burrow.local/api/panel/m/map/toggle', {
-            method: 'POST',
-            headers: {
-              host: 'burrow.local',
-              origin: 'http://burrow.local',
-              'content-type': 'application/json',
-            },
-            body: JSON.stringify({ entity_id: light.entity_id }),
-          }),
-          blockedIp,
-        );
-        expect(toggleRefused.status, `map toggle from ${blockedIp}`).toBe(404);
-
         const musicRefused = await app.fetch(
           new Request('http://burrow.local/api/panel/m/music/control', {
             method: 'POST',
@@ -278,35 +251,12 @@ describe('ISC-8 & ISC-42 LAN-only /api/panel* proxy guard and loopback default f
         expect(musicRefused.status, `music control from ${blockedIp}`).toBe(404);
       }
 
-      // Verify zero state change and zero audit rows after blocked attempts
-      const mapMid = (await (
-        await app.fetch(
-          new Request('http://burrow.local/api/panel/m/map/state', { headers: { host: 'burrow.local' } }),
-        )
-      ).json()) as { devices: { entity_id: string; state: string }[] };
-      expect(mapMid.devices.find((d) => d.entity_id === light.entity_id)?.state).toBe(initialLightState);
-
       const musicMid = (await (
         await app.fetch(
           new Request('http://burrow.local/api/panel/m/music/state', { headers: { host: 'burrow.local' } }),
         )
       ).json()) as { rooms: { id: string; volume: number }[] };
       expect(musicMid.rooms.find((r) => r.id === homeRoom.id)?.volume).toBe(initialRoomVolume);
-
-      // Now call from 127.0.0.1 and verify both succeed and mutate state
-      const toggleOk = await app.fetch(
-        new Request('http://burrow.local/api/panel/m/map/toggle', {
-          method: 'POST',
-          headers: {
-            host: 'burrow.local',
-            origin: 'http://burrow.local',
-            'content-type': 'application/json',
-          },
-          body: JSON.stringify({ entity_id: light.entity_id }),
-        }),
-        '127.0.0.1',
-      );
-      expect(toggleOk.status).toBe(200);
 
       const musicOk = await app.fetch(
         new Request('http://burrow.local/api/panel/m/music/control', {
@@ -321,15 +271,6 @@ describe('ISC-8 & ISC-42 LAN-only /api/panel* proxy guard and loopback default f
         '127.0.0.1',
       );
       expect(musicOk.status).toBe(200);
-
-      const mapAfter = (await (
-        await app.fetch(
-          new Request('http://burrow.local/api/panel/m/map/state', { headers: { host: 'burrow.local' } }),
-        )
-      ).json()) as { devices: { entity_id: string; state: string }[] };
-      expect(mapAfter.devices.find((d) => d.entity_id === light.entity_id)?.state).toBe(
-        initialLightState === 'on' ? 'off' : 'on',
-      );
 
       const musicAfter = (await (
         await app.fetch(

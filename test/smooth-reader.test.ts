@@ -151,7 +151,7 @@ describe('never-stale', () => {
 
   test('near misses stay keepable: the gate names data, not whole modules', () => {
     for (const address of ['/api/home', '/api/m/tasks/zone-mode/settings', '/api/m/prayer/book/audio', '/api/m/telly/history?days=7',
-      '/api/m/scriptorium/ladder?user=x', '/api/m/map/rooms', '/api/m/grocery/state', '/api/people']) {
+      '/api/m/scriptorium/ladder?user=x', '/api/m/owlery/mailbox', '/api/m/grocery/state', '/api/people']) {
       expect(keepable(address), address).toBe(true);
     }
   });
