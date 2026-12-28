@@ -169,8 +169,8 @@ describe('C29 the home: a Pensieve row inside The house card (mockup A)', () => 
 
   test('the row draws one photo per year with its year, "+N more", and opens /pensieve', () => {
     const html = house(WIDGET);
-    expect(html).toContain('<span class="home-hk">El Pensadero</span>');
-    expect(html).toContain('class="home-hrow pv-hrow" type="button" data-href="/pensieve"');
+    expect(html).toMatch(/<span class="home-hk [^"]*">El Pensadero<\/span>/);
+    expect(html).toMatch(/class="home-hrow [^"]* pv-hrow" type="button" data-href="\/pensieve"/);
     expect(html.match(/<img /g)).toHaveLength(3);
     expect(html).toContain('alt="2019, seven years ago"');
     expect(html).toContain('src="/api/m/pensieve/asset/y2025/thumb"');

@@ -5176,3 +5176,11 @@ header.ad-section-head { display: grid; justify-content: start; gap: var(--sp-1)
     transition-property: none;
   }
 }
+
+/* Sellos de Inicio. Son dibujo SVG, y zone.css compite con ellos por especificidad. */
+.home .seal { width: 26px; height: 26px; flex: none; }
+.home .seal circle { fill: var(--gold); stroke: var(--gold-ink); stroke-width: 1; }
+.home .seal path { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.home-alldone .seal.home-bigseal { display: block; width: 64px; height: 64px; margin: 0 auto var(--sp-4); }
+.home .home-av .seal { position: absolute; right: -5px; bottom: -5px; width: 20px; height: 20px; }
+.home .home-faces-cap .seal { width: 18px; height: 18px; }

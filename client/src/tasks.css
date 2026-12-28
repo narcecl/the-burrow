@@ -472,3 +472,14 @@
 .tasks-wall-keeper .tasks-picture.btn { min-width: 64px; min-height: 64px; width: 64px; height: 64px; font-size: 22px; }
 .tasks-wall-keeper .tasks-record th { min-width: 68px; }
 .tasks-wall-keeper .tasks-record th[scope='row'] { min-width: 160px; max-width: 220px; }
+
+/* El bloque de Tareas en Inicio, en escritorio: su título es un rótulo de sección
+   como "Lo tuyo de hoy" y sus tarjetas llevan el borde de 1 px de Inicio. */
+@media (min-width: 1100px) {
+  .home-right .tasks-bar { flex-wrap: nowrap; align-items: center; gap: var(--sp-3); }
+  .home-right .tasks-bar::after { content: ''; order: 1; flex: 1; height: 1px; background-color: var(--line); opacity: .45; }
+  .home-right .tasks-bar .page-title { color: var(--on-bg-2); font-size: 11px; line-height: normal; letter-spacing: var(--track); text-transform: uppercase; white-space: nowrap; }
+  .home-right .tasks-sub { order: 2; color: var(--on-bg-3); font-size: 12px; white-space: nowrap; }
+  .home-right .tasks-phone .card { border-width: 1px; }
+  .home-right .tasks-phone { margin-bottom: var(--sp-3); }
+}

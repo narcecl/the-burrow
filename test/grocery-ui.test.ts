@@ -240,11 +240,11 @@ describe('Phase 7 Grocery family surface', () => {
     expect(html).toMatch(/<main class="[^"]*\bw-full min-w-0\b/);
     expect(html).toContain('card min-w-0 wrap-anywhere');
     expect(html).toContain('max-[601px]:grid-cols-[minmax(0,1fr)]');
-    // The Keepers' groceries line is a home row (home.css) since 2026-09-26.
-    const home = source('client/src/home.css');
-    expect(home).toMatch(/\.home-row\s*\{[^}]*touch-action:\s*manipulation/s);
-    expect(home).toMatch(/\.home-txt\s*\{[^}]*min-width:\s*0/s);
-    expect(home).toMatch(/\.home-t\s*\{[^}]*overflow-wrap:\s*anywhere/s);
+    // The Keepers' groceries line is a home row (Home.tsx).
+    const home = source('client/src/screens/Home.tsx');
+    expect(home).toMatch(/'home-row [^']*\btouch-manipulation\b/);
+    expect(home).toMatch(/const TXT = '[^']*\bmin-w-0\b/);
+    expect(home).toMatch(/const T = '[^']*\bwrap-anywhere\b/);
   });
 
   test('the Grocery screen uses no colour literals or background transitions', () => {

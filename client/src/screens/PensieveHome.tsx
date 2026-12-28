@@ -1,6 +1,7 @@
 import type { PensieveWidget } from '../api.ts';
 import { pensieveHomeRow } from '../pensieve.ts';
 import '../pensieve.css';
+import { HOME_HK, HOME_HROW, HOME_HV } from './home-styles.ts';
 
 /**
  * The Pensieve's row in The house card (home mockup A, C29): one line naming
@@ -22,14 +23,14 @@ export function PensieveHomeRow({
 }) {
   const model = pensieveHomeRow(widget, now);
   return (
-    <button className="home-hrow pv-hrow" type="button" data-href="/pensieve" onClick={() => go('/pensieve')}>
-      <span className="home-hk">El Pensadero</span>
+    <button className={`${HOME_HROW} pv-hrow`} type="button" data-href="/pensieve" onClick={() => go('/pensieve')}>
+      <span className={HOME_HK}>El Pensadero</span>
       {model.kind === 'line' ? (
-        <span className="home-hv">
+        <span className={HOME_HV}>
           <span className="pv-hline" data-pensieve-status={widget.status}>{model.line}</span>
         </span>
       ) : (
-        <span className="home-hv">
+        <span className={HOME_HV}>
           <span className="pv-hline">{model.title}</span>
           <span className="pv-strip">
             {model.strip.map((photo) => (

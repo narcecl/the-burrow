@@ -26,6 +26,7 @@ import {
 import { HomeHouse, HomeUpNext, HomeYoursToday } from '../client/src/screens/Home.tsx';
 import { planDay } from '../client/src/home-plan.ts';
 import { BreadPanelSection, QuillPanelRows } from '../client/src/screens/Panel.tsx';
+import { HOME_HROW, HOME_HV } from '../client/src/screens/home-styles.ts';
 
 const ROOT = join(import.meta.dir, '..');
 
@@ -242,7 +243,7 @@ describe('The Calendar · today on the home screen, the pill, and the kitchen pa
 
     expect(html.length).toBeGreaterThan(0);
     expect(html).toContain('data-href="/calendar"');
-    expect(html).toContain('<span class="home-hk">Hoy</span>');
+    expect(html).toMatch(/<span class="home-hk [^"]*">Hoy<\/span>/);
     expect(html).not.toContain('🗓');
 
     // The pill's sentence is the server's, rendered verbatim and marked by kind.
@@ -547,8 +548,8 @@ describe('The Calendar · today on the home screen, the pill, and the kitchen pa
 
     expect(css.length).toBeGreaterThan(0);
     expect(COLOUR_RULES.length).toBe(8);
-    // The house card that holds the day paints cream and sets card ink (home.css).
-    expect(source('client/src/home.css')).toMatch(/\.home-hrow\s*\{[^}]*color:\s*var\(--ink\)/s);
+    // The house card that holds the day paints cream and sets card ink (home-styles.ts).
+    expect(HOME_HROW.split(' ')).toContain('text-ink');
     for (const [label, pattern] of COLOUR_RULES) {
       const body = css.match(pattern)?.[1];
       expect(body, `${label} has a rule`).toBeDefined();
@@ -557,7 +558,7 @@ describe('The Calendar · today on the home screen, the pill, and the kitchen pa
     }
 
     // Cream-card ink and jewel-ground ink both appear; neither scale is used alone.
-    // (The row's own --ink moved to .home-hrow with the house card, checked above.)
+    // (The row's own --ink moved to HOME_HROW with the house card, checked above.)
     expect(css).toContain('var(--ink-2)');
     expect(css).toContain('var(--on-bg-2)');
     expect(css).toContain('var(--on-bg-3)');
@@ -594,29 +595,24 @@ describe('The Calendar · today on the home screen, the pill, and the kitchen pa
 
   test('the row clears its touch floor and neither surface can push a 320px page sideways', () => {
     const css = source('client/src/calendar-today.css');
-    // The day's row is a house-card row on home (home.css) since 2026-09-26.
-    const home = source('client/src/home.css');
-    const row = home.match(/\.home-hrow\s*\{([^}]*)\}/)?.[1];
-    const value = home.match(/\.home-hv\s*\{([^}]*)\}/)?.[1];
+    // The day's row is a house-card row on home (home-styles.ts).
+    const row = HOME_HROW.split(' ');
+    const value = HOME_HV.split(' ');
     const phone = css.match(/@media \(max-width: 430px\) \{([\s\S]*?)\n\}/)?.[1];
     const widths = [320, 390, 430] as const;
 
     expect(css.length).toBeGreaterThan(0);
-    expect(row).toBeDefined();
-    expect(row!.length).toBeGreaterThan(0);
     expect(phone).toBeDefined();
     expect(phone!.length).toBeGreaterThan(0);
     expect(widths).toHaveLength(3);
 
-    const minHeight = Number(row!.match(/min-height\s*:\s*([\d.]+)px/)?.[1]);
-    const fontSize = Number(row!.match(/font-size\s*:\s*([\d.]+)px/)?.[1]);
-    expect(minHeight).toBeGreaterThanOrEqual(44);
-    expect(fontSize).toBeGreaterThanOrEqual(11);
-    expect(row).toContain('touch-action: manipulation');
-    expect(row).toContain('width: 100%');
-    expect(value).toBeDefined();
-    expect(value).toContain('min-width: 0');
-    expect(value).toContain('overflow-wrap: anywhere');
+    // min-h-11 is 44px; the row's type is 15px.
+    expect(row).toContain('min-h-11');
+    expect(row).toContain('text-[15px]');
+    expect(row).toContain('touch-manipulation');
+    expect(row).toContain('w-full');
+    expect(value).toContain('min-w-0');
+    expect(value).toContain('wrap-anywhere');
 
     for (const width of widths) {
       expect(width).toBeLessThanOrEqual(430);

@@ -14,6 +14,7 @@ import { TaskPictureMark } from './TaskMarks.tsx';
 import { tapPoint, type TapPoint } from '../tick.ts';
 import { footprint, recordFootprint, forgetFootprint } from '../kept.ts';
 import '../zone.css';
+import { HOME_CTA, HOME_SHEET } from './home-styles.ts';
 
 /**
  * ZONE MODE on the home page (Phase 48, C26 and C28; mockups
@@ -148,12 +149,12 @@ export function ZoneHome({ me, tasks, onGirlCountdown }: { me: Person; tasks: Ta
 
 /** The class of the Zone slot last measured on this page: the cream sheet (a parent's card, the locked line) or the
  *  girl's countdown. Memory only, like the footprint itself; a document belongs to one person. */
-let zoneHeldClass = 'home-sheet zm';
+let zoneHeldClass = `${HOME_SHEET} zm`;
 
 /** Records the Zone slot's height on Today whenever a slot renders (smooth pass CONTRACT.md §3.3). */
 function measureZoneSheet(el: HTMLElement | null): void {
   if (el === null) return;
-  zoneHeldClass = 'home-sheet zm';
+  zoneHeldClass = `${HOME_SHEET} zm`;
   recordFootprint('today.zone', el);
 }
 function measureZoneGirl(el: HTMLElement | null): void {
@@ -205,7 +206,7 @@ const NO_UNLOCK = () => undefined;
 export function ZoneLockedHome({ me, lock, measure }: { me: Person; lock: ZoneLock; measure?: (el: HTMLElement | null) => void }) {
   const mine = lock.open.some(g => g.user_id === me.id);
   return (
-    <section className="home-sheet zm" aria-label="La Casa está bloqueada" data-zone="locked" ref={measure}>
+    <section className={`${HOME_SHEET} zm`} aria-label="La Casa está bloqueada" data-zone="locked" ref={measure}>
       <ZoneLockBlock lock={{ ...lock, open: [] }} />
       <p className="zm-sub">{mine ? 'Termina tus zonas en tu lista de Tareas para desbloquearlas.' : 'Tus zonas están listas. Se desbloquean cuando todas las zonas estén listas.'}</p>
     </section>
@@ -286,7 +287,7 @@ export function ZoneHomeCard({ me, view, skew, onView, act = api.zoneControl, un
   if (!session) {
     const locked = zoneHouseLocked(view);
     return (
-      <section className="home-sheet zm" aria-labelledby="zm-title" data-zone={locked ? 'locked' : 'idle'} ref={measure}>
+      <section className={`${HOME_SHEET} zm`} aria-labelledby="zm-title" data-zone={locked ? 'locked' : 'idle'} ref={measure}>
         <div className="zm-head">
           <span className="zm-broom" aria-hidden="true"><Icon name="broom" /></span>
           <div>
@@ -297,7 +298,7 @@ export function ZoneHomeCard({ me, view, skew, onView, act = api.zoneControl, un
         {locked ? <ZoneLockBlock lock={locked} canUnlock={view.can_control} busy={busy} onUnlock={() => void run('unlock')}
           doneIds={doneIds} onDone={girl => void run({ done: girl })} /> : null}
         {controls.includes('start') ? (
-          <button className="home-cta zm-start" type="button" disabled={busy} onClick={() => press('start')}>
+          <button className={`${HOME_CTA} zm-start`} type="button" disabled={busy} onClick={() => press('start')}>
             <Icon name="play" />{busy ? 'Iniciando…' : 'Iniciar modo zona'}
           </button>
         ) : null}
@@ -310,7 +311,7 @@ export function ZoneHomeCard({ me, view, skew, onView, act = api.zoneControl, un
   const left = zoneSecondsLeft(session, serverNow);
   const confirm = ask ? zoneConfirm(ask, session.minutes) : null;
   return (
-    <section className="home-sheet zm is-live" aria-labelledby="zm-title" data-zone="running" ref={measure}>
+    <section className={`${HOME_SHEET} zm is-live`} aria-labelledby="zm-title" data-zone="running" ref={measure}>
       <h2 className="zm-live" id="zm-title"><span className="zm-dot" aria-hidden="true" />Modo Zona activado · {session.part === 'morning' ? 'Mañana' : 'Tarde'}</h2>
       <div className="zm-clockrow">
         <p className="zm-clock" role="timer" aria-label={clockLabel(left)}>{zoneClockText(left)}</p>
