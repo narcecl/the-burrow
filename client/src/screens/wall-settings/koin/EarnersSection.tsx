@@ -7,6 +7,7 @@
  * On or Off in words. Switching a girl off keeps what she has; she earns
  * nothing new until she is switched on again.
  */
+import { KOIN } from './koin-styles.ts';
 import { useRef, useState } from 'react';
 import type { WallSettingsSectionProps } from '../sections.ts';
 import { KoinHead, KoinWaiting, useKoinFamily } from './KoinParts.tsx';
@@ -16,14 +17,14 @@ export const READY: boolean = true;
 
 export function EarnersView({ family, saving, message, onEarns }: { family: KoinFamily; saving: string | null; message: string; onEarns: (girl: string, earns: boolean) => void }) {
   return (
-    <section className="card koin-card" aria-label="Quién gana Koin">
+    <section className={KOIN.card} aria-label="Quién gana Koin">
       {family.people.map((girl) => (
-        <button type="button" key={girl.id} className="btn btn-quiet koin-switch" aria-pressed={girl.earns} disabled={saving !== null} data-koin-girl={girl.id} onClick={() => onEarns(girl.id, !girl.earns)}>
-          <span>{girl.name} gana Koin<small className="koin-switch-has">{koinWords(girl.balance)}</small></span><b className="koin-switch-word">{girl.earns ? 'Sí' : 'No'}</b>
+        <button type="button" key={girl.id} className={KOIN.switch} aria-pressed={girl.earns} disabled={saving !== null} data-koin-girl={girl.id} onClick={() => onEarns(girl.id, !girl.earns)}>
+          <span>{girl.name} gana Koin<small className={KOIN.switchHas}>{koinWords(girl.balance)}</small></span><b className={KOIN.switchWord}>{girl.earns ? 'Sí' : 'No'}</b>
         </button>
       ))}
-      <p className="koin-note">Apagado, un niño conserva lo que tiene y no gana nada nuevo. Los progenitores nunca ganan.</p>
-      {message ? <p className="koin-message" role="status">{message}</p> : null}
+      <p className={KOIN.note}>Apagado, un niño conserva lo que tiene y no gana nada nuevo. Los progenitores nunca ganan.</p>
+      {message ? <p className={KOIN.message} role="status">{message}</p> : null}
     </section>
   );
 }
@@ -43,7 +44,7 @@ export function EarnersSection({ go }: WallSettingsSectionProps) {
     finally { sending.current = false; setSaving(null); }
   };
   return (
-    <section className="koin-page" aria-label="Quién gana Koin">
+    <section className={KOIN.page} aria-label="Quién gana Koin">
       <KoinHead title="Quién gana Koin" sub="los niños que un progenitor activa" go={go} />
       {family ? <EarnersView family={family} saving={saving} message={message} onEarns={(girl, earns) => void onEarns(girl, earns)} /> : <KoinWaiting problem={problem} message={message} opening="Abriendo quién gana…" />}
     </section>

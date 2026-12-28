@@ -17,7 +17,7 @@ import { createAnswerOrder } from '../../answer-order.ts';
 import { houseDay } from '../../wall/home/header.ts';
 import type { WallSettingsSectionProps } from './sections.ts';
 import { countdownsApi, dayTile, dayWords, fromWords, lastDay, type CountdownsPage } from './countdowns-api.ts';
-import './countdowns.css';
+import { WSC } from './countdowns-styles.ts';
 
 export const READY: boolean = true;
 
@@ -29,7 +29,7 @@ function message(error: unknown): string {
 
 function BackButton({ label, onBack }: { label: string; onBack: () => void }) {
   return (
-    <button type="button" className="wsc-back" aria-label={label} onClick={onBack}>
+    <button type="button" className={WSC.back} aria-label={label} onClick={onBack}>
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" /></svg>
     </button>
   );
@@ -46,16 +46,16 @@ export function CountdownRow({ row, busy, onRemove, onHide, onShow }: {
   const tile = dayTile(row.date);
   const action = !row.auto ? 'Quitar' : row.hidden ? 'Mostrar' : 'Ocultar';
   return (
-    <div className="wsc-row" data-countdown-row={row.id} data-hidden={row.hidden ? 'true' : undefined}>
-      <span className="wsc-tile" aria-hidden="true"><i>{tile.month}</i><b>{tile.day}</b></span>
-      <span className="wsc-tx">
-        <b>{row.label}</b>
-        <span className="wsc-left">{row.words}</span>
-        <span>{fromWords(row)}</span>
+    <div className={WSC.row} data-countdown-row={row.id} data-hidden={row.hidden ? 'true' : undefined}>
+      <span className={WSC.tile} aria-hidden="true"><i className={WSC.month}>{tile.month}</i><b className={WSC.day}>{tile.day}</b></span>
+      <span className={WSC.text}>
+        <b className={row.hidden ? `${WSC.name} line-through` : WSC.name}>{row.label}</b>
+        <span className={WSC.left}>{row.words}</span>
+        <span className={WSC.meta}>{fromWords(row)}</span>
       </span>
       <button
         type="button"
-        className="wsc-act"
+        className={WSC.act}
         disabled={busy}
         aria-label={`${action} ${row.label}`}
         onClick={() => (action === 'Quitar' ? onRemove(row.id) : action === 'Ocultar' ? onHide(row.id) : onShow(row.id))}
@@ -81,53 +81,53 @@ export function AddCountdown({ page, busy, problem, onAddEvent, onAddDate, onBac
   const typed = name.trim() !== '' && day !== '';
   const ready = picked !== null || typed;
   return (
-    <section className="wsc" aria-label="Agregar una cuenta regresiva">
-      <div className="wsc-bar">
+    <section className={WSC.page} aria-label="Agregar una cuenta regresiva">
+      <div className={WSC.bar}>
         <BackButton label="Volver a Cuentas regresivas" onBack={onBack} />
-        <div className="wsc-title"><h1>Agregar una cuenta regresiva</h1><p>a algo que se acerca</p></div>
+        <div className={WSC.title}><h1 className={WSC.h1}>Agregar una cuenta regresiva</h1><p className={WSC.subtitle}>a algo que se acerca</p></div>
       </div>
-      <div className="wsc-card">
-        <p className="wsc-label">En el calendario</p>
+      <div className={WSC.card}>
+        <p className={WSC.label}>En el calendario</p>
         {page.events.length === 0 ? (
-          <p className="wsc-note">Nada en el calendario en los próximos 60 días que no sea ya una cuenta regresiva.</p>
+          <p className={WSC.note}>Nada en el calendario en los próximos 60 días que no sea ya una cuenta regresiva.</p>
         ) : page.events.map((event) => (
           <button
             key={event.id}
             type="button"
-            className="wsc-pick"
+            className={WSC.pick}
             aria-pressed={picked === event.id}
             disabled={busy}
             data-countdown-event={event.id}
             onClick={() => { setPicked(picked === event.id ? null : event.id); setName(''); setDay(''); }}
           >
-            <span className="wsc-radio" aria-hidden="true" />
-            <span className="wsc-tx"><b>{event.title}</b><span>{dayWords(event.date)}{picked === event.id ? ' · elegido' : ''}</span></span>
+            <span className={WSC.radio} aria-hidden="true" />
+            <span className={WSC.text}><b className={WSC.name}>{event.title}</b><span className={WSC.meta}>{dayWords(event.date)}{picked === event.id ? ' · elegido' : ''}</span></span>
           </button>
         ))}
       </div>
-      <p className="wsc-or">o</p>
-      <div className="wsc-card">
-        <label className="wsc-field-label" htmlFor="wsc-name">Nombre</label>
+      <p className={WSC.or}>o</p>
+      <div className={WSC.card}>
+        <label className={WSC.fieldLabel} htmlFor="wsc-name">Nombre</label>
         <input
-          id="wsc-name" className="wsc-field" type="text" value={name} maxLength={40} autoComplete="off" autoCapitalize="sentences"
+          id="wsc-name" className={WSC.field} type="text" value={name} maxLength={40} autoComplete="off" autoCapitalize="sentences"
           disabled={busy} placeholder="Viaje al lago" onChange={(event) => { const value = event.currentTarget.value; setName(value); setPicked(null); }}
         />
-        <label className="wsc-field-label" htmlFor="wsc-day">Día</label>
+        <label className={WSC.fieldLabel} htmlFor="wsc-day">Día</label>
         <input
-          id="wsc-day" className="wsc-field" type="date" value={day} min={page.today} max={lastDay(page.today)}
+          id="wsc-day" className={WSC.field} type="date" value={day} min={page.today} max={lastDay(page.today)}
           disabled={busy} onChange={(event) => { const value = event.currentTarget.value; setDay(value); setPicked(null); }}
         />
       </div>
       <button
         type="button"
-        className="wsc-go"
+        className={WSC.go}
         disabled={busy || !ready}
         onClick={() => { if (picked !== null) onAddEvent(picked); else if (typed) onAddDate(name, day); }}
       >
         Agregar esta cuenta regresiva
       </button>
-      {problem ? <p className="wsc-problem" role="alert">{problem}</p> : null}
-      <p className="wsc-said">O di "Oye Pat, cuenta regresiva para" y su nombre.</p>
+      {problem ? <p className={WSC.problem} role="alert">{problem}</p> : null}
+      <p className={WSC.said}>O di "Oye Pat, cuenta regresiva para" y su nombre.</p>
     </section>
   );
 }
@@ -213,18 +213,18 @@ export function CountdownsSection({ go }: WallSettingsSectionProps) {
   }
 
   return (
-    <section className="wsc" aria-label="Cuentas regresivas">
-      <div className="wsc-bar">
+    <section className={WSC.page} aria-label="Cuentas regresivas">
+      <div className={WSC.bar}>
         <BackButton label="Volver a la pared de la cocina" onBack={() => go('/wall-settings')} />
-        <div className="wsc-title"><h1>Cuentas regresivas</h1><p>la más próxima se muestra en la pared</p></div>
+        <div className={WSC.title}><h1 className={WSC.h1}>Cuentas regresivas</h1><p className={WSC.subtitle}>la más próxima se muestra en la pared</p></div>
       </div>
       {!page ? (
-        <p className="wsc-status" role="status">{failed ?? 'Abriendo las cuentas regresivas…'}</p>
+        <p className={WSC.status} role="status">{failed ?? 'Abriendo las cuentas regresivas…'}</p>
       ) : (
         <>
-          <button type="button" className="wsc-go" disabled={busy} onClick={() => { refreshIfNewDay(); setAdding(true); setProblem(null); }}>Agregar una cuenta regresiva</button>
-          <div className="wsc-card">
-            {page.countdowns.length === 0 ? <p className="wsc-note">Todavía no hay cuentas regresivas.</p> : page.countdowns.map((row) => (
+          <button type="button" className={WSC.go} disabled={busy} onClick={() => { refreshIfNewDay(); setAdding(true); setProblem(null); }}>Agregar una cuenta regresiva</button>
+          <div className={WSC.card}>
+            {page.countdowns.length === 0 ? <p className={WSC.note}>Todavía no hay cuentas regresivas.</p> : page.countdowns.map((row) => (
               <CountdownRow
                 key={row.id}
                 row={row}
@@ -235,8 +235,8 @@ export function CountdownsSection({ go }: WallSettingsSectionProps) {
               />
             ))}
           </div>
-          {problem ? <p className="wsc-problem" role="alert">{problem}</p> : null}
-          <p className="wsc-foot">Una cuenta regresiva desaparece al día siguiente de su fecha. Los cumpleaños muestran los días que faltan, nunca la edad.</p>
+          {problem ? <p className={WSC.problem} role="alert">{problem}</p> : null}
+          <p className={WSC.foot}>Una cuenta regresiva desaparece al día siguiente de su fecha. Los cumpleaños muestran los días que faltan, nunca la edad.</p>
         </>
       )}
     </section>

@@ -15,7 +15,7 @@ import { houseClock, houseDay } from '../../wall/home/header.ts';
 import { readNote } from '../../wall/note/ink.ts';
 import { NoteSheet } from '../../wall/note/NoteSheet.tsx';
 import type { WallSettingsSectionProps } from './sections.ts';
-import './note-section.css';
+import { WSN } from './note-styles.ts';
 
 export const READY: boolean = true;
 
@@ -105,47 +105,47 @@ export function NoteSection({ go }: WallSettingsSectionProps) {
   };
 
   return (
-    <section className="ws-note" aria-label="La nota">
-      <header className="ws-note-bar">
-        <button type="button" className="btn btn-quiet ws-note-back" onClick={() => go(HUB)}>Volver</button>
+    <section className={WSN.page} aria-label="La nota">
+      <header className={WSN.bar}>
+        <button type="button" className={WSN.back} onClick={() => go(HUB)}>Volver</button>
         <div>
-          <h1>La nota</h1>
-          <p>la nota de la familia en la pared de la cocina</p>
+          <h1 className={WSN.h1}>La nota</h1>
+          <p className={WSN.subtitle}>la nota de la familia en la pared de la cocina</p>
         </div>
       </header>
 
-      {read === null && !problem ? <p className="ws-note-words">Leyendo la nota.</p> : null}
-      {problem ? <p className="ws-note-words" role="alert">{problem}</p> : null}
-      {done ? <p className="ws-note-words" role="status">{done}</p> : null}
+      {read === null && !problem ? <p className={WSN.words}>Leyendo la nota.</p> : null}
+      {problem ? <p className={WSN.words} role="alert">{problem}</p> : null}
+      {done ? <p className={WSN.words} role="status">{done}</p> : null}
 
       {read ? (
         <>
-          <div className="card ws-note-card">
-            <h2>En la pared ahora</h2>
+          <div className={WSN.card}>
+            <h2 className={WSN.h2}>En la pared ahora</h2>
             {onWall.length ? (
-              <span className="ws-note-sheet"><NoteSheet strokes={onWall} className="ws-note-ink" /></span>
+              <span className={WSN.sheet}><NoteSheet strokes={onWall} className={WSN.ink} /></span>
             ) : (
-              <p className="ws-note-words">No hay nota en la pared.</p>
+              <p className={WSN.words}>No hay nota en la pared.</p>
             )}
           </div>
 
-          <div className="card ws-note-card">
-            <h2>La última nota borrada</h2>
+          <div className={WSN.card}>
+            <h2 className={WSN.h2}>La última nota borrada</h2>
             {cleared ? (
               <>
-                <span className="ws-note-sheet"><NoteSheet strokes={clearedStrokes} className="ws-note-ink" /></span>
-                <p className="ws-note-words">
+                <span className={WSN.sheet}><NoteSheet strokes={clearedStrokes} className={WSN.ink} /></span>
+                <p className={WSN.words}>
                   {expired
                     ? `Borrada el ${whenWords(cleared.cleared_at, now)}. Ya no se puede recuperar.`
                     : `Borrada el ${whenWords(cleared.cleared_at, now)}. Se puede recuperar hasta el ${whenWords(cleared.until, now)}.`}
                 </p>
-                <button type="button" className="btn ws-note-restore" data-note-restore="" disabled={busy || expired} onClick={() => { if (!expired) void bringBack(cleared.sheet); }}>
+                <button type="button" className={WSN.restore} data-note-restore="" disabled={busy || expired} onClick={() => { if (!expired) void bringBack(cleared.sheet); }}>
                   {busy ? 'Recuperando' : 'Recuperar'}
                 </button>
-                <p className="ws-note-small">La nota que está en la pared ahora se guarda como la última nota borrada, así no se pierde nada.</p>
+                <p className={WSN.small}>La nota que está en la pared ahora se guarda como la última nota borrada, así no se pierde nada.</p>
               </>
             ) : (
-              <p className="ws-note-words">No hay nota borrada para recuperar. Una nota borrada en la pared se puede recuperar aquí durante un día.</p>
+              <p className={WSN.words}>No hay nota borrada para recuperar. Una nota borrada en la pared se puede recuperar aquí durante un día.</p>
             )}
           </div>
         </>

@@ -5,7 +5,7 @@
  */
 import { describe, expect, setSystemTime, test } from 'bun:test';
 import { createElement } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
+import { renderToStaticMarkup } from './fixtures/hook-markup.ts';
 import type { OwleryNote } from '../client/src/api.ts';
 import { NOTE_INKS, NOTE_SHEET, type NoteStroke } from '../client/src/wall/note/ink.ts';
 import { NoteSlip } from '../client/src/wall/note/NoteSlip.tsx';

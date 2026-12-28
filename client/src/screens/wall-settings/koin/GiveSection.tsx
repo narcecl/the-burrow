@@ -8,6 +8,7 @@
  * sends it. A take never puts her below zero. The entry carries its own key,
  * kept until the server answers, so a retry never gives twice.
  */
+import { KOIN } from './koin-styles.ts';
 import { useRef, useState } from 'react';
 import type { WallSettingsSectionProps } from '../sections.ts';
 import { GirlPicker, KoinHead, KoinWaiting, useKoinFamily } from './KoinParts.tsx';
@@ -28,13 +29,13 @@ export function GiveView({ family, draft, saving, message, actions }: { family: 
     <>
       <GirlPicker girls={family.people} picked={draft.girl} onPick={(id) => set({ girl: id })} note="balance" />
       {girl ? (
-        <section className="card koin-card" aria-label={`Regalar o retirar a ${girl.name}`}>
-          <div className="koin-choice" role="group" aria-label="Regalar o retirar">
-            <button type="button" className="btn btn-quiet" aria-pressed={draft.give} disabled={saving} onClick={() => set({ give: true })}>Regalar</button>
-            <button type="button" className="btn btn-quiet" aria-pressed={!draft.give} disabled={saving} onClick={() => set({ give: false })}>Retirar</button>
+        <section className={KOIN.card} aria-label={`Regalar o retirar a ${girl.name}`}>
+          <div className={KOIN.choice} role="group" aria-label="Regalar o retirar">
+            <button type="button" className={KOIN.chosen} aria-pressed={draft.give} disabled={saving} onClick={() => set({ give: true })}>Regalar</button>
+            <button type="button" className={KOIN.chosen} aria-pressed={!draft.give} disabled={saving} onClick={() => set({ give: false })}>Retirar</button>
           </div>
-          <div className="koin-choice" role="group" aria-label="Cuántos">
-            {HAND_CHOICES.map((n) => <button type="button" key={n} className="btn btn-quiet" aria-pressed={draft.amount === n} disabled={saving} onClick={() => set({ amount: n })}>{n}</button>)}
+          <div className={KOIN.choice} role="group" aria-label="Cuántos">
+            {HAND_CHOICES.map((n) => <button type="button" key={n} className={KOIN.chosen} aria-pressed={draft.amount === n} disabled={saving} onClick={() => set({ amount: n })}>{n}</button>)}
           </div>
           <label className="tasks-field">O escribe cuántos
             <input type="number" inputMode="numeric" min={1} max={1000} step={1} value={draft.amount || ''} disabled={saving}
@@ -43,17 +44,17 @@ export function GiveView({ family, draft, saving, message, actions }: { family: 
           <label className="tasks-field">Por qué (lo leen en la pared)
             <input type="text" maxLength={140} value={draft.reason} disabled={saving} onChange={(e) => { const reason = e.currentTarget.value; set({ reason }); }} />
           </label>
-          {check?.ok ? <p className="koin-after">{girl.name}: {koinWords(girl.balance)}, luego {koinWords(check.after)}</p> : null}
-          {check && !check.ok ? <p className="koin-why">{check.why}</p> : null}
-          <button type="button" className="btn koin-send" disabled={saving || !check?.ok} onClick={actions.onSend}>{check?.ok ? check.label : draft.give ? 'Regalar' : 'Retirar'}</button>
+          {check?.ok ? <p className={KOIN.after}>{girl.name}: {koinWords(girl.balance)}, luego {koinWords(check.after)}</p> : null}
+          {check && !check.ok ? <p className={KOIN.why}>{check.why}</p> : null}
+          <button type="button" className={KOIN.send} disabled={saving || !check?.ok} onClick={actions.onSend}>{check?.ok ? check.label : draft.give ? 'Regalar' : 'Retirar'}</button>
           {girl.history.length ? (
-            <details className="koin-history"><summary>El Koin más reciente de {girl.name}</summary>
+            <details className={KOIN.history}><summary>El Koin más reciente de {girl.name}</summary>
               <ul>{girl.history.slice(0, 10).map((entry) => <li key={entry.seq}>{entryWords(entry)}</li>)}</ul>
             </details>
           ) : null}
         </section>
-      ) : <p className="koin-empty">Elige a un niño para regalar o retirar Koin.</p>}
-      {message ? <p className="koin-message" role="status">{message}</p> : null}
+      ) : <p className={KOIN.emptyOnGround}>Elige a un niño para regalar o retirar Koin.</p>}
+      {message ? <p className={KOIN.messageOnGround} role="status">{message}</p> : null}
     </>
   );
 }
@@ -95,7 +96,7 @@ export function GiveSection({ go }: WallSettingsSectionProps) {
     }
   };
   return (
-    <section className="koin-page" aria-label="Regalar o retirar Koin">
+    <section className={KOIN.page} aria-label="Regalar o retirar Koin">
       <KoinHead title="Regalar o retirar" sub="Koin a mano" go={go} />
       {family ? <GiveView family={family} draft={draft} saving={saving} message={message} actions={{ onDraft, onSend: () => void onSend() }} /> : <KoinWaiting problem={problem} message={message} opening="Abriendo el Koin de los niños…" />}
     </section>

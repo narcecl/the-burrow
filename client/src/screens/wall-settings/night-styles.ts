@@ -1,0 +1,35 @@
+/** Utilidades de la página de Horario nocturno. Texto de 20 px o más, controles de 64 px o más. */
+const INHERIT = '[font-family:inherit] [line-height:inherit]';
+const RULE = 'min-w-[46px] flex-none rounded-[6px] text-center text-[20px] font-bold uppercase tracking-[.08em] [border:2px_solid]';
+
+export const NH = {
+  page: 'wall-settings night-page grid gap-[14px] px-(--page-gutter) pt-2 pb-6 text-on-bg',
+  bar: 'night-bar flex min-w-0 items-center gap-[14px]',
+  back: `night-back min-h-[64px] min-w-[64px] flex-none rounded-(--radius-pill) px-4 py-0 [border:2px_solid_var(--gold)] bg-surface ${INHERIT} text-[20px] font-semibold text-ink`,
+  title: 'night-title min-w-0',
+  h1: 'm-0 text-[32px] leading-[1.1] text-on-bg',
+  subtitle: 'mx-0 mt-[2px] mb-0 text-[20px] italic text-on-bg-2',
+  problem: 'night-problem m-0 rounded-(--radius) bg-surface px-4 py-3 text-[20px] leading-[1.3] text-ink [border:2px_solid_var(--accent)]',
+  loading: 'night-loading m-0 text-[20px] italic text-on-bg-2',
+  card: 'night-card rounded-(--radius) bg-surface px-4 py-2 text-ink [box-shadow:var(--shadow-sm)]',
+  dial: 'night-dial mx-auto mt-[2px] mb-[6px] block h-auto w-full max-w-[300px] [font-family:inherit]',
+  dialDay: 'night-dial-day stroke-surface-3',
+  dialNight: 'night-dial-night stroke-accent-2',
+  dialKeyline: 'night-dial-keyline stroke-line-soft',
+  dialEnd: 'night-dial-end fill-surface stroke-gold-ink',
+  dialWord: 'night-dial-word text-[20px] fill-ink-2',
+  dialRests: 'night-dial-rests text-[20px] font-bold tracking-[3px] fill-gold-ink',
+  dialLong: 'night-dial-long text-[30px] font-semibold fill-ink',
+  row: 'night-row flex min-h-[80px] items-center gap-[10px] border-solid border-surface-3 [border-width:0_0_1.5px] last:border-b-0',
+  mark: 'night-mark h-9 w-9 flex-none rounded-full bg-gold [box-shadow:inset_0_0_0_2px_var(--gold-ink)] data-[mark=moon]:bg-transparent data-[mark=moon]:[box-shadow:inset_-10px_-4px_0_0_var(--gold),inset_0_0_0_0_var(--gold-ink)]',
+  text: 'night-tx min-w-0 flex-1',
+  words: 'block text-[20px] text-ink-2',
+  time: 'block text-[30px] font-semibold leading-[1.1] [font-variant-numeric:lining-nums]',
+  steps: 'night-step flex flex-none gap-2',
+  step: `min-h-[64px] min-w-[64px] rounded-(--radius-pill) px-3 py-0 [border:2px_solid_var(--gold)] bg-surface-2 ${INHERIT} text-[20px] font-semibold text-ink disabled:opacity-55`,
+  rules: 'night-rules m-0 flex flex-col gap-2 px-0 py-[6px] [list-style:none]',
+  rule: 'flex items-baseline gap-[10px] text-[21px] leading-[1.25] text-ink',
+  ruleNo: `${RULE} border-ink! text-ink`,
+  ruleYes: `${RULE} border-accent-ink! text-accent-ink`,
+  note: 'night-note m-0 text-[20px] italic text-on-bg-2',
+};

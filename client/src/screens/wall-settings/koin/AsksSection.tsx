@@ -8,6 +8,7 @@
  * set aside), and one tap says yes or sends it back. No extra step. If the other
  * parent answered first, the tap says who and how, and nothing changes.
  */
+import { KOIN } from './koin-styles.ts';
 import { useState } from 'react';
 import { houseTimeZone } from '../../../wall/home/header.ts';
 import type { WallSettingsSectionProps } from '../sections.ts';
@@ -21,22 +22,22 @@ const time = (at: string) => new Date(at).toLocaleTimeString('es', { timeZone: h
 export function AsksView({ asks, saving, message, onAnswer }: { asks: KoinFamily['asks']; saving: number | null; message: string; onAnswer: (seq: number, yes: boolean) => void }) {
   return (
     <>
-      {message ? <p className="koin-message" role="status">{message}</p> : null}
+      {message ? <p className={KOIN.messageOnGround} role="status">{message}</p> : null}
       {asks.waiting.length ? asks.waiting.map((ask) => (
-        <section key={ask.seq} className="card koin-card koin-ask-card" aria-label={`${ask.name} pidió ${ask.item_name}`} data-koin-ask={ask.seq}>
-          <p className="koin-ask-who"><b>{ask.name}</b> pidió esto en la pared, {time(ask.at)}</p>
-          <p className="koin-ask-item"><b>{ask.item_name}</b><span>{ask.price} Koin</span></p>
-          <p className="koin-ask-after">Apartados {ask.price} · queda {koinWords(ask.balance)}</p>
-          <div className="koin-choice">
-            <button type="button" className="btn koin-send" disabled={saving === ask.seq} onClick={() => onAnswer(ask.seq, true)}>Aprobar</button>
-            <button type="button" className="btn btn-quiet koin-send" disabled={saving === ask.seq} onClick={() => onAnswer(ask.seq, false)}>Devolver</button>
+        <section key={ask.seq} className={KOIN.askCard} aria-label={`${ask.name} pidió ${ask.item_name}`} data-koin-ask={ask.seq}>
+          <p className={KOIN.askWho}><b>{ask.name}</b> pidió esto en la pared, {time(ask.at)}</p>
+          <p className={KOIN.askItem}><b>{ask.item_name}</b><span>{ask.price} Koin</span></p>
+          <p className={KOIN.askAfter}>Apartados {ask.price} · queda {koinWords(ask.balance)}</p>
+          <div className={KOIN.choice}>
+            <button type="button" className={KOIN.answer} disabled={saving === ask.seq} onClick={() => onAnswer(ask.seq, true)}>Aprobar</button>
+            <button type="button" className={KOIN.answerNo} disabled={saving === ask.seq} onClick={() => onAnswer(ask.seq, false)}>Devolver</button>
           </div>
         </section>
-      )) : <p className="koin-empty">Nada está esperando. Cuando un niño pida en la pared, aparece aquí.</p>}
+      )) : <p className={KOIN.emptyOnGround}>Nada está esperando. Cuando un niño pida en la pared, aparece aquí.</p>}
       {asks.answered_today.length ? (
-        <section className="card koin-card" aria-label="Respondidos hoy">
+        <section className={KOIN.card} aria-label="Respondidos hoy">
           <h2 className="label">Respondidos hoy</h2>
-          {asks.answered_today.map((a) => <p key={a.seq} className="koin-answered-line"><b>{a.name} · {a.item_name}</b><span>{answeredWords(a)}</span></p>)}
+          {asks.answered_today.map((a) => <p key={a.seq} className={KOIN.answered}><b>{a.name} · {a.item_name}</b><span>{answeredWords(a)}</span></p>)}
         </section>
       ) : null}
     </>
@@ -56,7 +57,7 @@ export function AsksSection({ go }: WallSettingsSectionProps) {
   };
   const waiting = family?.asks.waiting.length ?? 0;
   return (
-    <section className="koin-page" aria-label="Pedidos">
+    <section className={KOIN.page} aria-label="Pedidos">
       <KoinHead title="Pedidos" sub={family ? (waiting ? `${waiting} esperando por ti` : 'nada esperando') : 'lo que pidieron los niños'} go={go} />
       {family ? <AsksView asks={family.asks} saving={saving} message={message} onAnswer={(seq, yes) => void onAnswer(seq, yes)} /> : <KoinWaiting problem={problem} message={message} opening="Abriendo los pedidos…" />}
     </section>

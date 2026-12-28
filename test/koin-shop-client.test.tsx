@@ -3,7 +3,7 @@
 // ISC-122, ISC-126, ISC-140). Every name, item and price here is made up.
 import { describe, expect, test } from 'bun:test';
 import { createElement } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
+import { renderToStaticMarkup } from './fixtures/hook-markup.ts';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { KoinShopPage, KoinShopView } from '../client/src/wall/koin/KoinShop.tsx';
@@ -255,11 +255,11 @@ describe('her PIN and her pages at the wall', () => {
 });
 
 test('the shop\'s styles: tokens only, no transition, text at least 20 px, a button at least 64 px', () => {
-  for (const file of ['client/src/wall/koin/koin-wall.css', 'client/src/screens/wall-settings/koin/koin-settings.css']) {
+  for (const file of ['client/src/wall/koin/koin-wall.css', 'client/src/screens/wall-settings/koin/koin-styles.ts']) {
     const css = readFileSync(join(import.meta.dir, '..', file), 'utf8');
     expect(css, file).not.toMatch(/transition\s*:/);
     expect(css, file).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i);
-    const sizes = [...css.matchAll(/font-size:\s*(\d+)px/g)].map((m) => Number(m[1]));
+    const sizes = [...css.matchAll(/(?:font-size:\s*|text-\[)(\d+)px/g)].map((m) => Number(m[1]));
     expect(Math.min(...sizes), file).toBeGreaterThanOrEqual(20);
   }
   const wall = readFileSync(join(import.meta.dir, '../client/src/wall/koin/koin-wall.css'), 'utf8');

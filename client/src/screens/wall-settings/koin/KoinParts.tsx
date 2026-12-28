@@ -8,13 +8,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 // The hub's address, written here rather than imported: sections.ts imports these pages, so importing it back would be a ring.
 const WALL_SETTINGS_PATH = '/wall-settings';
 import { koinWords, readKoinFamily, type KoinFamily, type KoinGirl } from './koin-client.ts';
-import './koin-settings.css';
+import { KOIN } from './koin-styles.ts';
 
 export function KoinHead({ title, sub, go }: { title: string; sub: string; go: (href: string) => void }) {
   return (
-    <header className="koin-head">
-      <button type="button" className="btn btn-quiet koin-back" onClick={() => go(WALL_SETTINGS_PATH)}>Volver</button>
-      <div><h1 className="page-title">{title}</h1><p className="koin-sub">{sub}</p></div>
+    <header className={KOIN.head}>
+      <button type="button" className={KOIN.back} onClick={() => go(WALL_SETTINGS_PATH)}>Volver</button>
+      <div><h1 className={KOIN.title}>{title}</h1><p className={KOIN.sub}>{sub}</p></div>
     </header>
   );
 }
@@ -24,13 +24,13 @@ export type GirlNote = 'balance' | 'none';
 
 export function GirlPicker({ girls, picked, onPick, note }: { girls: KoinGirl[]; picked: string | null; onPick: (id: string) => void; note: GirlNote }) {
   return (
-    <div className="card koin-girls" role="group" aria-label="Elegir un niño">
+    <div className={KOIN.girls} role="group" aria-label="Elegir un niño">
       {girls.map((girl) => (
-        <button type="button" key={girl.id} className="btn btn-quiet koin-girl" aria-pressed={girl.id === picked} data-koin-girl={girl.id} onClick={() => onPick(girl.id)}>
-          <span className="koin-ring" aria-hidden="true">{girl.name.slice(0, 1)}</span>
+        <button type="button" key={girl.id} className={KOIN.girl} aria-pressed={girl.id === picked} data-koin-girl={girl.id} onClick={() => onPick(girl.id)}>
+          <span className={KOIN.ring} aria-hidden="true">{girl.name.slice(0, 1)}</span>
           <b>{girl.name}</b>
-          <span className="koin-girl-note">{!girl.earns ? 'sin ganar' : note === 'balance' ? koinWords(girl.balance) : 'ganando'}</span>
-          {girl.id === picked ? <span className="koin-picked">elegido</span> : null}
+          <span className={KOIN.girlNote}>{!girl.earns ? 'sin ganar' : note === 'balance' ? koinWords(girl.balance) : 'ganando'}</span>
+          {girl.id === picked ? <span className={KOIN.picked}>elegido</span> : null}
         </button>
       ))}
     </div>
@@ -41,8 +41,8 @@ export function GirlPicker({ girls, picked, onPick, note }: { girls: KoinGirl[];
 export function KoinWaiting({ problem, message, opening }: { problem: string; message: string; opening: string }) {
   return (
     <>
-      <p role="status">{problem || opening}</p>
-      {message ? <p className="koin-message" role="status">{message}</p> : null}
+      <p className={KOIN.waiting} role="status">{problem || opening}</p>
+      {message ? <p className={KOIN.messageOnGround} role="status">{message}</p> : null}
     </>
   );
 }

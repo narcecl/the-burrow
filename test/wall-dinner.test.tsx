@@ -5,11 +5,12 @@
  * dinner draws nothing and yesterday's never shows as today's, that the line
  * fits its place, and the parents' Dinner page. Every dish and name is made up.
  */
+import { DN } from '../client/src/screens/wall-settings/dinner-styles.ts';
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createElement } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
+import { renderToStaticMarkup } from './fixtures/hook-markup.ts';
 import type { CalendarDayView, CalendarEvent, CalendarFeed, TasksBoard } from '../client/src/api.ts';
 import type { WallPanel } from '../client/src/wall/contract.ts';
 import { TodayCard } from '../client/src/wall/home/TodayCard.tsx';
@@ -227,7 +228,7 @@ describe('ISC-93 no carry over: a day with no dinner says nothing; yesterday\'s 
 
 describe('the dinner line keeps the wall\'s rules and fits its place', () => {
   const wallCss = source('client/src/wall/dinner/wall-dinner.css').replace(/\/\*[\s\S]*?\*\//g, '');
-  const phoneCss = source('client/src/screens/wall-settings/dinner-section.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  const phoneCss = source('client/src/screens/wall-settings/dinner-styles.ts').replace(/\/\*[\s\S]*?\*\//g, '');
   const rule = (css: string, selector: string) => {
     const match = css.match(new RegExp(`(?:^|\\})\\s*${selector.replace(/[.[\]"=]/g, (c) => `\\${c}`)}\\s*\\{([^}]*)\\}`));
     expect(match, selector).not.toBeNull();
@@ -272,7 +273,7 @@ describe('the dinner line keeps the wall\'s rules and fits its place', () => {
     expect(twoLines).toMatch(/-webkit-line-clamp:\s*2/);
     // A dish with no spaces breaks inside its word on the two lines, never cut at the side (#39); so does a recent-dish chip.
     expect(twoLines).toMatch(/overflow-wrap:\s*anywhere/);
-    expect(rule(phoneCss, '.dinner-chip')).toMatch(/overflow-wrap:\s*anywhere/);
+    expect(DN.chip).toContain('wrap-anywhere');
     expect(2 * Math.min(...DISH_SIZES) * Number(twoLines.match(/line-height:\s*([\d.]+)/)![1])).toBeLessThanOrEqual(px(line, 'height'));
     // DinnerLine marks the dish for two lines only after every step has been tried, and clears the mark on a new dish.
     const fitSource = source('client/src/wall/dinner/DinnerLine.tsx');
@@ -289,7 +290,7 @@ describe('the dinner line keeps the wall\'s rules and fits its place', () => {
     for (const css of [wallCss, phoneCss]) {
       expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|oklch\(\s*[\d.]|\b(white|black)\b(?!-)/i);
       expect(css).not.toMatch(/transition|:hover|animation/i);
-      const sizes = [...css.matchAll(/font-size\s*:\s*(\d+(?:\.\d+)?)px/g)].map((m) => Number(m[1]));
+      const sizes = [...css.matchAll(/(?:font-size\s*:\s*|text-\[)(\d+(?:\.\d+)?)px/g)].map((m) => Number(m[1]));
       expect(sizes.length).toBeGreaterThan(3);
       expect(sizes.filter((size) => size < 20)).toEqual([]);
     }
@@ -303,12 +304,9 @@ describe('the dinner line keeps the wall\'s rules and fits its place', () => {
   });
 
   test('every control on the parents\' page is at least 64 px', () => {
-    for (const selector of ['.dinner-back', '.dinner-chip']) {
-      const body = rule(phoneCss, selector);
-      expect(px(body, 'min-height'), selector).toBeGreaterThanOrEqual(64);
+    for (const classes of [DN.back, DN.chip, DN.done, DN.open, DN.openTonight, DN.input]) {
+      expect(Number(classes.match(/min-h-\[(\d+)px\]/)?.[1]), classes).toBeGreaterThanOrEqual(64);
     }
-    expect(px(rule(phoneCss, '.dinner-open'), 'min-height')).toBeGreaterThanOrEqual(64);
-    expect(px(rule(phoneCss, '.dinner-field input'), 'min-height')).toBeGreaterThanOrEqual(64);
   });
 });
 

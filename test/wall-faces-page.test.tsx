@@ -5,11 +5,12 @@
  * face or a letter each, the library chooser, and the names line. Mounted in
  * the hook harness against a stubbed `facesApi`. Every name and id is made up.
  */
+import { WSF } from '../client/src/screens/wall-settings/faces-styles.ts';
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createElement } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
+import { renderToStaticMarkup } from './fixtures/hook-markup.ts';
 import { Chooser, FacesSection, NamesLine, READY as SECTION } from '../client/src/screens/wall-settings/FacesSection.tsx';
 import { facesApi, lineFromNames, namesFromLine, type FacesPage } from '../client/src/screens/wall-settings/faces-api.ts';
 import { WALL_SETTINGS_SECTIONS, wallSettingsPage } from '../client/src/screens/wall-settings/sections.ts';
@@ -123,7 +124,7 @@ describe('the parents\' Faces page (ISC-11, ISC-12)', () => {
       h.ui.render();
       await h.ui.flush();
       const cora = element(h.ui.render(), (c) => c.props?.['data-face-person'] === 'u-cora')!;
-      const row = element(cora, (c) => c.props?.className === 'wsf-row')!;
+      const row = element(cora, (c) => String(c.props?.className).split(' ')[0] === 'wsf-row')!;
       expect(renderToStaticMarkup(row)).toContain('Elegir');
       row.props.onClick();
       const chooser = element(h.ui.render(), (c) => c.type === Chooser)!;
@@ -234,19 +235,17 @@ describe('the parents\' Faces page (ISC-11, ISC-12)', () => {
   });
 
   test('the page\'s files hold no colour literal and no text under 20 px', () => {
-    const css = source('client/src/screens/wall-settings/faces.css').replace(/\/\*[\s\S]*?\*\//g, '');
+    const css = source('client/src/screens/wall-settings/faces-styles.ts').replace(/\/\*[\s\S]*?\*\//g, '');
     expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|\b(white|black)\b(?!-)/i);
-    expect([...css.matchAll(/font-size:\s*(\d+)px/g)].map((m) => Number(m[1])).filter((n) => n < 20)).toEqual([]);
-    expect([...css.matchAll(/min-(?:height|width):\s*(\d+)px/g)].map((m) => Number(m[1])).filter((n) => n < 64)).toEqual([]);
+    expect([...css.matchAll(/text-\[(\d+)px\]/g)].map((m) => Number(m[1])).filter((n) => n < 20)).toEqual([]);
+    expect([...css.matchAll(/min-[hw]-\[(\d+)px\]/g)].map((m) => Number(m[1])).filter((n) => n < 64)).toEqual([]);
   });
 
   test('on a phone the "Goes by" label takes its own line, so the names input has the row (fix round, digest section 3)', () => {
     // Measured in Chrome before this rule: the input was 28 px wide at 320 px and 54 px at 390 px; after it, 168 and 166
     // (evidence/beats-pixels/fix-d/before-faces-css and after). This pins the rule that gives it the room.
-    const css = source('client/src/screens/wall-settings/faces.css').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ');
-    const phone = css.match(/@media \(max-width: 480px\) \{(.*?\}) \}/)?.[1] ?? '';
-    expect(phone).toContain('.wsf-names { grid-template-columns: minmax(0, 1fr) auto; }');
-    expect(phone).toContain('.wsf-names label { grid-column: 1 / -1; }');
-    expect(css).toMatch(/@media \(max-width: 360px\) \{ \.wsf-names \{ padding-left: 0; \} \}/);
+    expect(WSF.names).toContain('max-[481px]:[grid-template-columns:minmax(0,1fr)_auto]');
+    expect(WSF.namesLabel).toContain('max-[481px]:col-span-full');
+    expect(WSF.names).toContain('max-[361px]:pl-0');
   });
 });

@@ -1144,8 +1144,8 @@ describe('what it says', () => {
 
 describe('the wall\'s rules on the page', () => {
   test('no text under 20 px, no colour literal, no colour transition, and the guards\' words kept out', () => {
-    const css = source(`${FRONT_DIR}/wall-front.css`) + source('client/src/screens/wall-settings/night-hours.css');
-    const sizes = [...css.matchAll(/font-size:\s*(\d+(?:\.\d+)?)px/g)].map((m) => Number(m[1]));
+    const css = source(`${FRONT_DIR}/wall-front.css`) + source('client/src/screens/wall-settings/night-styles.ts');
+    const sizes = [...css.matchAll(/(?:font-size:\s*|text-\[)(\d+(?:\.\d+)?)px/g)].map((m) => Number(m[1]));
     expect(sizes.length, 'the corpus has sizes').toBeGreaterThan(20);
     expect(sizes.filter((size) => size < 20)).toEqual([]);
     expect(css.replace(/\/\*[\s\S]*?\*\//g, '')).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i);

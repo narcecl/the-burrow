@@ -14,7 +14,7 @@ import { call } from '../../api.ts';
 import { createAnswerOrder, type AnswerOrder } from '../../answer-order.ts';
 // Types only from sections.ts: it imports this file, so a value from it would be read before it exists.
 import type { WallSettingsSectionProps } from './sections.ts';
-import './night-hours.css';
+import { NH } from './night-styles.ts';
 
 export const READY: boolean = true;
 
@@ -77,18 +77,18 @@ export function NightDial({ rest }: { rest: NightRest }) {
   const [x2, y2] = onDial(to, 112);
   const arc = `M${x1.toFixed(1)} ${y1.toFixed(1)} A112 112 0 ${length > DAY / 2 ? 1 : 0} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`;
   return (
-    <svg className="night-dial" viewBox="0 0 300 300" role="img" aria-label={`Noche de ${clockWords(rest.from)} a ${clockWords(rest.to)}`}>
-      <circle cx="150" cy="150" r="112" fill="none" className="night-dial-day" strokeWidth="26" />
-      <path d={arc} fill="none" className="night-dial-night" strokeWidth="26" />
-      <circle cx="150" cy="150" r="125" fill="none" className="night-dial-keyline" strokeWidth="1.5" />
-      <circle cx="150" cy="150" r="99" fill="none" className="night-dial-keyline" strokeWidth="1.5" />
-      <circle cx={x1} cy={y1} r="15" className="night-dial-end" strokeWidth="2.5" />
-      <circle cx={x2} cy={y2} r="15" className="night-dial-end" strokeWidth="2.5" />
-      <text x="150" y="20" textAnchor="middle" className="night-dial-word">medianoche</text>
-      <text x="150" y="296" textAnchor="middle" className="night-dial-word">mediodía</text>
-      <text x="150" y="128" textAnchor="middle" className="night-dial-rests">DESCANSA</text>
-      <text x="150" y="162" textAnchor="middle" className="night-dial-long">{restLength(rest)}</text>
-      <text x="150" y="190" textAnchor="middle" className="night-dial-word">cada noche</text>
+    <svg className={NH.dial} viewBox="0 0 300 300" role="img" aria-label={`Noche de ${clockWords(rest.from)} a ${clockWords(rest.to)}`}>
+      <circle cx="150" cy="150" r="112" fill="none" className={NH.dialDay} strokeWidth="26" />
+      <path d={arc} fill="none" className={NH.dialNight} strokeWidth="26" />
+      <circle cx="150" cy="150" r="125" fill="none" className={NH.dialKeyline} strokeWidth="1.5" />
+      <circle cx="150" cy="150" r="99" fill="none" className={NH.dialKeyline} strokeWidth="1.5" />
+      <circle cx={x1} cy={y1} r="15" className={NH.dialEnd} strokeWidth="2.5" />
+      <circle cx={x2} cy={y2} r="15" className={NH.dialEnd} strokeWidth="2.5" />
+      <text x="150" y="20" textAnchor="middle" className={NH.dialWord}>medianoche</text>
+      <text x="150" y="296" textAnchor="middle" className={NH.dialWord}>mediodía</text>
+      <text x="150" y="128" textAnchor="middle" className={NH.dialRests}>DESCANSA</text>
+      <text x="150" y="162" textAnchor="middle" className={NH.dialLong}>{restLength(rest)}</text>
+      <text x="150" y="190" textAnchor="middle" className={NH.dialWord}>cada noche</text>
     </svg>
   );
 }
@@ -103,12 +103,12 @@ export type NightHoursViewProps = {
 
 function TimeRow({ end, words, time, busy, onStep }: { end: 'from' | 'to'; words: string; time: string; busy: boolean; onStep: NightHoursViewProps['onStep'] }) {
   return (
-    <div className="night-row" data-night={end}>
-      <span className="night-mark" data-mark={end === 'from' ? 'moon' : 'sun'} aria-hidden="true" />
-      <span className="night-tx"><span>{words}</span><b>{clockWords(time)}</b></span>
-      <span className="night-step">
-        <button type="button" disabled={busy} aria-label={`${words}: 15 minutos antes`} onClick={() => onStep(end, -1)}>Antes</button>
-        <button type="button" disabled={busy} aria-label={`${words}: 15 minutos después`} onClick={() => onStep(end, 1)}>Después</button>
+    <div className={NH.row} data-night={end}>
+      <span className={NH.mark} data-mark={end === 'from' ? 'moon' : 'sun'} aria-hidden="true" />
+      <span className={NH.text}><span className={NH.words}>{words}</span><b className={NH.time}>{clockWords(time)}</b></span>
+      <span className={NH.steps}>
+        <button className={NH.step} type="button" disabled={busy} aria-label={`${words}: 15 minutos antes`} onClick={() => onStep(end, -1)}>Antes</button>
+        <button className={NH.step} type="button" disabled={busy} aria-label={`${words}: 15 minutos después`} onClick={() => onStep(end, 1)}>Después</button>
       </span>
     </div>
   );
@@ -117,26 +117,26 @@ function TimeRow({ end, words, time, busy, onStep }: { end: 'from' | 'to'; words
 /** The page as drawn from its state; NightHoursSection below holds the state and talks to the Burrow. */
 export function NightHoursView({ page, problem, busy, onStep, onBack }: NightHoursViewProps) {
   return (
-    <section className="wall-settings night-page" aria-label="Horario nocturno">
-      <div className="night-bar">
-        <button type="button" className="night-back" onClick={onBack}>Volver</button>
-        <div className="night-title"><h1>Horario nocturno</h1><p>igual cada noche</p></div>
+    <section className={NH.page} aria-label="Horario nocturno">
+      <div className={NH.bar}>
+        <button type="button" className={NH.back} onClick={onBack}>Volver</button>
+        <div className={NH.title}><h1 className={NH.h1}>Horario nocturno</h1><p className={NH.subtitle}>igual cada noche</p></div>
       </div>
-      {problem ? <p className="night-problem" role="alert">{problem}</p> : null}
-      {!page ? (problem ? null : <p className="night-loading">Leyendo el horario nocturno…</p>) : (
+      {problem ? <p className={NH.problem} role="alert">{problem}</p> : null}
+      {!page ? (problem ? null : <p className={NH.loading}>Leyendo el horario nocturno…</p>) : (
         <>
-          <div className="night-card"><NightDial rest={page.rest} /></div>
-          <div className="night-card">
+          <div className={NH.card}><NightDial rest={page.rest} /></div>
+          <div className={NH.card}>
             <TimeRow end="from" words="Duerme desde" time={page.rest.from} busy={busy} onStep={onStep} />
             <TimeRow end="to" words="Despierta a" time={page.rest.to} busy={busy} onStep={onStep} />
           </div>
-          <div className="night-card">
-            <ul className="night-rules">
-              <li data-rule="no"><span aria-hidden="true">No</span>El periódico nunca se abre de noche.</li>
-              <li data-rule="yes"><span aria-hidden="true">Sí</span>Los temporizadores, Pat y la pizarra siguen funcionando.</li>
+          <div className={NH.card}>
+            <ul className={NH.rules}>
+              <li className={NH.rule} data-rule="no"><span className={NH.ruleNo} aria-hidden="true">No</span>El periódico nunca se abre de noche.</li>
+              <li className={NH.rule} data-rule="yes"><span className={NH.ruleYes} aria-hidden="true">Sí</span>Los temporizadores, Pat y la pizarra siguen funcionando.</li>
             </ul>
           </div>
-          <p className="night-note">{page.set ? 'Cada toque son 15 minutos, y se guarda al tocar.' : 'Nadie ha configurado esto aún: de 21:00 a 6:00. Cada toque son 15 minutos, y se guarda al tocar.'}</p>
+          <p className={NH.note}>{page.set ? 'Cada toque son 15 minutos, y se guarda al tocar.' : 'Nadie ha configurado esto aún: de 21:00 a 6:00. Cada toque son 15 minutos, y se guarda al tocar.'}</p>
         </>
       )}
     </section>

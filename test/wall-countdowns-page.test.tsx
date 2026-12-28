@@ -9,7 +9,7 @@ import { describe, expect, setSystemTime, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createElement } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
+import { renderToStaticMarkup } from './fixtures/hook-markup.ts';
 import { AddCountdown, CountdownRow, CountdownsSection, READY as SECTION } from '../client/src/screens/wall-settings/CountdownsSection.tsx';
 import { countdownsApi, dayTile, dayWords, fromWords, lastDay, type CountdownsPage } from '../client/src/screens/wall-settings/countdowns-api.ts';
 import { WALL_SETTINGS_SECTIONS, wallSettingsPage } from '../client/src/screens/wall-settings/sections.ts';
@@ -86,7 +86,7 @@ describe('a parent picks on a phone (ISC-35)', () => {
       h.ui.render();
       await h.ui.flush();
       const row = (id: string) => element(h.ui.render(), (c) => c.type === CountdownRow && c.props.row.id === id)!;
-      const act = (id: string) => element(CountdownRow(row(id).props), (c) => c.props?.className === 'wsc-act')!;
+      const act = (id: string) => element(CountdownRow(row(id).props), (c) => String(c.props?.className).split(' ')[0] === 'wsc-act')!;
       act('birthday:u-dell:2026-12-09').props.onClick();
       act('christmas:2026-12-25').props.onClick();
       act('cd_0000000000000000000a').props.onClick();
@@ -104,7 +104,7 @@ describe('a parent picks on a phone (ISC-35)', () => {
     try {
       h.ui.render();
       await h.ui.flush();
-      element(h.ui.render(), (c) => c.props?.className === 'wsc-go')!.props.onClick();
+      element(h.ui.render(), (c) => String(c.props?.className).split(' ')[0] === 'wsc-go')!.props.onClick();
       const add = element(h.ui.render(), (c) => c.type === AddCountdown)!;
       expect(add).not.toBeNull();
       const screen = mounted(() => AddCountdown(add.props));
@@ -117,17 +117,17 @@ describe('a parent picks on a phone (ISC-35)', () => {
       element(screen.render(), (c) => c.props?.['data-countdown-event'] === 'family:recital')!.props.onClick();
       html = renderToStaticMarkup(screen.render());
       expect(html).toContain('Sáb 19 dic · elegido');
-      element(screen.render(), (c) => c.props?.className === 'wsc-go')!.props.onClick();
+      element(screen.render(), (c) => String(c.props?.className).split(' ')[0] === 'wsc-go')!.props.onClick();
       await Bun.sleep(0);
       expect(h.sent).toEqual(['page', 'event family:recital']);
       // The add landed: back on the list.
       expect(element(h.ui.render(), (c) => c.type === AddCountdown)).toBeNull();
 
-      element(h.ui.render(), (c) => c.props?.className === 'wsc-go')!.props.onClick();
+      element(h.ui.render(), (c) => String(c.props?.className).split(' ')[0] === 'wsc-go')!.props.onClick();
       const typed = mounted(() => AddCountdown(element(h.ui.render(), (c) => c.type === AddCountdown)!.props));
       element(typed.render(), (c) => c.props?.id === 'wsc-name')!.props.onChange({ currentTarget: { value: 'Lake trip' } });
       element(typed.render(), (c) => c.props?.id === 'wsc-day')!.props.onChange({ currentTarget: { value: '2026-12-12' } });
-      element(typed.render(), (c) => c.props?.className === 'wsc-go')!.props.onClick();
+      element(typed.render(), (c) => String(c.props?.className).split(' ')[0] === 'wsc-go')!.props.onClick();
       await Bun.sleep(0);
       expect(h.sent.at(-1)).toBe('date Lake trip 2026-12-12');
     } finally {
@@ -142,7 +142,7 @@ describe('a parent picks on a phone (ISC-35)', () => {
       h.ui.render();
       await h.ui.flush();
       countdownsApi.addDate = async () => { throw new Error('That day has gone by.'); };
-      element(h.ui.render(), (c) => c.props?.className === 'wsc-go')!.props.onClick();
+      element(h.ui.render(), (c) => String(c.props?.className).split(' ')[0] === 'wsc-go')!.props.onClick();
       element(h.ui.render(), (c) => c.type === AddCountdown)!.props.onAddDate('Lake trip', '2026-11-01');
       await Bun.sleep(0);
       const add = element(h.ui.render(), (c) => c.type === AddCountdown)!;
@@ -162,10 +162,10 @@ describe('a parent picks on a phone (ISC-35)', () => {
   });
 
   test('the page\'s files hold no colour literal, no text under 20 px and no control under 64 px', () => {
-    const css = source('client/src/screens/wall-settings/countdowns.css').replace(/\/\*[\s\S]*?\*\//g, '');
+    const css = source('client/src/screens/wall-settings/countdowns-styles.ts').replace(/\/\*[\s\S]*?\*\//g, '');
     expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|(?<![-\w])(white|black)(?![-\w])/i);
-    expect([...css.matchAll(/font-size:\s*(\d+)px/g)].map((m) => Number(m[1])).filter((n) => n < 20)).toEqual([]);
-    expect([...css.matchAll(/min-(?:height|width):\s*(\d+)px/g)].map((m) => Number(m[1])).filter((n) => n < 64)).toEqual([]);
+    expect([...css.matchAll(/text-\[(\d+)px\]/g)].map((m) => Number(m[1])).filter((n) => n < 20)).toEqual([]);
+    expect([...css.matchAll(/min-[hw]-\[(\d+)px\]/g)].map((m) => Number(m[1])).filter((n) => n < 64)).toEqual([]);
     expect(css).not.toMatch(/transition/);
     expect(css).not.toMatch(/cycle|period|pms/i);
   });
@@ -199,7 +199,7 @@ describe('a parent picks on a phone (ISC-35)', () => {
       // Midnight crosses to 2026-11-23.
       day = '2026-11-23';
       setSystemTime(new Date('2026-11-23T18:00:00Z'));
-      element(h.ui.render(), (c) => c.props?.className === 'wsc-go')!.props.onClick();
+      element(h.ui.render(), (c) => String(c.props?.className).split(' ')[0] === 'wsc-go')!.props.onClick();
       await h.ui.flush();
       expect(h.sent).toEqual(['page:2026-11-22', 'page:2026-11-23']);
       const add = element(h.ui.render(), (c) => c.type === AddCountdown)!;

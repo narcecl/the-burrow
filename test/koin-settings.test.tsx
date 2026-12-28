@@ -3,7 +3,7 @@
 // Every name of a task and every reason here is made up.
 import { describe, expect, test } from 'bun:test';
 import { createElement } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
+import { renderToStaticMarkup } from './fixtures/hook-markup.ts';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PayView } from '../client/src/screens/wall-settings/koin/PaySection.tsx';
