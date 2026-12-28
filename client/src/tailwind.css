@@ -1,0 +1,64 @@
+/* Tailwind convive con el CSS existente mientras se migra página por página.
+
+   Sin Preflight: el reset de Tailwind cambiaría las páginas aún no migradas.
+   El CSS existente no está en ninguna capa, así que gana sobre las utilidades;
+   al migrar un elemento, quita sus clases antiguas. */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) source('./');
+
+/* `.ring` ya es una clase propia (spinners y anillos); ring-2, ring-gold, etc. siguen disponibles. */
+@source not inline('ring');
+
+/* Fuera la paleta de Tailwind: solo existen los colores de design/tokens.css. */
+@theme {
+  --color-*: initial;
+}
+
+/* `inline`: la utilidad apunta al token, así que sigue el tema activo. */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-2: var(--bg-2);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
+
+  /* sobre una tarjeta */
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3); /* solo decoración, nunca texto */
+
+  /* sobre el fondo */
+  --color-on-bg: var(--on-bg);
+  --color-on-bg-2: var(--on-bg-2);
+  --color-on-bg-3: var(--on-bg-3);
+  --color-on-accent: var(--on-accent);
+  --color-on-ok: var(--on-ok);
+
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-2: var(--accent-2);
+  --color-gold: var(--gold);
+  --color-gold-ink: var(--gold-ink);
+  --color-disabled-bg: var(--disabled-bg);
+  --color-disabled-ink: var(--disabled-ink);
+  --color-disabled-line: var(--disabled-line);
+
+  --color-cal-family: var(--cal-family);
+  --color-cal-work: var(--cal-work);
+  --color-cal-today: var(--cal-today);
+  --color-on-cal-family: var(--on-cal-family);
+  --color-on-cal-work: var(--on-cal-work);
+  --color-on-cal-today: var(--on-cal-today);
+
+  --color-backdrop: var(--backdrop);
+
+  --font-display: var(--display);
+  --font-body: var(--body);
+  --font-hand: var(--hand);
+
+  --shadow-card: var(--shadow);
+  --shadow-card-sm: var(--shadow-sm);
+}
