@@ -15,6 +15,7 @@ import { tapPoint, type TapPoint } from '../tick.ts';
 import { footprint, recordFootprint, forgetFootprint } from '../kept.ts';
 import '../zone.css';
 import { HOME_CTA, HOME_SHEET } from './home-styles.ts';
+import { ZG, ZM } from './zone-styles.ts';
 
 /**
  * ZONE MODE on the home page (Phase 48, C26 and C28; mockups
@@ -86,20 +87,23 @@ export function ZoneGlyph({ name }: { name: 'restart' | 'stop' | 'clock' }) {
 export function ZoneTrack({ session, serverNow, variant, wide = false }: { session: ZoneSession; serverNow: number; variant: 'zm' | 'zw' | 'zg'; wide?: boolean }) {
   const track = zoneTrack(session, serverNow);
   const pct = (x: number) => `${(x * 100).toFixed(2)}%`;
+  // El riel de la cocina ('zw') se pinta con zone.css; los de Inicio llevan utilidades.
+  const look = variant === 'zm' ? ZM : variant === 'zg' ? ZG : null;
+  const cls = (part: 'track' | 'rail' | 'fill' | 'flag' | 'marker') => look ? `${variant}-${part} ${look[part]}` : `${variant}-${part}`;
   return (
-    <div className={`${variant}-track`} aria-hidden="true">
-      <div className={`${variant}-rail`}><div className={`${variant}-fill`} style={{ width: pct(track.elapsed) }} /></div>
+    <div className={cls('track')} aria-hidden="true">
+      <div className={cls('rail')}><div className={cls('fill')} style={{ width: pct(track.elapsed) }} /></div>
       {track.flags.map((flag, index) => (
         <div
           key={flag.call.kind}
-          className={`${variant}-flag${flag.passed ? ' passed' : ''}${index === track.flags.length - 1 && flag.at > 0.9 ? ' end' : ''}`}
+          className={`${cls('flag')}${flag.passed ? ' passed' : ''}${index === track.flags.length - 1 && flag.at > 0.9 ? ' end' : ''}`}
           style={{ left: pct(flag.at) }}
         >
-          <i /><span>{zoneCallFlag(flag.call, wide)}</span>
+          <i /><span className={look && flag.passed ? look.passed : undefined}>{zoneCallFlag(flag.call, wide)}</span>
         </div>
       ))}
       {variant === 'zw' ? <><span className="zw-starts">{zoneTime(session.started_at, false)}</span><span className="zw-ends">{zoneTime(session.ends_at, false)}</span></> : null}
-      <div className={`${variant}-marker`} style={{ left: pct(track.elapsed) }}><Icon name="broom" /></div>
+      <div className={cls('marker')} style={{ left: pct(track.elapsed) }}><Icon name="broom" /></div>
     </div>
   );
 }
@@ -149,17 +153,17 @@ export function ZoneHome({ me, tasks, onGirlCountdown }: { me: Person; tasks: Ta
 
 /** The class of the Zone slot last measured on this page: the cream sheet (a parent's card, the locked line) or the
  *  girl's countdown. Memory only, like the footprint itself; a document belongs to one person. */
-let zoneHeldClass = `${HOME_SHEET} zm`;
+let zoneHeldClass = `${HOME_SHEET} ${ZM.card}`;
 
 /** Records the Zone slot's height on Today whenever a slot renders (smooth pass CONTRACT.md §3.3). */
 function measureZoneSheet(el: HTMLElement | null): void {
   if (el === null) return;
-  zoneHeldClass = `${HOME_SHEET} zm`;
+  zoneHeldClass = `${HOME_SHEET} ${ZM.card}`;
   recordFootprint('today.zone', el);
 }
 function measureZoneGirl(el: HTMLElement | null): void {
   if (el === null) return;
-  zoneHeldClass = 'zg';
+  zoneHeldClass = ZG.root;
   recordFootprint('today.zone', el);
 }
 
@@ -176,26 +180,26 @@ export function ZoneLockBlock({ lock, canUnlock = false, busy = false, asking = 
   const [ask, setAsk] = useState(asking);
   const confirm = zoneUnlockConfirm();
   return (
-    <div className={`zm-lock${wall ? ' zm-lock-wall' : ''}`} data-lock="locked">
-      <p className="zm-lock-line" role="status"><span aria-hidden="true">🔒 </span>{ZONE_LOCK_LINE}</p>
+    <div className={`${ZM.lock}${wall ? ' zm-lock-wall' : ''}`} data-lock="locked">
+      <p className={ZM.lockLine} role="status"><span aria-hidden="true">🔒 </span>{ZONE_LOCK_LINE}</p>
       {lock.open.length ? (
-        <ul className="zm-lock-open" aria-label="Zonas aún abiertas">
+        <ul className={ZM.lockOpen} aria-label="Zonas aún abiertas">
           {lock.open.map(girl => (
-            <li key={girl.user_id}><span className="g" aria-hidden="true">{girl.glyph}</span><span className="t"><b>{girl.name}</b> aún tiene {zoneLockZones(girl.zones)}</span>
+            <li key={girl.user_id} className={ZM.lockRow}><span className={ZM.lockGlyph} aria-hidden="true">{girl.glyph}</span><span className={ZM.lockText}><b>{girl.name}</b> aún tiene {zoneLockZones(girl.zones)}</span>
               {onDone && doneIds.includes(girl.user_id) ? <ZoneDoneButton name={girl.name} busy={busy} onDone={() => onDone(girl)} /> : null}</li>
           ))}
         </ul>
       ) : null}
       {!canUnlock ? null : ask ? (
-        <div className="zm-confirm" role="group" aria-label={confirm.question}>
-          <p>{confirm.question}<small>{confirm.detail}</small></p>
-          <div className="row2">
+        <div className={ZM.lockConfirm} role="group" aria-label={confirm.question}>
+          <p className={ZM.question}>{confirm.question}<small>{confirm.detail}</small></p>
+          <div className={ZM.row2}>
             <button className="zbtn danger" type="button" disabled={busy} onClick={() => { setAsk(false); onUnlock(); }}>{confirm.yes}</button>
             <button className="zbtn quiet" type="button" onClick={() => setAsk(false)}>Mantenerlo bloqueado</button>
           </div>
         </div>
       ) : (
-        <button className="zbtn quiet zm-unlock" type="button" disabled={busy} onClick={() => setAsk(true)}><span aria-hidden="true">🔓</span>Desbloquear</button>
+        <button className={`zbtn quiet ${ZM.unlock}`} type="button" disabled={busy} onClick={() => setAsk(true)}><span aria-hidden="true">🔓</span>Desbloquear</button>
       )}
     </div>
   );
@@ -206,9 +210,9 @@ const NO_UNLOCK = () => undefined;
 export function ZoneLockedHome({ me, lock, measure }: { me: Person; lock: ZoneLock; measure?: (el: HTMLElement | null) => void }) {
   const mine = lock.open.some(g => g.user_id === me.id);
   return (
-    <section className={`${HOME_SHEET} zm`} aria-label="La Casa está bloqueada" data-zone="locked" ref={measure}>
+    <section className={`${HOME_SHEET} ${ZM.card}`} aria-label="La Casa está bloqueada" data-zone="locked" ref={measure}>
       <ZoneLockBlock lock={{ ...lock, open: [] }} />
-      <p className="zm-sub">{mine ? 'Termina tus zonas en tu lista de Tareas para desbloquearlas.' : 'Tus zonas están listas. Se desbloquean cuando todas las zonas estén listas.'}</p>
+      <p className={ZM.subAfterLock}>{mine ? 'Termina tus zonas en tu lista de Tareas para desbloquearlas.' : 'Tus zonas están listas. Se desbloquean cuando todas las zonas estén listas.'}</p>
     </section>
   );
 }
@@ -216,17 +220,17 @@ export function ZoneLockedHome({ me, lock, measure }: { me: Person; lock: ZoneLo
 export function ZoneRollCall({ last }: { last: ZoneLast }) {
   const ending = zoneEnding(last);
   return (
-    <div className="zm-last" aria-label="Antes hoy">
-      <div className="zm-last-head">
-        <span className="k">Antes hoy · terminó {zoneTime(last.ended_at)}</span>
-        <span className="o">{last.outcome === 'swept' ? '✓ ' : ''}<b>{ending.head}</b> · {ending.more}</span>
+    <div className={ZM.last} aria-label="Antes hoy">
+      <div className={ZM.lastHead}>
+        <span className={ZM.lastKicker}>Antes hoy · terminó {zoneTime(last.ended_at)}</span>
+        <span className={ZM.lastOutcome}>{last.outcome === 'swept' ? '✓ ' : ''}<b>{ending.head}</b> · {ending.more}</span>
       </div>
-      <ul className="zm-roll">
+      <ul className={ZM.roll}>
         {last.girls.map(girl => (
-          <li key={girl.name} className={girl.finished_at ? 'done' : 'not'}>
-            <span className="g" aria-hidden="true">{girl.glyph}</span>
-            <span className="nt"><span className="n">{girl.name}</span><span className="t">{girl.finished_at ? `terminó ${zoneTime(girl.finished_at, false)}` : 'no terminó'}</span></span>
-            {girl.finished_at ? <Seal /> : <span className="ring" aria-hidden="true" />}
+          <li key={girl.name} className={`${girl.finished_at ? 'done' : 'not'} ${ZM.rollRow}`}>
+            <span className={ZM.rollGlyph} aria-hidden="true">{girl.glyph}</span>
+            <span className={ZM.rollNameTime}><span className={ZM.rollName}>{girl.name}</span><span className={girl.finished_at ? ZM.rollTime : ZM.rollTimeNot}>{girl.finished_at ? `terminó ${zoneTime(girl.finished_at, false)}` : 'no terminó'}</span></span>
+            {girl.finished_at ? <Seal /> : <span className={ZM.rollRing} aria-hidden="true" />}
           </li>
         ))}
       </ul>
@@ -279,26 +283,26 @@ export function ZoneHomeCard({ me, view, skew, onView, act = api.zoneControl, un
   const press = (action: ZoneAction) => { if (zoneAsks(action)) { setAsk(action as 'stop' | 'restart'); setToast(''); } else void run(action); };
   const messages = (
     <>
-      {problem ? <p className="zm-problem" role="alert">{problem}</p> : null}
-      <p className="zm-toast" role="status">{toast}</p>
+      {problem ? <p className={ZM.problem} role="alert">{problem}</p> : null}
+      <p className={ZM.toast} role="status">{toast}</p>
     </>
   );
 
   if (!session) {
     const locked = zoneHouseLocked(view);
     return (
-      <section className={`${HOME_SHEET} zm`} aria-labelledby="zm-title" data-zone={locked ? 'locked' : 'idle'} ref={measure}>
-        <div className="zm-head">
-          <span className="zm-broom" aria-hidden="true"><Icon name="broom" /></span>
+      <section className={`${HOME_SHEET} ${ZM.card}`} aria-labelledby="zm-title" data-zone={locked ? 'locked' : 'idle'} ref={measure}>
+        <div className={ZM.head}>
+          <span className={ZM.broom} aria-hidden="true"><Icon name="broom" /></span>
           <div>
-            <h2 className="zm-title" id="zm-title">Modo Zona</h2>
-            <p className="zm-sub">{minutes ?? 30} minutos. Pat lo anuncia en todos los altavoces, las luces se ponen azul zona y todas las pantallas cuentan atrás.</p>
+            <h2 className={ZM.title} id="zm-title">Modo Zona</h2>
+            <p className={ZM.sub}>{minutes ?? 30} minutos. Pat lo anuncia en todos los altavoces, las luces se ponen azul zona y todas las pantallas cuentan atrás.</p>
           </div>
         </div>
         {locked ? <ZoneLockBlock lock={locked} canUnlock={view.can_control} busy={busy} onUnlock={() => void run('unlock')}
           doneIds={doneIds} onDone={girl => void run({ done: girl })} /> : null}
         {controls.includes('start') ? (
-          <button className={`${HOME_CTA} zm-start`} type="button" disabled={busy} onClick={() => press('start')}>
+          <button className={`${HOME_CTA} ${ZM.start}`} type="button" disabled={busy} onClick={() => press('start')}>
             <Icon name="play" />{busy ? 'Iniciando…' : 'Iniciar modo zona'}
           </button>
         ) : null}
@@ -311,40 +315,40 @@ export function ZoneHomeCard({ me, view, skew, onView, act = api.zoneControl, un
   const left = zoneSecondsLeft(session, serverNow);
   const confirm = ask ? zoneConfirm(ask, session.minutes) : null;
   return (
-    <section className={`${HOME_SHEET} zm is-live`} aria-labelledby="zm-title" data-zone="running" ref={measure}>
-      <h2 className="zm-live" id="zm-title"><span className="zm-dot" aria-hidden="true" />Modo Zona activado · {session.part === 'morning' ? 'Mañana' : 'Tarde'}</h2>
-      <div className="zm-clockrow">
-        <p className="zm-clock" role="timer" aria-label={clockLabel(left)}>{zoneClockText(left)}</p>
-        <div className="zm-clockmeta">
+    <section className={`${HOME_SHEET} ${ZM.card} ${ZM.live}`} aria-labelledby="zm-title" data-zone="running" ref={measure}>
+      <h2 className={ZM.liveTitle} id="zm-title"><span className={ZM.dot} aria-hidden="true" />Modo Zona activado · {session.part === 'morning' ? 'Mañana' : 'Tarde'}</h2>
+      <div className={ZM.clockrow}>
+        <p className={ZM.clock} role="timer" aria-label={clockLabel(left)}>{zoneClockText(left)}</p>
+        <div className={ZM.clockmeta}>
           <span><b>restante</b> · termina <b>{zoneTime(session.ends_at)}</b></span>
           <span>{capital(zoneStartedLine(session, me.name))}</span>
         </div>
       </div>
       <ZoneTrack session={session} serverNow={serverNow} variant="zm" />
-      <ul className="zm-faces" aria-label="Los niños">
+      <ul className={ZM.faces} aria-label="Los niños">
         {session.girls.map(girl => {
           const open = girl.open.length;
           return (
-            <li key={girl.user_id} className={`zm-face${girl.finished_at ? ' is-done' : ''}`}>
-              <span className="zm-av" aria-hidden="true">{girl.glyph}{girl.finished_at ? <Seal /> : null}</span>
-              <span className="zm-face-name">{girl.name}</span>
-              <span className="zm-face-state">{girl.finished_at ? '✓ listo' : `${open} restantes`}</span>
+            <li key={girl.user_id} className={`${ZM.face}${girl.finished_at ? ' is-done' : ''}`}>
+              <span className={`${ZM.av} ${girl.finished_at ? ZM.avDone : ZM.avOpen}`} aria-hidden="true">{girl.glyph}{girl.finished_at ? <Seal /> : null}</span>
+              <span className={ZM.faceName}>{girl.name}</span>
+              <span className={girl.finished_at ? ZM.faceStateDone : ZM.faceState}>{girl.finished_at ? '✓ listo' : `${open} restantes`}</span>
               {doneIds.includes(girl.user_id) ? <ZoneDoneButton name={girl.name} busy={busy} onDone={() => void run({ done: girl })} /> : null}
             </li>
           );
         })}
       </ul>
-      <ZoneHouseChips house={session.house} className="zm-house" />
+      <ZoneHouseChips house={session.house} className={ZM.house} />
       {confirm ? (
-        <div className="zm-confirm" role="group" aria-label={confirm.question}>
-          <p>{confirm.question}<small>{confirm.detail}</small></p>
-          <div className="row2">
+        <div className={ZM.confirm} role="group" aria-label={confirm.question}>
+          <p className={ZM.question}>{confirm.question}<small>{confirm.detail}</small></p>
+          <div className={ZM.row2}>
             <button className="zbtn danger" type="button" disabled={busy} onClick={() => void run(ask!)}>{confirm.yes}</button>
             <button className="zbtn quiet" type="button" onClick={() => setAsk(null)}>Seguir</button>
           </div>
         </div>
       ) : (
-        <div className="zm-controls">
+        <div className={ZM.controls}>
           <button className="zbtn" type="button" disabled={busy} onClick={() => press('extend')}><b>+5</b>&nbsp;min</button>
           <button className="zbtn quiet" type="button" disabled={busy} onClick={() => press('restart')}><ZoneGlyph name="restart" />Reiniciar</button>
           <button className="zbtn danger" type="button" disabled={busy} onClick={() => press('stop')}><ZoneGlyph name="stop" />Detener</button>
@@ -421,54 +425,54 @@ export function ZoneGirlView({ me, session, serverNow, today, problem = '', savi
   const finished = rows.length > 0 && open.length === 0;
   const doneCount = session.girls.filter(g => g.user_id === me.id ? finished || !!g.finished_at : !!g.finished_at).length;
   return (
-    <div className="zg" data-zone="girl" data-no-page-motion="" ref={measure}>
-      <section className={`zg-banner${moment.lastCall ? ' is-lastcall' : ''}`} aria-label="Modo Zona">
-        <p className="zg-live"><Icon name="broom" />Modo Zona<Icon name="broom" className="i flip" /></p>
-        <p className="zg-clock" role="timer" aria-label={clockLabel(left)}>{zoneClockText(left)}</p>
-        <p className="zg-clock-l"><b>{moment.lastCall ? 'Último aviso' : 'minutos restantes'}</b> · termina <b>{zoneTime(session.ends_at, false)}</b></p>
+    <div className={ZG.root} data-zone="girl" data-no-page-motion="" ref={measure}>
+      <section className={`${ZG.banner}${moment.lastCall ? ' is-lastcall' : ''}`} aria-label="Modo Zona">
+        <p className={ZG.live}><Icon name="broom" />Modo Zona<Icon name="broom" className="i flip" /></p>
+        <p className={moment.lastCall ? `${ZG.clock} ${ZG.clockLast}` : ZG.clock} role="timer" aria-label={clockLabel(left)}>{zoneClockText(left)}</p>
+        <p className={ZG.clockLabel}><b>{moment.lastCall ? 'Último aviso' : 'minutos restantes'}</b> · termina <b>{zoneTime(session.ends_at, false)}</b></p>
         <ZoneTrack session={session} serverNow={serverNow} variant="zg" />
-        {moment.banner ? <p className="zg-next zg-called"><b>★ {zoneCallBanner(moment.banner)} ★</b></p>
-          : moment.next ? <p className="zg-next">Próximo aviso: <b>{zoneCallNext(moment.next)}</b></p> : null}
+        {moment.banner ? <p className={ZG.called}><b>★ {zoneCallBanner(moment.banner)} ★</b></p>
+          : moment.next ? <p className={ZG.next}>Próximo aviso: <b>{zoneCallNext(moment.next)}</b></p> : null}
       </section>
 
-      {problem ? <p className="zg-toast" role="alert">{problem}</p> : null}
+      {problem ? <p className={ZG.toast} role="alert">{problem}</p> : null}
       {!mine && rows.length === 0 ? (
-        <section className="card zg-card" aria-label="Tus zonas"><p className="zg-tip">No tienes zonas esta vez. Anima a todos.</p></section>
+        <section className={ZG.card} aria-label="Tus zonas"><p className={ZG.tip}>No tienes zonas esta vez. Anima a todos.</p></section>
       ) : !today ? (
-        <section className="card zg-card" aria-label="Tus zonas"><p className="zg-tip" role="status">Abriendo tus zonas…</p></section>
+        <section className={ZG.card} aria-label="Tus zonas"><p className={ZG.tip} role="status">Abriendo tus zonas…</p></section>
       ) : finished ? (
-        <section className="card zg-card zg-win" aria-label="Tus zonas">
-          <div className="sparks" aria-hidden="true">{SPARKS.map(([x, y], i) => <span key={i} className="spark" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${(i * 0.2).toFixed(1)}s` }} />)}</div>
+        <section className={`${ZG.card} ${ZG.win}`} aria-label="Tus zonas">
+          <div className={ZG.sparks} aria-hidden="true">{SPARKS.map(([x, y], i) => <span key={i} className="spark bg-gold" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${(i * 0.2).toFixed(1)}s` }} />)}</div>
           <Seal />
-          <p className="k">Todas las zonas listas</p>
-          <h2>¡Terminaste tus zonas!</h2>
-          <p>{mine?.finished_at ? `${zoneTime(mine.finished_at)} · ` : ''}{session.house.voice === 'ok' ? 'Pat avisó a la casa.' : 'Bien hecho.'}</p>
-          <details className="zg-mine"><summary>Tus {rows.length} zona{rows.length === 1 ? '' : 's'} ✓</summary>
+          <p className={ZG.winKicker}>Todas las zonas listas</p>
+          <h2 className={ZG.winTitle}>¡Terminaste tus zonas!</h2>
+          <p className={ZG.winText}>{mine?.finished_at ? `${zoneTime(mine.finished_at)} · ` : ''}{session.house.voice === 'ok' ? 'Pat avisó a la casa.' : 'Bien hecho.'}</p>
+          <details className={ZG.mine}><summary className={ZG.summary}>Tus {rows.length} zona{rows.length === 1 ? '' : 's'} ✓</summary>
             {rows.map(item => <ZoneRow key={`${item.id}:${item.part}`} item={item} saving={saving(item)} onMark={onMark} />)}
           </details>
         </section>
       ) : (
-        <section className="card zg-card" aria-labelledby="zg-mine-h">
-          <div className="zg-head"><h2 id="zg-mine-h">Tus zonas</h2><span className="c"><b>{open.length} restantes</b> de {rows.length}</span></div>
-          <div className="zg-boxes" aria-hidden="true">{[...rows].sort((a, b) => Number(b.done) - Number(a.done)).map(r => <i key={`${r.id}:${r.part}`} className={r.done ? 'done' : ''}>{r.done ? '✓' : ''}</i>)}</div>
+        <section className={ZG.card} aria-labelledby="zg-mine-h">
+          <div className={ZG.head}><h2 id="zg-mine-h" className={ZG.title}>Tus zonas</h2><span className={ZG.count}><b>{open.length} restantes</b> de {rows.length}</span></div>
+          <div className={ZG.boxes} aria-hidden="true">{[...rows].sort((a, b) => Number(b.done) - Number(a.done)).map(r => <i key={`${r.id}:${r.part}`} className={`${ZG.box} ${r.done ? ZG.boxDone : ZG.boxOpen}`}>{r.done ? '✓' : ''}</i>)}</div>
           {rows.map(item => <ZoneRow key={`${item.id}:${item.part}`} item={item} saving={saving(item)} onMark={onMark} />)}
-          <p className="zg-tip">Marca un recuadro cuando el cuarto esté listo. Un progenitor puede devolverlo.</p>
+          <p className={ZG.tip}>Marca un recuadro cuando el cuarto esté listo. Un progenitor puede devolverlo.</p>
         </section>
       )}
-      <p className="zg-toast" role="status">{toast}</p>
+      <p className={ZG.toast} role="status">{toast}</p>
 
       <section aria-labelledby="zg-house-h">
-        <div className="zg-sec"><h2 id="zg-house-h">La Casa</h2><span className="n">{doneCount} de {session.girls.length} listos</span></div>
-        <ul className="zg-faces">
+        <div className={ZG.section}><h2 id="zg-house-h" className={ZG.sectionTitle}>La Casa</h2><span className={ZG.sectionCount}>{doneCount} de {session.girls.length} listos</span></div>
+        <ul className={ZG.faces}>
           {session.girls.map(girl => {
             const me_ = girl.user_id === me.id;
             const done = me_ ? finished || !!girl.finished_at : !!girl.finished_at;
             const leftCount = me_ && today ? open.length : girl.open.length;
             return (
-              <li key={girl.user_id} className={`zg-face${done ? ' done' : ''}${me_ ? ' me' : ''}`}>
-                <span className="zg-av" aria-hidden="true">{girl.glyph}{done ? <Seal /> : null}</span>
-                <span className="zg-fn">{me_ ? 'Tú' : girl.name}</span>
-                <span className="zg-fs">{done ? '✓ listo' : `${leftCount} restantes`}</span>
+              <li key={girl.user_id} className={`${ZG.face}${done ? ' done' : ''}${me_ ? ' me' : ''}`}>
+                <span className={`${ZG.av} ${done ? ZG.avDone : ZG.avOpen}${me_ ? ` ${ZG.avMe}` : ''}`} aria-hidden="true">{girl.glyph}{done ? <Seal /> : null}</span>
+                <span className={ZG.faceName}>{me_ ? 'Tú' : girl.name}</span>
+                <span className={done ? ZG.faceStateDone : ZG.faceState}>{done ? '✓ listo' : `${leftCount} restantes`}</span>
               </li>
             );
           })}

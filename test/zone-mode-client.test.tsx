@@ -15,6 +15,7 @@ import {
   zoneHomeSlot, zonePollDelay, zoneRoom, zoneRowsFor, zoneSecondsLeft, zoneSkew, zoneStartedLine, zoneTrack, zoneWallScreen,
   ZONE_HOLD_MS, ZONE_POLL_ACTIVE_MS, ZONE_POLL_IDLE_MS, type ZoneSession,
 } from '../client/src/zone-mode.ts';
+import { ZG, ZM } from '../client/src/screens/zone-styles.ts';
 import { ZoneGirlView, ZoneHomeCard } from '../client/src/screens/ZoneMode.tsx';
 import { ZoneWall, type ZoneWallFoot } from '../client/src/screens/ZoneWall.tsx';
 import { zoneSettingsPatch } from '../client/src/screens/ZoneSettings.tsx';
@@ -467,13 +468,19 @@ describe('C29 Zone Mode keeps the repo’s traps', () => {
     const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
     expect(reduced.length).toBeGreaterThan(50);
     const animated = [...css.slice(0, css.indexOf('@media (prefers-reduced-motion: reduce)')).matchAll(/([^{}]+)\{[^}]*animation:/g)].map(m => m[1]!.trim());
-    expect(animated.length).toBeGreaterThanOrEqual(8);
+    expect(animated.length).toBeGreaterThanOrEqual(5);
     for (const selector of animated) expect(reduced, selector).toContain(selector.split(',')[0]!.trim());
+    // The home card and the girl's screen animate with utilities: each has its motion-reduce twin.
+    for (const classes of [ZM.dot, ZG.banner, ZG.clockLast]) {
+      for (const [, prefix] of classes.matchAll(/(?:^|\s)((?:before:|after:)?)\[animation:(?!none)/g)) expect(classes).toContain(`motion-reduce:${prefix}[animation:none]`);
+    }
   });
   test('ground text takes --on-*, cream text takes --ink*', () => {
     const color = (selector: string) => new RegExp(`(?:^|\\n|\\})\\s*${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\{[^}]*?(?:^|;|\\s)color:\\s*var\\(--([a-z-]+\\d?)\\)`).exec(css)?.[1];
-    for (const ground of ['.zg-clock', '.zg-next', '.zg-fn', '.zw-clock', '.zw-sub', '.zw-next', '.zw-team p', '.zw-flag span', '.zw-foot']) expect(color(ground), ground).toMatch(/^on-/);
-    for (const cream of ['.zm-title', '.zm-clock', '.zm-face-name', '.zw-name', '.zw-zones li', '.zw-ribbon', '.zg-head h2', '.zw-roll .n', '.zw-who', '.zg-marker', '.zw-marker']) expect(color(cream), cream).toMatch(/^(ink|accent-ink)/);
+    for (const ground of ['.zw-clock', '.zw-sub', '.zw-next', '.zw-team p', '.zw-flag span', '.zw-foot']) expect(color(ground), ground).toMatch(/^on-/);
+    for (const cream of ['.zw-name', '.zw-zones li', '.zw-ribbon', '.zw-roll .n', '.zw-who', '.zw-marker']) expect(color(cream), cream).toMatch(/^(ink|accent-ink)/);
+    for (const ground of [ZG.clock, ZG.next, ZG.faceName]) expect(ground).toMatch(/(^| )text-on-bg/);
+    for (const cream of [ZM.title, ZM.clock, ZM.faceName, ZG.title, ZG.marker]) expect(cream).toMatch(/(^| )text-ink( |$)/);
   });
   test('the zone screens are HTML, and the source never persists a wall session', () => {
     for (const path of ['client/src/screens/ZoneMode.tsx', 'client/src/screens/ZoneWall.tsx', 'client/src/zone-mode.ts']) {

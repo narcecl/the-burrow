@@ -8,165 +8,25 @@
    No state rides on colour alone: a finished girl wears a double rule, a
    seal AND words; a house part that failed wears ✗, a heavier rule and words. */
 
-/* ═══════════════ the home: a parent's card (cream, --ink*) ═══════════════ */
-.zm { position: relative; margin-top: var(--sp-5); padding: var(--sp-5) var(--sp-4) var(--sp-4); container-type: inline-size; color: var(--ink); }
-.zm::before { content: ''; position: absolute; inset: 5px; border: 1px solid var(--line-soft); border-radius: var(--radius-sm); pointer-events: none; }
-.zm-head { display: flex; align-items: center; gap: var(--sp-3); }
-.zm-broom { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 50%; background-color: var(--surface-2); border: 1.5px solid var(--line-soft); color: var(--gold-ink); }
-.zm-broom svg.i { width: 26px; height: 26px; }
-.zm-title { margin: 0; color: var(--ink); font-family: var(--display); font-size: 26px; font-weight: 500; line-height: 1.1; }
-.zm-sub { margin: 4px 0 0; color: var(--ink-2); font-size: 15px; line-height: 1.35; }
-.zm .zm-start { margin-top: var(--sp-4); }
-.zm .zm-start:disabled { cursor: progress; }
-
-.zm.is-live { border: 4px double var(--gold); padding-top: var(--sp-4); }
-.zm.is-live::before { display: none; }
-.zm-live { display: flex; align-items: center; gap: var(--sp-2); margin: 0; color: var(--accent-ink); font-family: var(--body); font-size: 12px; font-weight: 700; letter-spacing: var(--track); text-transform: uppercase; line-height: 1.3; }
-.zm-dot { position: relative; width: 12px; height: 12px; flex: none; border-radius: 50%; background-color: var(--accent); }
-.zm-dot::after { content: ''; position: absolute; inset: -5px; border: 2px solid var(--accent); border-radius: 50%; animation: zm-ring 2.4s ease-out infinite; }
+/* ═══════════════ the home ═══════════════ */
+/* The parent's card and the girl's screen are Tailwind (screens/zone-styles.ts). What stays here is shared with
+   the wall (buttons, seals, motion) or places a sibling. */
 @keyframes zm-ring { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(1.5); opacity: 0; } }
-.zm-clockrow { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 4px var(--sp-4); margin-top: var(--sp-2); }
-.zm-clock { margin: 0; color: var(--ink); font-family: var(--display); font-size: 68px; font-weight: 500; line-height: .95; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
-.zm-clockmeta { display: grid; gap: 2px; padding-bottom: 8px; color: var(--ink-2); font-size: 15px; line-height: 1.3; }
-.zm-clockmeta b { color: var(--ink); font-weight: 600; }
-
-/* the track: elapsed is a hatched fill AND the broom marker */
-.zm-track { position: relative; height: 56px; margin: var(--sp-4) 4px 0; }
-.zm-rail { position: absolute; left: 0; right: 0; top: 14px; height: 14px; border: 1.5px solid var(--gold-ink); border-radius: var(--radius-pill); background-color: var(--surface-2); overflow: hidden; }
-.zm-fill { position: absolute; inset: 0 auto 0 0; background-color: var(--gold); background-image: repeating-linear-gradient(45deg, var(--wax-lo) 0 3px, transparent 3px 8px); }
-.zm-flag { position: absolute; top: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; }
-.zm-flag i { display: block; width: 2px; height: 30px; background-color: var(--gold-ink); }
-.zm-flag span { margin-top: 4px; color: var(--ink-2); font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.zm-flag.passed span::before { content: '✓ '; }
-.zm-marker { position: absolute; top: 6px; transform: translateX(-50%); display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background-color: var(--surface); border: 2px solid var(--ink); color: var(--ink); }
-.zm-marker svg.i { width: 18px; height: 18px; }
-
-/* the girls: a face each, a word each */
-.zm-faces { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3) var(--sp-2); margin: var(--sp-4) 0 0; padding: var(--sp-3) 0 0; border-top: 1px solid var(--line-soft); list-style: none; }
-@container (min-width: 430px) { .zm-faces { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
-.zm-face { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; text-align: center; }
-.zm-av { position: relative; display: grid; place-items: center; width: 46px; height: 46px; font-size: 24px; line-height: 1; background-color: var(--surface-2); border: 1.5px dashed var(--gold-ink); border-radius: 50%; }
-.zm-face.is-done .zm-av { border: 2.5px solid var(--gold-ink); }
-.home .zm-face.is-done .zm-av .seal { position: absolute; right: -6px; bottom: -6px; width: 22px; height: 22px; }
-.zm-face-name { color: var(--ink); font-size: 14px; overflow-wrap: anywhere; }
-.zm-face-state { color: var(--ink-2); font-size: 12px; letter-spacing: .06em; white-space: nowrap; }
-.zm-face.is-done .zm-face-state { color: var(--ink); font-weight: 700; }
-
-/* the house: three parts, each a symbol AND a word */
-.zm-house { display: flex; flex-wrap: wrap; gap: 6px; margin: var(--sp-4) 0 0; padding: 0; list-style: none; }
-.zm-house li { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 3px 10px; border: 1px solid var(--line-soft); border-radius: var(--radius-pill); background-color: var(--surface-2); color: var(--ink-2); font-size: 13px; }
-.zm-house li b { font-weight: 700; color: var(--ink); }
-.zm-house li.failed { border: 2px solid var(--accent-ink); color: var(--accent-ink); background-color: var(--surface); }
-.zm-house li.failed b { color: var(--accent-ink); }
-.zm-house li.off { border-style: dashed; }
+@keyframes zone-breathe { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+.home-left > .zm + .home-next, .home-left > .zg + .home-next { margin-top: var(--sp-5); }
+@media (min-width: 1100px) { .home-left > .zm:first-child { margin-top: 0; } }
 
 /* the controls: ≥ 52 px tall */
-.zm-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); margin-top: var(--sp-4); }
 .zbtn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 52px; min-width: 44px; padding: 6px 8px; border: 1px solid var(--accent); border-radius: var(--radius-sm); background-color: var(--accent); color: var(--surface); font-family: var(--display); font-size: 16px; line-height: 1.15; cursor: pointer; touch-action: manipulation; text-align: center; }
 .zbtn svg.i { width: 18px; height: 18px; }
 .zbtn.quiet { background-color: var(--surface-3); border-color: var(--line); color: var(--ink); }
 .zbtn.danger { background-color: var(--surface); color: var(--accent-ink); border: 3px double var(--accent-ink); font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
 .zbtn:disabled { cursor: progress; opacity: .7; }
 .zm .zbtn:focus-visible { outline: 3px solid var(--gold-ink); outline-offset: 3px; }
-@container (max-width: 270px) { .zm-controls .zbtn svg.i { display: none; } }
-.zm-confirm { margin-top: var(--sp-4); padding: var(--sp-3); border: 2px solid var(--accent-ink); border-radius: var(--radius-sm); background-color: var(--surface); }
-.zm-confirm p { margin: 0 0 var(--sp-3); color: var(--ink); font-size: 16px; line-height: 1.35; }
-.zm-confirm p small { display: block; margin-top: 4px; color: var(--ink-2); font-size: 14px; }
-.zm-confirm .row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
-.zm-toast { margin: var(--sp-3) 0 0; color: var(--ink); font-size: 15px; }
-.zm-toast:empty { display: none; }
-.zm-toast::before { content: '✓ '; font-weight: 700; }
-.zm-problem { margin: var(--sp-3) 0 0; color: var(--accent-ink); font-size: 15px; font-weight: 700; }
-.zm-problem::before { content: '✗ '; }
+/* the wall title's second broom faces the other way */
+.zw-title svg.flip { transform: scaleX(-1); }
 
-/* earlier today: the roll call of the last session */
-.zm-last { margin-top: var(--sp-4); padding-top: var(--sp-3); border-top: 1px solid var(--line-soft); }
-.zm-last-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px var(--sp-3); margin: 0 0 var(--sp-2); }
-.zm-last-head .k { color: var(--ink-2); font-size: 11px; letter-spacing: var(--track); text-transform: uppercase; }
-.zm-last-head .o { color: var(--ink); font-size: 15px; }
-.zm-roll { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2) var(--sp-3); margin: 0; padding: 0; list-style: none; }
-@container (min-width: 430px) { .zm-roll { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.zm-roll li { display: flex; align-items: center; gap: var(--sp-2); min-height: 40px; min-width: 0; color: var(--ink); }
-.zm-roll .g { font-size: 22px; width: 26px; text-align: center; flex: none; }
-.zm-roll .nt { display: grid; flex: 1; min-width: 0; }
-.zm-roll .n { font-size: 15px; line-height: 1.2; overflow-wrap: anywhere; }
-.zm-roll .t { color: var(--ink-2); font-size: 13px; line-height: 1.25; font-variant-numeric: tabular-nums; }
-.zm-roll .ring { width: 20px; height: 20px; flex: none; border: 1.5px dashed var(--gold-ink); border-radius: 50%; }
-.zm-roll li.not .t { color: var(--ink); font-weight: 700; }
-.home .zm-roll .seal { width: 22px; height: 22px; }
-
-/* the card tops the left column; on the desk the next card keeps its gap */
-.home-left > .zm + .home-next, .home-left > .zg + .home-next { margin-top: var(--sp-5); }
-@media (min-width: 1100px) { .home-left > .zm:first-child, .home-left > .zg:first-child > .zg-banner { margin-top: 0; } }
-
-/* ═══════════════ a girl's open Burrow ═══════════════ */
-.zg { container-type: inline-size; }
-/* the banner sits on the ground: --on-* */
-.zg-banner { position: relative; margin-top: var(--sp-5); padding: var(--sp-4) 0 var(--sp-2); text-align: center; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); color: var(--on-bg); }
-.zg-banner::before { content: ''; position: absolute; left: 50%; top: 30px; width: min(340px, 100%); height: 170px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(ellipse at center, var(--candle-halo) 0%, transparent 70%); animation: zone-breathe 6s ease-in-out infinite; pointer-events: none; }
-@keyframes zone-breathe { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
-.zg-live { position: relative; display: flex; align-items: center; justify-content: center; gap: var(--sp-2); margin: 0; color: var(--on-accent); font-family: var(--display); font-size: 18px; letter-spacing: .22em; text-transform: uppercase; }
-.zg-live svg.i { width: 24px; height: 24px; }
-.zg-live svg.flip, .zw-title svg.flip { transform: scaleX(-1); }
-.zg-clock { position: relative; margin: var(--sp-1) 0 0; color: var(--on-bg); font-family: var(--display); font-size: 92px; font-weight: 500; line-height: 1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
-.zg-clock-l { position: relative; margin: 2px 0 0; color: var(--on-bg-2); font-size: 14px; letter-spacing: .16em; text-transform: uppercase; }
-.zg-clock-l b { color: var(--on-bg); font-weight: 400; }
-.zg-banner.is-lastcall .zg-clock { animation: zone-beat 1s ease-in-out infinite; }
-.zg-track { position: relative; height: 52px; margin: var(--sp-4) 14px 0; }
-.zg-rail { position: absolute; left: 0; right: 0; top: 12px; height: 14px; border: 1.5px solid var(--on-bg-2); border-radius: var(--radius-pill); background-color: var(--bg-2); overflow: hidden; }
-.zg-fill { position: absolute; inset: 0 auto 0 0; background-color: var(--on-accent); background-image: repeating-linear-gradient(45deg, var(--wax-lo) 0 3px, transparent 3px 8px); }
-.zg-flag { position: absolute; top: 2px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; }
-.zg-flag i { display: block; width: 2px; height: 32px; background-color: var(--on-bg); }
-.zg-flag span { margin-top: 2px; color: var(--on-bg-2); font-size: 12px; white-space: nowrap; }
-.zg-flag.passed span { color: var(--on-bg); }
-.zg-flag.passed span::before { content: '✓ '; }
-/* the marker paints cream: --ink */
-.zg-marker { position: absolute; top: 4px; transform: translateX(-50%); display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background-color: var(--surface); border: 2px solid var(--on-accent); color: var(--ink); }
-.zg-marker svg.i { width: 18px; height: 18px; }
-.zg-next { position: relative; margin: var(--sp-1) 0 0; color: var(--on-bg-2); font-size: 14px; }
-.zg-next b { color: var(--on-bg); font-weight: 400; }
-.zg-next.zg-called b { color: var(--on-accent); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-
-/* her zones: the cream card (--ink*), rows like TaskRow */
-.zg-card { margin-top: var(--sp-4); color: var(--ink); }
-.zg-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-2); flex-wrap: wrap; }
-.zg-head h2 { margin: 0; color: var(--ink); font-family: var(--display); font-size: 24px; font-weight: 500; }
-.zg-head .c { color: var(--ink-2); font-size: 15px; }
-.zg-head .c b { color: var(--ink); font-family: var(--display); font-size: 22px; font-weight: 400; }
-.zg-boxes { display: flex; flex-wrap: wrap; gap: 6px; margin: var(--sp-2) 0 var(--sp-1); }
-.zg-boxes i { display: grid; place-items: center; width: 20px; height: 20px; border: 2px solid var(--gold-ink); border-radius: var(--radius-sm); background-color: var(--surface); font-style: normal; font-size: 15px; line-height: 1; color: var(--surface); }
-.zg-boxes i.done { background-color: var(--accent); border-color: var(--accent); }
-.zg-card .tasks-row { min-height: 56px; }
-.zg-card .tasks-name { font-size: 20px; color: var(--ink); }
-.zg-card .tasks-meta { font-size: 14px; }
-.zg-tip { margin: var(--sp-2) 0 0; color: var(--ink-2); font-size: 14px; }
-/* finished: a stamped seal and the words */
-.zg-win { text-align: center; border: 5px double var(--gold-ink); padding: var(--sp-5) var(--sp-4); overflow: clip; }
 .zg-win > .seal { display: block; width: 96px; height: 96px; margin: 0 auto; transform: rotate(-8deg); filter: drop-shadow(3px 3px 0 var(--wax-lo)); animation: zone-stamp .8s cubic-bezier(.2, 1.6, .4, 1) both; }
-.zg-win h2 { margin: var(--sp-3) 0 0; color: var(--ink); font-family: var(--display); font-size: 30px; font-weight: 500; line-height: 1.15; }
-.zg-win .k { margin: var(--sp-2) 0 0; color: var(--accent-ink); font-size: 13px; font-weight: 700; letter-spacing: var(--track); text-transform: uppercase; }
-.zg-win > p { margin: var(--sp-2) 0 0; color: var(--ink-2); font-size: 16px; }
-.zg-win .sparks { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-.zg-win .spark { background-color: var(--gold); }
-.zg-mine { margin-top: var(--sp-3); text-align: start; }
-.zg-mine summary { min-height: 44px; display: flex; align-items: center; justify-content: center; color: var(--ink-2); font-size: 13px; letter-spacing: var(--track); text-transform: uppercase; cursor: pointer; }
-/* the house: faces on the ground (--on-*) */
-.zg-sec { display: flex; align-items: center; gap: var(--sp-3); margin: var(--sp-5) 0 var(--sp-3); }
-.zg-sec h2 { margin: 0; color: var(--on-bg-2); font-size: 11px; font-weight: 400; letter-spacing: var(--track); text-transform: uppercase; white-space: nowrap; }
-.zg-sec::after { content: ''; flex: 1; height: 1px; background-color: var(--line); opacity: .45; }
-.zg-sec .n { order: 2; color: var(--on-bg-2); font-size: 12px; white-space: nowrap; }
-.zg-faces { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--sp-1); margin: 0; padding: 0; list-style: none; }
-@container (max-width: 330px) { .zg-faces { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: var(--sp-3); } }
-.zg-face { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; text-align: center; }
-.zg-av { position: relative; display: grid; place-items: center; width: 44px; height: 44px; font-size: 22px; line-height: 1; border-radius: 50%; border: 1.5px dashed var(--on-bg-2); background-color: var(--bg-2); color: var(--on-bg); }
-.zg-face.done .zg-av { border: 2.5px solid var(--on-accent); }
-.home .zg-face.done .zg-av .seal { position: absolute; right: -6px; bottom: -6px; width: 20px; height: 20px; }
-.zg-face.me .zg-av { outline: 2px solid var(--on-bg); outline-offset: 2px; }
-.zg-fn { color: var(--on-bg); font-size: 13px; overflow-wrap: anywhere; }
-.zg-fs { color: var(--on-bg-2); font-size: 12px; white-space: nowrap; }
-.zg-face.done .zg-fs { color: var(--on-bg); font-weight: 700; }
-.zg-toast { margin: var(--sp-3) 0 0; color: var(--on-bg); font-size: 15px; text-align: center; }
-.zg-toast:empty { display: none; }
 
 /* shared drawings */
 .zg .seal circle, .zw .seal circle, .zm .seal circle { fill: var(--gold); stroke: var(--gold-ink); stroke-width: 1; }
@@ -318,18 +178,6 @@
 .zw-roll .open { margin: 0; color: var(--ink-2); font-size: 22px; }
 .zw-back { position: relative; margin: var(--sp-5) 0 0; color: var(--on-bg-2); font-size: 22px; }
 
-/* the house lock (F6, C45): said in words and a lock symbol, never colour alone */
-.zm-lock { margin-top: var(--sp-4); padding: var(--sp-3); border: 3px double var(--accent-ink); border-radius: var(--radius-sm); background-color: var(--surface); color: var(--ink); }
-.zm-lock-line { margin: 0; color: var(--ink); font-family: var(--display); font-size: 18px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
-.zm-lock-open { display: grid; gap: var(--sp-2); margin: var(--sp-3) 0 0; padding: 0; list-style: none; }
-.zm-lock-open li { display: flex; align-items: center; gap: var(--sp-2); min-height: 40px; min-width: 0; color: var(--ink); font-size: 15px; line-height: 1.3; }
-.zm-lock-open .g { flex: none; width: 26px; font-size: 22px; text-align: center; }
-.zm-lock-open .t { flex: 1; min-width: 0; color: var(--ink); overflow-wrap: anywhere; }
-.zm-lock-open .t b { font-weight: 700; }
-.zm-lock .zm-unlock { width: 100%; margin-top: var(--sp-3); }
-.zm-lock .zm-confirm { margin-top: var(--sp-3); }
-.zm-lock + .zm-sub { margin-top: var(--sp-2); }
-.zm .zm-lock + .zm-start { margin-top: var(--sp-4); }
 .zw-lockline b { color: var(--on-bg); font-weight: 700; }
 .zw-locked h1 { font-size: 72px; }
 .zw-locked .s1 { margin-top: var(--sp-3); }
@@ -351,6 +199,6 @@
 
 /* the motion is decoration: a still screen says exactly the same */
 @media (prefers-reduced-motion: reduce) {
-  .zm-dot::after, .zg-banner::before, .zg-banner.is-lastcall .zg-clock, .zg-win > .seal, .zg .spark,
+  .zg-win > .seal, .zg .spark,
   .zw-hero::before, .zw.is-lastcall .zw-clock, .zw .spark, .zw-end .sealwrap > .seal, .zw-card.just-done .zw-done .seal { animation: none; }
 }
