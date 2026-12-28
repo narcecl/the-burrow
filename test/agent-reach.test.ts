@@ -167,7 +167,7 @@ describe('the agent-reach audit', () => {
   test('enumerates a real corpus: every module, plus core and the desk', () => {
     const routes = [...CORE_ROUTES, ...ADMIN_ROUTES, ...moduleRoutes()];
     expect(routes.length).toBeGreaterThanOrEqual(MIN_ROUTES);
-    const groups = new Set(routes.map((route) => route.group));
+    const groups = new Set([...routes, ...panelRoutes()].map((route) => route.group));
     // Every registered module contributes at least one route…
     const silent = MODULES.filter((module) => !groups.has(module.id));
     expect(silent.map(({ id }) => id)).toEqual([]);

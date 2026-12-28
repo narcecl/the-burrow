@@ -430,30 +430,6 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
             };
       subPath = '/note/strokes';
       panelBody = async <T>() => stroke as unknown as T;
-    } else if (
-      isDemoMode() &&
-      modId === 'map' &&
-      req.method === 'POST' &&
-      (subPath === '/timers/start' || subPath === '/timers/cancel')
-    ) {
-      subPath = subPath === '/timers/start' ? '/timer-start' : '/timer-cancel';
-      const raw = await body<Record<string, unknown>>({ optional: true });
-      const normalized =
-        raw && typeof raw === 'object' && 'id' in raw && 'seconds' in raw && 'name' in raw
-          ? raw
-          : {
-              id: typeof raw?.id === 'string' ? raw.id : `timer_${Date.now().toString(36)}1234`,
-              seconds:
-                typeof raw?.seconds === 'number'
-                  ? raw.seconds
-                  : typeof raw?.duration === 'number'
-                    ? raw.duration
-                    : typeof raw?.minutes === 'number'
-                      ? raw.minutes * 60
-                      : 300,
-              name: typeof raw?.name === 'string' ? raw.name : null,
-            };
-      panelBody = async <T>() => normalized as unknown as T;
     }
     const response = await mod.panelApi({ db, req, ip, method: req.method, subPath, body: panelBody });
     if (!response) throw notFound('no such panel route');
@@ -476,7 +452,8 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
     for (const m of MODULES) {
       if (m.parentsOnly && !isAdmin(actor) && !keeperByProxy(db, actor, m.id)) continue;
       if (hasScope(actor, `${m.id}:read`)) {
-        widgets[m.id] = await m.widget(seenAs ? { db, userId, today, seenAs } : { db, userId, today });
+        const widget = await m.widget(seenAs ? { db, userId, today, seenAs } : { db, userId, today });
+        if (widget !== undefined) widgets[m.id] = widget;
       }
     }
     return json({

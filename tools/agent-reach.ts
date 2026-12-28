@@ -343,7 +343,8 @@ export async function sweep(): Promise<ReachResult> {
     for (const route of routes) {
       contributions.set(route.group, (contributions.get(route.group) ?? 0) + 1);
     }
-    const silent = MODULES.filter((module) => !contributions.get(module.id));
+    const covered = new Set([...routes, ...unprobed].map((route) => route.group));
+    const silent = MODULES.filter((module) => !covered.has(module.id));
     if (routes.length < MIN_ROUTES) {
       throw new Error(
         `agent-reach found only ${routes.length} routes; expected at least ${MIN_ROUTES}.`,

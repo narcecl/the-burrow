@@ -1,7 +1,7 @@
 /**
  * Timers by touch (run ISA wall-kit F11: ISC-95, ISC-96,
  * ISC-128; F14 list v2 Part B item 10): client/src/wall/timer-start/ and
- * server/modules/map/timer-start.ts.
+ * server/modules/house/timer-start.ts.
  *
  * - "switched off": both READY switches are false in the committed tree, so
  *   the board draws no Timer control and the wall route answers 404 (ISC-128:
@@ -26,7 +26,7 @@ import { createApp } from '../server/app.ts';
 import { HomeAssistantClient } from '../server/ha.ts';
 import { rid } from '../server/lib/ids.ts';
 import type { PanelApiCtx } from '../server/module.ts';
-import * as door from '../server/modules/map/timer-start.ts';
+import * as door from '../server/modules/house/timer-start.ts';
 import { seedUsers } from '../server/seed.ts';
 import * as control from '../client/src/wall/timer-start/TimerControl.tsx';
 import { TimerStartControl } from '../client/src/wall/timer-start/Control.tsx';
@@ -88,7 +88,7 @@ describe('switched on on the wall (ISC-16..ISC-20)', () => {
   test('the wall start and cancel routes are live inside BURROW_WALL_NETS and 404 outside', async () => {
     await withNets(HOUSE_NET, async () => {
       const app = freshApp();
-      for (const path of ['/api/panel/m/map/timer-start', '/api/panel/m/map/timer-cancel']) {
+      for (const path of ['/api/panel/m/house/timer-start', '/api/panel/m/house/timer-cancel']) {
         const inside = await app.fetch(new Request(`http://burrow.local${path}`, {
           method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: `req${rid('t').slice(0, 16)}`, seconds: 600, name: null }),
         }), AT_THE_WALL);
@@ -237,7 +237,7 @@ function rig(over: Partial<door.TimerStartDeps> & { reply?: () => unknown } = {}
   });
   const app = freshApp();
   const call = async (body: unknown, opts: { ip?: string; method?: string; path?: string; headers?: Record<string, string> } = {}) => {
-    const req = new Request('http://burrow.local/api/panel/m/map/timer-start', { method: opts.method ?? 'POST', headers: opts.headers });
+    const req = new Request('http://burrow.local/api/panel/m/house/timer-start', { method: opts.method ?? 'POST', headers: opts.headers });
     const ctx: PanelApiCtx = {
       db: app.db, req, ip: opts.ip ?? AT_THE_WALL, method: opts.method ?? 'POST', subPath: opts.path ?? '/timer-start',
       body: async <T,>() => body as T,
@@ -249,7 +249,7 @@ function rig(over: Partial<door.TimerStartDeps> & { reply?: () => unknown } = {}
       return { status: (error as { status: number }).status, json: { message: (error as Error).message } };
     }
   };
-  const audits = () => app.db.query<{ action: string; target: string | null; meta: string | null }, []>("SELECT action, target, meta FROM audit_log WHERE action LIKE 'map.panel.timer%' ORDER BY rowid").all();
+  const audits = () => app.db.query<{ action: string; target: string | null; meta: string | null }, []>("SELECT action, target, meta FROM audit_log WHERE action LIKE 'house.panel.timer%' ORDER BY rowid").all();
   return { sent, call, audits, app, tick: (ms: number) => { clock += ms; } };
 }
 
@@ -300,7 +300,7 @@ describe('the wall route: fenced, checked, and one request to the house', () => 
     expect(r.sent).toEqual([{ body: { name: 'HassStartTimer', data: { minutes: 12, name: 'dinner' }, assistant: 'conversation', device_id: SATELLITE } }]);
     const rows = r.audits();
     expect(rows.length).toBe(1);
-    expect(rows[0]!.action).toBe('map.panel.timer.start');
+    expect(rows[0]!.action).toBe('house.panel.timer.start');
     expect(JSON.parse(rows[0]!.meta!)).toEqual({ outcome: 'started', seconds: 720, named: true });
     expect(JSON.stringify(rows)).not.toContain('dinner');
     // An unnamed one carries no name slot at all.
@@ -346,7 +346,7 @@ describe('the wall route: fenced, checked, and one request to the house', () => 
     expect(r.sent[1]).toEqual({ body: { name: 'HassCancelTimer', data: { minutes: 10 }, assistant: 'conversation', device_id: SATELLITE } });
 
     const rows = r.audits();
-    expect(rows.map((row) => row.action)).toEqual(['map.panel.timer.cancel', 'map.panel.timer.cancel']);
+    expect(rows.map((row) => row.action)).toEqual(['house.panel.timer.cancel', 'house.panel.timer.cancel']);
     expect(JSON.parse(rows[0]!.meta!)).toEqual({ outcome: 'cancelled', seconds: 720, named: true });
     expect(JSON.parse(rows[1]!.meta!)).toEqual({ outcome: 'cancelled', seconds: 600, named: false });
     expect(JSON.stringify(rows)).not.toContain('dinner');

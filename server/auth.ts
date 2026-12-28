@@ -61,6 +61,7 @@ export const KEEPER_SCOPES: readonly string[] = [
   'map:keeper', // The Marauder's Map — the mapping and the spells.
   'music:keeper', // Music — each person's home speaker, set by a parent.
   'pensieve:keeper', // Pensieve — who is who in the photos, set by a parent.
+  'house:keeper', // The House — the kitchen wall's timers and weather.
 ];
 
 export const PARENTS_ONLY_MODULES: ReadonlySet<string> = new Set();

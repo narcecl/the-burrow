@@ -118,9 +118,9 @@ describe('ISC-8 & ISC-42 LAN-only /api/panel* proxy guard and loopback default f
       );
       expect(noteLanRefused.status).toBe(403);
 
-      // 2. Map Timer start write
+      // 2. House Timer start write
       const timerLoopback = await app.fetch(
-        new Request('http://burrow.local/api/panel/m/map/timers/start', {
+        new Request('http://burrow.local/api/panel/m/house/timer-start', {
           method: 'POST',
           headers: {
             host: 'burrow.local',
@@ -134,7 +134,7 @@ describe('ISC-8 & ISC-42 LAN-only /api/panel* proxy guard and loopback default f
       expect(timerLoopback.status).toBe(200);
 
       const timerLanRefused = await app.fetch(
-        new Request('http://burrow.local/api/panel/m/map/timers/start', {
+        new Request('http://burrow.local/api/panel/m/house/timer-start', {
           method: 'POST',
           headers: {
             host: 'burrow.local',

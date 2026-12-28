@@ -16,14 +16,15 @@ type ModuleParts = {
   /** URL and table namespace. Lowercase, no spaces. */
   id: string;
   title: string;
-  nav: NavEntry;
+  /** Omit for a module with no door of its own (e.g. the kitchen wall's House module). */
+  nav?: NavEntry;
   /** Navigation requires an explicitly identified parent; unknown viewers fail closed. */
   parentsOnly?: boolean;
   /** Applied after core migrations, named `<id>/<name>` in `_migrations`. */
   migrations: Migration[];
   /** Mounted under `/api/m/<id>`. */
   routes: Route[];
-  /** Rendered on the personal home screen. */
+  /** Rendered on the personal home screen. Undefined keeps the module off it. */
   widget: (ctx: ViewCtx) => unknown;
   /** Rendered on the ambient wall panel. Omit to stay off the panel. */
   panel?: (ctx: ViewCtx) => unknown;

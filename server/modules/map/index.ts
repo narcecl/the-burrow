@@ -42,8 +42,7 @@ import {
   reprojectV1MapEntity,
   reprojectV2MapEntity,
 } from './placement-migration.ts';
-import { firstPanelAnswer, withLaneFields } from '../../lib/lane-seams.ts';
-import * as timerStart from './timer-start.ts';
+import { withLaneFields } from '../../lib/lane-seams.ts';
 import * as weather from './weather.ts';
 import { houseControlRoutes } from './controls.ts';
 import { dinnerControl, dinnerRoute, isDinnerScript } from './dinner.ts';
@@ -1579,8 +1578,7 @@ async function panelApi(ctx: PanelApiCtx): Promise<Response | null> {
     return snapshot(ctx.db, entityId);
   }
 
-  // The lanes' wall routes, each only while its lane is on (wall beats Skylight, foundation A-R1).
-  return firstPanelAnswer(ctx, () => null, [[timerStart, timerStart.timerStartPanelApi]]);
+  return null;
 }
 
 export const map: BurrowModule = {

@@ -8,7 +8,7 @@ import { isMusicDemo } from '../server/demo/index.ts';
 import { collectExport } from '../server/export.ts';
 import { rid, sha256 } from '../server/lib/ids.ts';
 import { PAT_HOUSE_SCOPES } from '../server/lib/pat.ts';
-import { standaloneTimers } from '../server/modules/map/timer-start.ts';
+import { standaloneTimers } from '../server/modules/house/timer-start.ts';
 import { seed, userId } from '../server/seed.ts';
 import { resetFamily } from '../tools/reset-family.ts';
 
@@ -519,13 +519,13 @@ describe('Zero-Key Demo Mode & Sample Data (ISC-14..20)', () => {
     }
   });
 
-  test('standalone timer: POST /api/panel/m/map/timer-start and /timer-cancel in zero-key mode return 200 { ok: true }, record started/cancelled in audit_log, and update standaloneTimers (ISC-53, F04)', async () => {
+  test('standalone timer: POST /api/panel/m/house/timer-start and /timer-cancel in zero-key mode return 200 { ok: true }, record started/cancelled in audit_log, and update standaloneTimers (ISC-53, F04)', async () => {
     standaloneTimers.clear();
     const app = createApp(join(tmp, 'standalone-timer.sqlite'));
     seed(app.db);
     try {
       const startRes = await app.fetch(
-        new Request('http://burrow.local/api/panel/m/map/timer-start', {
+        new Request('http://burrow.local/api/panel/m/house/timer-start', {
           method: 'POST',
           headers: {
             host: 'burrow.local',
@@ -542,7 +542,7 @@ describe('Zero-Key Demo Mode & Sample Data (ISC-14..20)', () => {
       expect([...standaloneTimers.values()][0]).toMatchObject({ name: 'dinner', seconds: 300 });
 
       const cancelRes = await app.fetch(
-        new Request('http://burrow.local/api/panel/m/map/timer-cancel', {
+        new Request('http://burrow.local/api/panel/m/house/timer-cancel', {
           method: 'POST',
           headers: {
             host: 'burrow.local',
@@ -559,13 +559,13 @@ describe('Zero-Key Demo Mode & Sample Data (ISC-14..20)', () => {
 
       const audits = app.db
         .query<{ action: string; meta: string }, []>(
-          "SELECT action, meta FROM audit_log WHERE action IN ('map.panel.timer.start', 'map.panel.timer.cancel') ORDER BY id ASC",
+          "SELECT action, meta FROM audit_log WHERE action IN ('house.panel.timer.start', 'house.panel.timer.cancel') ORDER BY id ASC",
         )
         .all();
       expect(audits).toHaveLength(2);
-      expect(audits[0]?.action).toBe('map.panel.timer.start');
+      expect(audits[0]?.action).toBe('house.panel.timer.start');
       expect(JSON.parse(audits[0]!.meta)).toEqual({ outcome: 'started', seconds: 300, named: true });
-      expect(audits[1]?.action).toBe('map.panel.timer.cancel');
+      expect(audits[1]?.action).toBe('house.panel.timer.cancel');
       expect(JSON.parse(audits[1]!.meta)).toEqual({ outcome: 'cancelled', seconds: 300, named: true });
     } finally {
       standaloneTimers.clear();

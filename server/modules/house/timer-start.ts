@@ -23,7 +23,7 @@
  * - no `conversation_command` and no other slot, ever;
  * - `assistant` is "conversation".
  *
- * The one wall route, `POST /api/panel/m/map/timer-start`, answers only
+ * The one wall route, `POST /api/panel/m/house/timer-start`, answers only
  * addresses inside `BURROW_WALL_NETS` (unset means closed) and 404 to anything
  * carrying `cf-connecting-ip` (app.ts refuses those first; this route refuses
  * them again). It takes `{ id, seconds, name }`; a repeat of the same `id`
@@ -33,7 +33,7 @@
  * Off: `READY` is false in every commit until the 45-second test at the house
  * (ISC-97, ISC-128) has heard a touch-started timer ring from the speaker and
  * be cancelled by voice. While it is off `index.ts` never asks this file, so
- * `/api/panel/m/map/timer-start` is a 404 as before. Even on, the route sends
+ * `/api/panel/m/house/timer-start` is a 404 as before. Even on, the route sends
  * nothing until `server/ha.ts` carries the narrow intent method this file
  * names (`timerIntentSender` below) and the satellite's id is set: until then
  * it answers `not_set_up`.
@@ -202,7 +202,7 @@ export type TimerStartDeps = {
 export type TimerStartOutcome = 'started' | 'cancelled' | 'not_set_up' | 'house_said_no' | 'house_unreachable' | 'too_many' | 'bad_request';
 export type TimerStartAnswer = { ok: true } | { ok: false; reason: Exclude<TimerStartOutcome, 'started' | 'cancelled'> };
 
-/** The routes' paths under the Map's wall mount. */
+/** The routes' paths under the House's wall mount. */
 export const TIMER_START_PATH = '/timer-start';
 export const TIMER_CANCEL_PATH = '/timer-cancel';
 /** A repeat of the same request id inside this long gets the first answer, and nothing is sent again. */
@@ -228,7 +228,7 @@ export function createTimerStartApi(deps: TimerStartDeps): (ctx: PanelApiCtx) =>
   const answer = (outcome: TimerStartOutcome): Response =>
     json(outcome === 'started' || outcome === 'cancelled' ? { ok: true } : { ok: false, reason: outcome }, { status: STATUS[outcome] });
 
-  const record = (db: DB, action: 'map.panel.timer.start' | 'map.panel.timer.cancel', outcome: TimerStartOutcome, seconds: number | null, named: boolean) =>
+  const record = (db: DB, action: 'house.panel.timer.start' | 'house.panel.timer.cancel', outcome: TimerStartOutcome, seconds: number | null, named: boolean) =>
     // The length and whether it was named: never the name, never the house's words.
     audit(db, WALL, action, 'timer', { outcome, seconds, named });
 
@@ -240,7 +240,7 @@ export function createTimerStartApi(deps: TimerStartDeps): (ctx: PanelApiCtx) =>
     if (ctx.req.headers.has('cf-connecting-ip')) throw notFound();
     if (!inNets(ctx.ip, deps.nets())) throw notFound();
 
-    const action = isCancel ? 'map.panel.timer.cancel' : 'map.panel.timer.start';
+    const action = isCancel ? 'house.panel.timer.cancel' : 'house.panel.timer.start';
     const body = await ctx.body<unknown>();
     const at = deps.now();
     for (const [id, seen] of answered) if (at - seen.at > TIMER_REPEAT_MS) answered.delete(id);

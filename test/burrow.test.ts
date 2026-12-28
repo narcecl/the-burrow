@@ -365,9 +365,9 @@ describe('module contract', () => {
     for (const m of MODULES) {
       expect(typeof m.id).toBe('string');
       expect(typeof m.title).toBe('string');
-      expect(m.nav.href.length).toBeGreaterThan(0);
+      if (m.nav) expect(m.nav.href.length).toBeGreaterThan(0);
       expect(Array.isArray(m.migrations)).toBe(true);
-      expect(m.routes.length).toBeGreaterThan(0);
+      expect(Array.isArray(m.routes)).toBe(true);
       expect(typeof m.widget).toBe('function');
       expect(typeof m.exportContent).toBe('function');
       // No route may be unscoped.

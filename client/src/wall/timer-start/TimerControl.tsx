@@ -9,7 +9,7 @@
  * offered, and a touch-started timer rings out loud and answers to voice only
  * once the house's intent door is proven at the house (the 45-second test,
  * ISC-97). While READY is false the header gives it no place and it draws
- * nothing; the server's door (`server/modules/map/timer-start.ts`) has its own
+ * nothing; the server's door (`server/modules/house/timer-start.ts`) has its own
  * READY, false too, and answers 404.
  */
 import { TimerStartControl } from './Control.tsx';
