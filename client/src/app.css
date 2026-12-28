@@ -1166,7 +1166,7 @@ svg.perch-owl { width: 26px; height: 26px; color: var(--on-accent); }
   /* A-12, B-06 (lane 2b, handed to the merge): the desk frame's rule as a phone
      twin. Form controls take the page's serif, never the system face. Zero
      specificity: a control that names its own face keeps it. */
-  :where(.shell) :where(button, input, select, textarea, optgroup) { font-family: inherit; }
+  @layer base { :where(.shell) :where(button, input, select, textarea, optgroup) { font-family: inherit; } }
 
   /* ONE GUTTER (2026-11-01 phone pass, P1). Every ordinary page's root carries
      the page gutter itself, so a module that forgets one still gets it. The
@@ -1277,16 +1277,18 @@ svg.perch-owl { width: 26px; height: 26px; color: var(--on-accent); }
   /* Form controls take the page's serif, never the system face. Zero
      specificity: a control that names its own face keeps it. Behind the
      shell only, for the same reason as the gutter above. */
-  :where(.shell) :where(button, input, select, textarea, optgroup) { font-family: inherit; }
+  @layer base { :where(.shell) :where(button, input, select, textarea, optgroup) { font-family: inherit; } }
 
   /* ONE HEADING SCALE for headings no module styled: the browser's 32/24/19 px
      bold defaults become the house serif at one rank each. Zero specificity:
      every module rule (and every named character exception) still wins. */
-  :where(.main) :where(h1, h2, h3, h4, h5, h6) { font-family: var(--display); font-weight: 400; }
-  :where(.main) :where(h1) { font-size: 26px; }
-  :where(.main) :where(h2) { font-size: 20px; }
-  :where(.main) :where(h3) { font-size: 17px; }
-  :where(.main) :where(h4, h5, h6) { font-size: 15px; }
+  @layer base {
+    :where(.main) :where(h1, h2, h3, h4, h5, h6) { font-family: var(--display); font-weight: 400; }
+    :where(.main) :where(h1) { font-size: 26px; }
+    :where(.main) :where(h2) { font-size: 20px; }
+    :where(.main) :where(h3) { font-size: 17px; }
+    :where(.main) :where(h4, h5, h6) { font-size: 15px; }
+  }
 
   /* POP-UPS. The dialog centred over the main column, not the whole window.
      The family task pop-up's backdrop is set at every width, below. */

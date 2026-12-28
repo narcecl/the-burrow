@@ -72,13 +72,6 @@ function checkboxFor(html: string, itemId: string): string {
   return html.match(new RegExp(`<input[^>]*data-grocery-done="${escaped}"[^>]*>`))?.[0] ?? '';
 }
 
-const INTERACTIVE_RULES = [
-  ['text inputs', /\.grocery-text-input\s*\{([^}]*)\}/],
-  ['quiet buttons', /\.grocery-quiet-button\s*\{([^}]*)\}/],
-  ['checkbox rows', /\.grocery-check\s*\{([^}]*)\}/],
-  ['primary actions', /\.grocery-action\s*\{([^}]*)\}/],
-] as const;
-
 describe('Phase 7 Grocery family surface', () => {
   test('a signed-in member sees the shared list and may check off every item', () => {
     const html = groceryHtml(STATE);
@@ -94,7 +87,7 @@ describe('Phase 7 Grocery family surface', () => {
     expect(html).toContain('data-grocery-done="item_other"');
     expect(html).toContain('aria-label="Marcar Oat milk"');
     expect(html).toContain('aria-label="Marcar Apples"');
-    expect(html.match(/class="grocery-intake-item"/g) ?? []).toHaveLength(2);
+    expect(html.match(/<li /g) ?? []).toHaveLength(2);
     expect(html.indexOf('Oat milk')).toBeLessThan(html.indexOf('Apples'));
     expect(html).not.toContain('data-grocery-remove=');
     expect(html).not.toContain('data-grocery-route=');
@@ -123,7 +116,7 @@ describe('Phase 7 Grocery family surface', () => {
 
     expect(html.length).toBeGreaterThan(0);
     expect(html).toContain('No hay nada esperando en la lista.');
-    expect(html).not.toContain('grocery-intake-list');
+    expect(html).not.toContain('<ul');
     expect(html).not.toContain('THE STORES');
   });
 
@@ -218,7 +211,6 @@ describe('Phase 7 Grocery family surface', () => {
     expect(apiSource).toContain("'/api/m/grocery/state'");
     expect(apiSource).toContain('checkOffGroceryItem:');
     expect(apiSource).toContain('/api/m/grocery/items/${encodeURIComponent(id)}/done');
-    expect(appSource).toContain("import './grocery.css';");
     expect(appSource).toContain("path === '/grocery'");
     expect(homeSource).toContain('<HomeKeepers items={plan.keepers} go={go} />');
     expect(source('client/src/home-plan.ts')).toContain('if (grocery && grocery.needs > 0) {');
@@ -234,44 +226,20 @@ describe('Phase 7 Grocery family surface', () => {
     expect(MOBILE_PINNED_HREFS).toContain('/grocery');
   });
 
-  test('all interactive labels and targets clear their touch floors', () => {
-    const css = source('client/src/grocery.css');
-
-    expect(css.length).toBeGreaterThan(0);
-    expect(INTERACTIVE_RULES.length).toBeGreaterThan(0);
-    for (const [label, pattern] of INTERACTIVE_RULES) {
-      const body = css.match(pattern)?.[1];
-      expect(body, `${label} has a non-empty CSS rule`).toBeDefined();
-      expect(body!.length).toBeGreaterThan(0);
-      const minHeight = Number(body!.match(/min-height\s*:\s*([\d.]+)px/i)?.[1]);
-      const fontSize = Number(body!.match(/font-size\s*:\s*([\d.]+)px/i)?.[1]);
-      expect(minHeight, `${label} clears 44px`).toBeGreaterThanOrEqual(44);
-      expect(fontSize, `${label} labels clear 11px`).toBeGreaterThanOrEqual(11);
+  test('all interactive targets clear their touch floors', () => {
+    const html = groceryHtml(STATE);
+    const tags = html.match(/<(input|button)[^>]*>/g) ?? [];
+    expect(tags).toHaveLength(5);
+    for (const tag of tags) {
+      expect(tag).toMatch(tag.includes('type="checkbox"') ? /class="[^"]*\bsize-11 min-w-11\b/ : /class="[^"]*\bmin-h-11\b/);
     }
-    expect(css).toMatch(
-      /\.grocery-check input\s*\{[^}]*width:\s*44px[^}]*min-width:\s*44px[^}]*height:\s*44px/s,
-    );
   });
 
-  test('the non-empty responsive corpus contains 320, 390, and 430px without overflow', () => {
-    const widths = [320, 390, 430] as const;
-    const css = source('client/src/grocery.css');
-    const phone = css.match(/@media \(max-width: 430px\) \{([\s\S]*)\n\}/)?.[1];
-
-    expect(css.length).toBeGreaterThan(0);
-    expect(phone).toBeDefined();
-    expect(phone!.length).toBeGreaterThan(0);
-    expect(widths).toHaveLength(3);
-    for (const width of widths) {
-      expect(width).toBeLessThanOrEqual(430);
-      expect(css).toMatch(/\.grocery-page\s*\{[^}]*width:\s*100%[^}]*min-width:\s*0/s);
-      expect(css).toMatch(/\.grocery-stack\s*\{[^}]*width:\s*100%[^}]*min-width:\s*0/s);
-      expect(css).toMatch(/\.grocery-card\s*\{[^}]*min-width:\s*0[^}]*overflow-wrap:\s*anywhere/s);
-      expect(phone).toMatch(/\.grocery-add-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/s);
-    }
-    expect(css).toMatch(
-      /@media \(max-width: 600px\) \{[\s\S]*?\.grocery-add\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/s,
-    );
+  test('the page, its stack and its cards can shrink to a narrow phone', () => {
+    const html = groceryHtml(STATE);
+    expect(html).toMatch(/<main class="[^"]*\bw-full min-w-0\b/);
+    expect(html).toContain('card min-w-0 wrap-anywhere');
+    expect(html).toContain('max-[601px]:grid-cols-[minmax(0,1fr)]');
     // The Keepers' groceries line is a home row (home.css) since 2026-09-26.
     const home = source('client/src/home.css');
     expect(home).toMatch(/\.home-row\s*\{[^}]*touch-action:\s*manipulation/s);
@@ -279,22 +247,10 @@ describe('Phase 7 Grocery family surface', () => {
     expect(home).toMatch(/\.home-t\s*\{[^}]*overflow-wrap:\s*anywhere/s);
   });
 
-  test('the Grocery stylesheet uses both ink scales and no colour literals or background transitions', () => {
-    const css = source('client/src/grocery.css');
-    const focusRule = css.match(
-      /\.grocery-text-input:focus-visible,[\s\S]*?\.grocery-check input:focus-visible\s*\{([^}]*)\}/,
-    )?.[1];
-
-    expect(css.length).toBeGreaterThan(0);
-    expect(css).toContain('var(--on-bg)');
-    expect(css).toContain('var(--ink)');
-    expect(css).not.toContain('var(--ink-3)');
-    expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i);
-    expect(css).not.toMatch(/transition\s*:[^;]*background/i);
-    expect(focusRule).toBeDefined();
-    expect(focusRule).toContain('outline: 2px solid var(--accent);');
-    expect(focusRule).not.toContain('var(--on-accent)');
-    expect(css).toMatch(/\.grocery-field\s*\{[^}]*color:\s*var\(--ink-2\)/s);
-    expect(css).toMatch(/\.grocery-item-copy small\s*\{[^}]*color:\s*var\(--ink-2\)/s);
+  test('the Grocery screen uses no colour literals or background transitions', () => {
+    const screen = source('client/src/screens/Grocery.tsx');
+    expect(screen).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i);
+    expect(screen).not.toMatch(/\btransition(-colors|-all)?\b/);
+    expect(screen).not.toContain('text-ink-3');
   });
 });

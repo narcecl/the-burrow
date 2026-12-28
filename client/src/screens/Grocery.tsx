@@ -35,6 +35,19 @@ type GroceryViewProps = {
 const NONE: ReadonlySet<string> = new Set();
 const NOT_SAVING = () => false;
 
+const PAGE = 'mx-auto w-full min-w-0 max-w-[980px] pb-12 text-on-bg';
+const STACK = 'w-full min-w-0 px-4 pt-2 max-[1100px]:px-0';
+/** `card` sigue siendo la clase compartida: pinta fondo, borde y color de tinta. */
+const CARD = 'card min-w-0 wrap-anywhere';
+const FOCUS = 'focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent';
+const FIELD = 'grid min-w-0 gap-1 text-[12px] tracking-[.08em] text-ink-2';
+const INPUT = `min-h-11 w-full min-w-0 rounded-sm border border-line-soft bg-surface-2 px-3 py-2 font-body text-[16px] text-ink disabled:cursor-default disabled:opacity-55 ${FOCUS}`;
+const ACTION = `min-h-11 cursor-pointer touch-manipulation rounded-sm border-0 bg-accent px-4 py-3 text-center font-display text-[13px] uppercase tracking-[.12em] text-surface disabled:cursor-default disabled:border disabled:border-dashed disabled:border-disabled-line disabled:bg-disabled-bg disabled:font-normal disabled:text-disabled-ink ${FOCUS}`;
+const CHECKBOX = `m-0 size-11 min-w-11 cursor-pointer accent-accent disabled:cursor-default disabled:opacity-55 ${FOCUS}`;
+/** Bajo el ancho de escritorio, la casilla es la de la app: 30 px crema con borde dorado y ✓, en un blanco táctil de 44 px. */
+const CHECKBOX_PHONE =
+  "max-[1100px]:inline-grid max-[1100px]:appearance-none max-[1100px]:place-items-center max-[1100px]:rounded-[calc(var(--radius-sm)+7px)] max-[1100px]:border-[7px] max-[1100px]:border-solid max-[1100px]:border-transparent max-[1100px]:bg-surface max-[1100px]:bg-clip-padding max-[1100px]:[box-shadow:inset_0_0_0_var(--border)_var(--gold-ink)] max-[1100px]:[font:22px/1_var(--body)] max-[1100px]:text-surface max-[1100px]:checked:bg-accent max-[1100px]:checked:[box-shadow:inset_0_0_0_var(--border)_var(--accent)] max-[1100px]:checked:before:box-border max-[1100px]:checked:before:content-['✓']";
+
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : 'La lista de compras no respondió.';
 }
@@ -69,12 +82,12 @@ function ItemAddForm({
   }
 
   return (
-    <form className="card grocery-card grocery-add" onSubmit={(event) => void submit(event)}>
-      <label className="grocery-field grocery-item-field">
+    <form className={`${CARD} grid grid-cols-[minmax(0,1fr)_minmax(140px,.6fr)_auto] [align-items:end] gap-3 max-[601px]:grid-cols-[minmax(0,1fr)]`} onSubmit={(event) => void submit(event)}>
+      <label className={FIELD}>
         <span>¿Qué necesitamos?</span>
         <input
           ref={nameRef}
-          className="grocery-text-input"
+          className={INPUT}
           type="text"
           value={name}
           list="grocery-history"
@@ -85,10 +98,10 @@ function ItemAddForm({
           onChange={(event) => setName(event.currentTarget.value)}
         />
       </label>
-      <label className="grocery-field grocery-note-field">
-        <span>Cant. / nota <small>opcional</small></span>
+      <label className={FIELD}>
+        <span>Cant. / nota <small className="ml-2 text-[12px] tracking-normal text-ink-2">opcional</small></span>
         <input
-          className="grocery-text-input"
+          className={INPUT}
           type="text"
           value={qtyNote}
           enterKeyHint="done"
@@ -96,7 +109,7 @@ function ItemAddForm({
           onChange={(event) => setQtyNote(event.currentTarget.value)}
         />
       </label>
-      <button className="grocery-action grocery-add-action" type="submit" disabled={busy || !name.trim()}>
+      <button className={`${ACTION} w-auto min-w-[154px] max-[601px]:w-full max-[601px]:min-w-0`} type="submit" disabled={busy || !name.trim()}>
         {busy ? 'Agregando…' : 'Agregar a la lista'}
       </button>
       <datalist id="grocery-history">
@@ -122,15 +135,16 @@ function IntakeItemRow({
   onDone: (id: string, at?: TapPoint) => MaybeResult;
 }) {
   return (
-    <li className="grocery-intake-item">
-      <div className="grocery-item-copy">
-        <strong>{item.name}</strong>
-        {item.qty_note ? <span className="grocery-qty">{item.qty_note}</span> : null}
-        <small>{requesterLine(item)}</small>
+    <li className="flex min-w-0 items-center gap-2 border-t border-t-line-soft py-2 first:border-t-0 first:pt-0 max-[431px]:flex-wrap">
+      <div className="grid min-w-0 flex-[1_1_190px] gap-0.5">
+        <strong className="font-display text-[15px] font-semibold text-ink">{item.name}</strong>
+        {item.qty_note ? <span className="text-[12px] text-ink-2">{item.qty_note}</span> : null}
+        <small className="block text-[12px] leading-[1.35] text-ink-2">{requesterLine(item)}</small>
       </div>
-      <label className="grocery-check">
+      <label className="flex min-h-11 min-w-0 flex-none cursor-pointer items-center gap-2 text-[14px] text-ink">
         <input
           type="checkbox"
+          className={`${CHECKBOX} ${CHECKBOX_PHONE}`}
           checked={checked}
           disabled={busy}
           data-grocery-done={item.id}
@@ -159,8 +173,8 @@ function IntakeGroup({
   onDone: (id: string, at?: TapPoint) => MaybeResult;
 }) {
   return (
-    <section className="card grocery-card grocery-intake-group">
-      <ul className="grocery-intake-list">
+    <section className={`${CARD} mt-4`}>
+      <ul className="m-0 list-none p-0">
         {items.map((item) => (
           <IntakeItemRow
             item={item}
@@ -186,18 +200,18 @@ export function GroceryUnavailable({
   onRetry: () => void;
 }) {
   return (
-    <main className="grocery-page">
+    <main className={PAGE}>
       <Masthead title="Compras" sub="La lista de la familia" />
-      <div className="grocery-stack">
+      <div className={STACK}>
         {loaded ? (
-          <section className="card grocery-card grocery-status-card" role="alert">
-            <p>{notice ?? 'No se pudo abrir la lista de compras.'}</p>
-            <button className="grocery-action" type="button" onClick={onRetry}>
+          <section className={`${CARD} grid gap-3`} role="alert">
+            <p className="m-0 text-[13px] leading-[1.5] text-ink-2">{notice ?? 'No se pudo abrir la lista de compras.'}</p>
+            <button className={`${ACTION} w-full`} type="button" onClick={onRetry}>
               Inténtalo de nuevo
             </button>
           </section>
         ) : (
-          <p className="grocery-loading" role="status">Reuniendo la lista…</p>
+          <p className="mx-0 mt-4 mb-0 text-center text-[13px] text-on-bg-2" role="status">Reuniendo la lista…</p>
         )}
       </div>
     </main>
@@ -214,14 +228,17 @@ export function GroceryView({
   saving = NOT_SAVING,
 }: GroceryViewProps) {
   return (
-    <main className="grocery-page">
+    <main className={PAGE}>
       <Masthead title="Compras" sub="La lista de la familia" />
-      <div className="grocery-stack">
-        {notice ? <p ref={(el) => placeNotice(el)} className="grocery-notice page-notice" role="status">{notice}</p> : null}
+      <div className={STACK}>
+        {notice ? <p ref={(el) => placeNotice(el)} className="page-notice" role="status">{notice}</p> : null}
 
-        <section className="grocery-region" aria-labelledby="grocery-intake-heading">
-          <h2 className="grocery-region-title" id="grocery-intake-heading">LA ENTRADA</h2>
-          <div className="grocery-add-grid">
+        <section aria-labelledby="grocery-intake-heading">
+          <h2
+            className="m-0 mb-3 font-display text-[12px] font-semibold tracking-(--track) text-on-accent max-[1100px]:text-[11px] max-[1100px]:font-normal max-[1100px]:uppercase max-[1100px]:text-on-bg-3"
+            id="grocery-intake-heading"
+          >LA ENTRADA</h2>
+          <div className="mb-(--section-gap) grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
             <ItemAddForm
               historyNames={state.history_names}
               busy={pending === 'add-item'}
@@ -237,7 +254,7 @@ export function GroceryView({
               onDone={onDoneItem}
             />
           ) : (
-            <section className="card grocery-card grocery-empty">
+            <section className={`${CARD} m-0 text-[13px] leading-[1.5]`}>
               No hay nada esperando en la lista.
             </section>
           )}
