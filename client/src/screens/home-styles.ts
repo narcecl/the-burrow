@@ -3,7 +3,7 @@
  * las filas de "La casa". ZoneMode y PensieveHome también las usan.
  *
  * El papel pinta crema (--ink*); el saludo y los rótulos van sobre el fondo (--on-*).
- * Las clases home-* que quedan son ganchos para zone.css, pensieve.css y estas variantes.
+ * Las clases home-* que quedan son ganchos para zone.css y estas variantes.
  */
 
 export const HOME_SHEET = 'home-sheet rounded-(--radius) border border-line bg-surface text-ink shadow-card';

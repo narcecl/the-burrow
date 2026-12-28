@@ -1,6 +1,5 @@
 import type { PensieveWidget } from '../api.ts';
 import { pensieveHomeRow } from '../pensieve.ts';
-import '../pensieve.css';
 import { HOME_HK, HOME_HROW, HOME_HV } from './home-styles.ts';
 
 /**
@@ -12,6 +11,9 @@ import { HOME_HK, HOME_HROW, HOME_HV } from './home-styles.ts';
  *
  * Every element here sits on the cream sheet, so every word takes `--ink*`.
  */
+// The row breathes a little more than its neighbours in The house card.
+const HV = `${HOME_HV} gap-2!`;
+
 export function PensieveHomeRow({
   widget,
   go,
@@ -26,24 +28,24 @@ export function PensieveHomeRow({
     <button className={`${HOME_HROW} pv-hrow`} type="button" data-href="/pensieve" onClick={() => go('/pensieve')}>
       <span className={HOME_HK}>El Pensadero</span>
       {model.kind === 'line' ? (
-        <span className={HOME_HV}>
-          <span className="pv-hline" data-pensieve-status={widget.status}>{model.line}</span>
+        <span className={HV}>
+          <span className="pv-hline text-ink" data-pensieve-status={widget.status}>{model.line}</span>
         </span>
       ) : (
-        <span className={HOME_HV}>
-          <span className="pv-hline">{model.title}</span>
-          <span className="pv-strip">
+        <span className={HV}>
+          <span className="pv-hline text-ink">{model.title}</span>
+          <span className="pv-strip flex flex-wrap gap-1.5">
             {model.strip.map((photo) => (
-              <span className="pv-strip-cell" key={photo.year}>
-                <img src={photo.thumb} alt={`${photo.year}, ${photo.ago}`} loading="lazy" decoding="async" />
-                <span className="pv-strip-year" aria-hidden="true">{photo.year}</span>
+              <span className="pv-strip-cell relative grid justify-items-center gap-0.5" key={photo.year}>
+                <img className="block size-[52px] rounded-(--radius-sm) border border-line-soft bg-surface-3 object-cover" src={photo.thumb} alt={`${photo.year}, ${photo.ago}`} loading="lazy" decoding="async" />
+                <span className="pv-strip-year text-[11px] leading-[1.2] tracking-[.08em] text-ink-2" aria-hidden="true">{photo.year}</span>
               </span>
             ))}
             {model.more > 0 ? (
-              <span className="pv-strip-more">+{model.more}<br />más</span>
+              <span className="pv-strip-more grid size-[52px] place-items-center rounded-(--radius-sm) border border-dashed border-line-soft text-center text-[12px] leading-[1.1] text-ink-2">+{model.more}<br />más</span>
             ) : null}
           </span>
-          <span className="pv-hmeta">{model.meta}</span>
+          <span className="pv-hmeta text-[13px] text-ink-2">{model.meta}</span>
         </span>
       )}
     </button>

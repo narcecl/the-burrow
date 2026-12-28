@@ -30,7 +30,6 @@ import {
   whoAndWhere,
   yearsOfThisDay,
 } from '../pensieve.ts';
-import '../pensieve.css';
 
 /**
  * THE PENSIEVE — `/pensieve` (page mockup A, C31, C32, C42–C44).
@@ -48,10 +47,96 @@ import '../pensieve.css';
  *
  * Ink: the page head, section labels, hint and foot sit on the ground and take
  * `--on-*`; every `.pv-sheet` paints cream and takes `--ink*`; the viewer
- * paints the deep ground and takes `--on-*`.
+ * paints the deep ground and takes `--on-*`. Selected states carry a dot, a
+ * ring and weight, never colour alone. The pv-* class names are hooks for
+ * tests; the kitchen wall's pane keeps its own rules in pensieve.css.
  */
 
 export const SEARCH_DEBOUNCE_MS = 350;
+
+const TAP = 'cursor-pointer touch-manipulation';
+// Every button on a cream sheet.
+const SHEET_FOCUS = 'focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-accent-ink';
+const CELL = `relative block aspect-square min-h-11 overflow-clip border-0 bg-surface-3 p-0 font-body text-[13px] leading-[1.3] ${TAP} ${SHEET_FOCUS}`;
+const CELL_IMG = 'block h-full w-full object-cover';
+const PILL = 'rounded-full border border-line-soft bg-surface text-ink tracking-[.06em] text-[11px]';
+
+export const PV = {
+  vh: 'pv-vh absolute h-px w-px overflow-clip whitespace-nowrap [clip-path:inset(50%)]',
+  page: 'pv-page mx-auto my-0 w-full min-w-0 max-w-[560px] pb-12 text-on-bg min-[1100px]:max-w-[1000px]',
+  pad: 'pv-pad px-(--page-gutter) py-0 min-[1100px]:px-0',
+  find: 'pv-find mx-0 mt-4 mb-0',
+  findBox:
+    'pv-find-box flex min-h-[52px] items-center gap-3 rounded-(--radius) bg-surface py-0 pr-1 pl-4 text-ink shadow-card-sm ' +
+    '[border:var(--border)_solid_var(--line)] focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-on-accent ' +
+    '[&_svg.i]:size-[22px]! [&_svg.i]:flex-none [&_svg.i]:text-gold-ink!',
+  input:
+    'min-h-11 min-w-0 flex-1 appearance-none border-0 bg-transparent p-0 font-body text-[17px] leading-[1.3] text-ink outline-none ' +
+    'placeholder:text-ink-2 placeholder:opacity-100',
+  go: `pv-go ${TAP} min-h-11 min-w-11 flex-none rounded-(--radius-sm) border-0 bg-accent px-3 py-2 font-display text-[13px] leading-[1.2] tracking-[.12em] text-surface uppercase focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-on-accent`,
+  hint: 'pv-hint mx-0.5 mt-2 mb-0 text-[12px] leading-[1.4] text-on-bg-2 max-[1100px]:mx-0 max-[1100px]:text-pretty',
+  sec: "pv-sec mx-0 mt-8 mb-3 flex items-center gap-3 after:h-px after:min-w-4 after:flex-1 after:bg-line after:opacity-45 after:content-['']",
+  secTitle: 'm-0 font-body text-[11px] leading-[1.4] font-normal tracking-(--track) whitespace-nowrap text-on-bg-2 uppercase',
+  count: 'pv-n order-2 min-w-0 text-right text-[12px] text-on-bg-3 wrap-anywhere',
+  // A sheet is the shared card's 2px keyline on a phone.
+  sheet: 'pv-sheet overflow-clip rounded-(--radius) border border-line bg-surface text-ink shadow-card max-[1100px]:[border-width:var(--border)]',
+  line: 'pv-line m-0 p-(--card-padding) text-center text-[15px] leading-[1.45] text-balance text-ink-2 max-[1100px]:text-[16px] max-[1100px]:leading-[1.5]',
+  stale: 'pv-stale mx-0.5 mt-0 mb-3 text-[13px] leading-[1.4] text-on-bg-2 max-[1100px]:mx-0',
+  chapters: 'pv-chapters grid gap-4 min-[1100px]:grid-cols-[repeat(2,minmax(0,1fr))] min-[1100px]:[align-items:start]',
+  chapHead: 'pv-chap-hd flex flex-wrap items-baseline gap-x-3 gap-y-1 px-4 pt-3 pb-2',
+  chapYear: 'pv-chap-y font-display text-[30px] leading-none font-medium text-ink',
+  chapAgo: 'pv-chap-ago text-[14px] whitespace-nowrap text-ink-2',
+  chapCount: 'pv-chap-cnt basis-full text-[12px] tracking-[.08em] text-ink-2 uppercase min-[600px]:ml-auto min-[600px]:basis-auto',
+  lead: `pv-lead relative block w-full border-0 bg-surface-3 p-0 font-body text-[15px] leading-[1.3] ${TAP} ${SHEET_FOCUS}`,
+  leadImg: 'block aspect-[4/3] w-full object-cover object-[center_35%]',
+  cap:
+    'pv-cap absolute inset-x-0 bottom-0 grid gap-0.5 px-4 pt-10 pb-3 text-left text-[15px] text-on-bg ' +
+    '[background-image:linear-gradient(180deg,transparent_0%,color-mix(in_srgb,var(--bg-2)_72%,transparent)_45%,color-mix(in_srgb,var(--bg-2)_90%,transparent)_100%)]',
+  capTitle: 'font-display text-[20px] leading-[1.2] font-medium',
+  more: 'pv-more grid grid-cols-[repeat(4,minmax(0,1fr))] gap-[3px] p-[3px]',
+  moreCell: CELL,
+  rest: `pv-rest relative grid aspect-square min-h-11 [align-content:center] place-items-center overflow-clip border-0 bg-surface-3 p-0 text-center font-display text-[16px] leading-[1.2] text-ink ${TAP} ${SHEET_FOCUS}`,
+  restSmall: 'block font-body text-[11px] leading-[1.3] tracking-[.14em] text-ink-2 uppercase',
+  badge: `pv-vid ${PILL} absolute inline-flex items-center gap-1 py-0.5 pr-2 pl-1 whitespace-nowrap [&_svg.i]:size-3.5!`,
+  beyond: 'pv-beyond m-0 px-4 pt-2 pb-3 text-[13px] text-ink-2',
+  faces: 'pv-faces m-0 grid list-none grid-cols-[repeat(4,minmax(0,1fr))] gap-x-2 gap-y-3 p-4 min-[1100px]:grid-cols-[repeat(7,minmax(0,1fr))]',
+  face: `flex min-h-11 w-full min-w-0 flex-col items-center gap-1.5 border-0 bg-transparent p-0 text-ink [font:inherit] ${TAP} ${SHEET_FOCUS}`,
+  faceImg: 'size-16 rounded-full border-2 border-line-soft bg-surface-3 object-cover',
+  faceName: 'pv-face-name max-w-full overflow-clip text-[13px] text-ellipsis whitespace-nowrap text-ink',
+  facesCap: 'pv-faces-cap m-0 px-4 pt-0 pb-4 text-[13px] leading-[1.4] text-ink-2',
+  rail: 'pv-rail m-0 flex list-none flex-wrap gap-2 px-4 py-3',
+  year: `min-h-11 min-w-11 rounded-full bg-surface px-3.5 py-[7px] font-body text-[14px] leading-[1.2] ${TAP} ${SHEET_FOCUS}`,
+  yearOff: 'border border-line-soft text-ink-2',
+  yearOn: "border-2 border-accent-ink font-bold text-accent-ink before:content-['●_']",
+  asOf: 'pv-asof mx-0.5 mt-6 mb-0 text-center text-[12px] leading-[1.4] text-on-bg-2',
+  query: 'pv-q flex items-center gap-x-3 gap-y-1 py-2 pr-2 pl-4',
+  queryTitle: 'min-w-0 font-display text-[22px] leading-[1.2] font-medium text-ink wrap-anywhere',
+  queryNote: 'min-w-0 flex-[1_1_0] text-[13px] text-ink-2',
+  queryFace: 'pv-q-face size-9 rounded-full border border-line-soft object-cover',
+  back: `pv-back ml-auto inline-flex min-h-11 min-w-11 items-center gap-1 border-0 bg-transparent px-2 py-0 font-body text-[14px] leading-[1.2] text-accent-ink [&_svg.i]:size-4! ${TAP} ${SHEET_FOCUS}`,
+  cells: 'pv-cells grid grid-cols-[repeat(3,minmax(0,1fr))] gap-[3px] p-[3px] min-[1100px]:grid-cols-[repeat(6,minmax(0,1fr))]',
+  cell: CELL,
+  yearChip: `pv-yrchip ${PILL} absolute top-1.5 right-1.5 px-[7px] py-0.5`,
+  how: 'pv-how m-0 px-4 pt-3 pb-4 text-[13px] text-ink-2 [border-top:1px_solid_var(--line-soft)]',
+  load: `pv-load mx-4 mt-3 mb-4 block min-h-11 w-[calc(100%-2*var(--sp-4))] rounded-full border border-line-soft bg-surface px-3 py-2 font-body text-[14px] leading-[1.2] text-ink ${TAP} disabled:cursor-progress disabled:text-ink-2 ${SHEET_FOCUS}`,
+  viewer: 'pv-viewer fixed inset-0 z-80 flex flex-col bg-[color-mix(in_srgb,var(--bg-2)_97%,transparent)] text-on-bg',
+  viewerBar:
+    'pv-viewer-bar grid min-h-[54px] grid-cols-[minmax(88px,auto)_minmax(0,1fr)_minmax(88px,auto)] items-center gap-3 px-4 pt-[calc(var(--sp-2)+env(safe-area-inset-top))] pb-2',
+  viewerButton:
+    `inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border border-on-bg-3 bg-transparent px-4 py-2 font-body text-[15px] leading-[1.2] text-on-bg ${TAP} ` +
+    'disabled:cursor-default disabled:border-dashed disabled:text-on-bg-3 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-on-accent [&_svg.i]:size-[18px]!',
+  viewerCount: 'pv-viewer-cnt min-w-0 text-center text-[13px] tracking-[.14em] text-on-bg-2 uppercase wrap-anywhere',
+  viewerPicture: 'pv-viewer-pic relative min-h-0 flex-1',
+  viewerMedia: 'absolute inset-0 h-full w-full object-contain',
+  viewerCaption: 'pv-viewer-cap px-6 pt-4 pb-3 text-center',
+  viewerKicker: 'pv-viewer-k text-[11px] tracking-(--track) text-on-bg-2 uppercase',
+  viewerTitle: 'pv-viewer-t mt-1 font-display text-[22px] leading-[1.25] font-medium text-on-bg wrap-anywhere',
+  viewerSub: 'pv-viewer-s mt-0.5 text-[14px] text-on-bg-2',
+  chips: 'pv-viewer-chips mt-3 flex flex-wrap justify-center gap-1.5',
+  chip: 'inline-flex min-h-[30px] items-center gap-1.5 rounded-full border border-on-bg-3 py-1 pr-2.5 text-[13px] text-on-bg',
+  chipImg: 'size-[22px] rounded-full object-cover',
+  viewerNav: 'pv-viewer-nav flex justify-between gap-3 px-4 pt-0 pb-[calc(var(--sp-3)+env(safe-area-inset-bottom))]',
+};
 
 type Found = { query: string; status: PensieveStatus; items: PensieveItem[]; failed: boolean };
 /** `held`: it opened on the store's copy, which stays when its re-read fails (ISC-36). */
@@ -422,22 +507,23 @@ export function Pensieve({ now = new Date() }: { now?: Date }) {
   const libraryYears = library ? library.years.map((entry) => entry.year) : [];
 
   return (
-    <main className="pv-page">
+    <main className={PV.page}>
       <DeskMasthead heading="El Pensadero" title="El Pensadero" sub={librarySubtitle(library)} />
-      <div className="pv-pad">
+      <div className={PV.pad}>
         <form
-          className="pv-find"
+          className={PV.find}
           role="search"
           onSubmit={(event) => {
             event.preventDefault();
             runSearch(query);
           }}
         >
-          <label className="pv-find-box">
-            <span className="pv-vh">Buscar una foto</span>
+          <label className={PV.findBox}>
+            <span className={PV.vh}>Buscar una foto</span>
             <Icon name="search" />
             <input
               ref={inputRef}
+              className={PV.input}
               type="search"
               name="q"
               autoComplete="off"
@@ -449,10 +535,10 @@ export function Pensieve({ now = new Date() }: { now?: Date }) {
                 onQueryChange(value);
               }}
             />
-            <button className="pv-go" type="submit">Buscar</button>
+            <button className={PV.go} type="submit">Buscar</button>
           </label>
         </form>
-        <p className="pv-hint">Prueba una cosa, un lugar o un nombre. La Casa lo encuentra dentro de las propias fotos.</p>
+        <p className={PV.hint}>Prueba una cosa, un lugar o un nombre. La Casa lo encuentra dentro de las propias fotos.</p>
 
         {searchingNow ? (
           <PensieveResults
@@ -516,18 +602,18 @@ export function Pensieve({ now = new Date() }: { now?: Date }) {
 
 function SectionHead({ title, count }: { title: string; count?: string }) {
   return (
-    <div className="pv-sec">
-      <h2>{title}</h2>
-      {count ? <span className="pv-n">{count}</span> : null}
+    <div className={PV.sec}>
+      <h2 className={PV.secTitle}>{title}</h2>
+      {count ? <span className={PV.count}>{count}</span> : null}
     </div>
   );
 }
 
 /** The play mark and the length, or the word "video" once when the length is unknown (C44). */
-function VideoBadge({ item }: { item: PensieveItem }) {
+function VideoBadge({ item, lead = false }: { item: PensieveItem; lead?: boolean }) {
   if (item.kind !== 'video') return null;
   return (
-    <span className="pv-vid">
+    <span className={`${PV.badge} ${lead ? 'top-2 left-2' : 'bottom-1.5 left-1.5'}`}>
       <Icon name="play" />
       <span>{durationLabel(item.durationSec)}</span>
     </span>
@@ -536,7 +622,7 @@ function VideoBadge({ item }: { item: PensieveItem }) {
 
 /** One plain line in a cream sheet: the page's status voice (C33). */
 function SheetLine({ children, status }: { children: ReactNode; status?: PensieveStatus }) {
-  return <p className="pv-sheet pv-line" role="status" data-pensieve-status={status}>{children}</p>;
+  return <p className={`${PV.sheet} ${PV.line}`} role="status" data-pensieve-status={status}>{children}</p>;
 }
 
 /** What an opened chapter says while its whole day loads, or when it could not (C33 words). */
@@ -587,9 +673,9 @@ export function PensieveChapters({
     <section aria-label="En este día">
       <SectionHead title="En este día" count={count} />
       {line ? <SheetLine status={today.status}>{line}</SheetLine> : null}
-      {stale && !line ? <p className="pv-stale" role="status">Estas son las fotos {stale}: el servidor de fotos de La Casa no ha respondido desde entonces.</p> : null}
+      {stale && !line ? <p className={PV.stale} role="status">Estas son las fotos {stale}: el servidor de fotos de La Casa no ha respondido desde entonces.</p> : null}
       {years.length > 0 ? (
-        <div className="pv-chapters">
+        <div className={PV.chapters}>
           {years.map((entry) => {
             const open = days[entry.year];
             // "+N more" counts the whole day, as the mockup does. Opening it asks
@@ -602,38 +688,38 @@ export function PensieveChapters({
             const line = open ? dayLine(open) : null;
             const who = namesLine(lead.people);
             return (
-              <section className="pv-sheet pv-chap" id={`pv-year-${entry.year}`} key={entry.year} aria-label={String(entry.year)}>
-                <div className="pv-chap-hd">
-                  <span className="pv-chap-y">{entry.year}</span>
-                  <span className="pv-chap-ago">{entry.ago}</span>
-                  <span className="pv-chap-cnt">{photosAndVideos(entry.count, entry.videos)}</span>
+              <section className={`${PV.sheet} pv-chap`} id={`pv-year-${entry.year}`} key={entry.year} aria-label={String(entry.year)}>
+                <div className={PV.chapHead}>
+                  <span className={PV.chapYear}>{entry.year}</span>
+                  <span className={PV.chapAgo}>{entry.ago}</span>
+                  <span className={PV.chapCount}>{photosAndVideos(entry.count, entry.videos)}</span>
                 </div>
-                <button className="pv-lead" type="button" onClick={() => onOpen(ordered, 0, entry.year)}>
-                  <img src={lead.preview} alt="" loading="lazy" decoding="async" />
-                  <VideoBadge item={lead} />
-                  <span className="pv-cap">
-                    <b>{who || `Este día en ${entry.year}`}</b>
+                <button className={PV.lead} type="button" onClick={() => onOpen(ordered, 0, entry.year)}>
+                  <img className={PV.leadImg} src={lead.preview} alt="" loading="lazy" decoding="async" />
+                  <VideoBadge item={lead} lead />
+                  <span className={PV.cap}>
+                    <b className={PV.capTitle}>{who || `Este día en ${entry.year}`}</b>
                     {lead.place ? <span>{lead.place}</span> : null}
                   </span>
-                  <span className="pv-vh">Abrir la foto</span>
+                  <span className={PV.vh}>Abrir la foto</span>
                 </button>
                 {shown.length > 0 || hidden > 0 ? (
-                  <div className="pv-more">
+                  <div className={PV.more}>
                     {shown.map((item, position) => (
-                      <button type="button" key={item.id} onClick={() => onOpen(ordered, position + 1, entry.year)}>
-                        <img src={item.thumb} alt="" loading="lazy" decoding="async" />
+                      <button className={PV.moreCell} type="button" key={item.id} onClick={() => onOpen(ordered, position + 1, entry.year)}>
+                        <img className={CELL_IMG} src={item.thumb} alt="" loading="lazy" decoding="async" />
                         <VideoBadge item={item} />
-                        <span className="pv-vh">{item.kind === 'video' ? 'Reproducir el video' : 'Abrir la foto'}</span>
+                        <span className={PV.vh}>{item.kind === 'video' ? 'Reproducir el video' : 'Abrir la foto'}</span>
                       </button>
                     ))}
                     {hidden > 0 ? (
-                      <button type="button" className="pv-rest" onClick={() => onMore(entry.year)}>
-                        +{hidden}<small>más</small>
+                      <button type="button" className={PV.rest} onClick={() => onMore(entry.year)}>
+                        +{hidden}<small className={PV.restSmall}>más</small>
                       </button>
                     ) : null}
                   </div>
                 ) : null}
-                {line ? <p className="pv-beyond" role="status" data-pensieve-status={open?.status}>{line}</p> : null}
+                {line ? <p className={PV.beyond} role="status" data-pensieve-status={open?.status}>{line}</p> : null}
               </section>
             );
           })}
@@ -650,18 +736,18 @@ export function PensieveFaces({ people, onOpen }: { people: PensievePerson[]; on
   return (
     <section aria-label="Personas en las fotos">
       <SectionHead title="Personas en las fotos" count={`${faces.length} ${faces.length === 1 ? 'rostro' : 'rostros'}`} />
-      <div className="pv-sheet">
-        <ul className="pv-faces">
+      <div className={PV.sheet}>
+        <ul className={PV.faces}>
           {faces.map((person) => (
-            <li key={person.id}>
-              <button type="button" onClick={() => onOpen(person)}>
-                <img src={person.face} alt="" loading="lazy" decoding="async" />
-                <span className="pv-face-name">{person.name}</span>
+            <li className="min-w-0" key={person.id}>
+              <button className={PV.face} type="button" onClick={() => onOpen(person)}>
+                <img className={PV.faceImg} src={person.face} alt="" loading="lazy" decoding="async" />
+                <span className={PV.faceName}>{person.name}</span>
               </button>
             </li>
           ))}
         </ul>
-        <p className="pv-faces-cap">Toca un rostro para ver todas las fotos de esa persona. Los nombres vienen de <b>El Guardián</b>; un rostro nuevo espera hasta que un progenitor lo nombre.</p>
+        <p className={PV.facesCap}>Toca un rostro para ver todas las fotos de esa persona. Los nombres vienen de <b className="font-medium text-accent-ink">El Guardián</b>; un rostro nuevo espera hasta que un progenitor lo nombre.</p>
       </div>
     </section>
   );
@@ -692,11 +778,11 @@ export function PensieveRail({
   return (
     <section aria-label="Por año">
       <SectionHead title="Por año" count={stale ? `${span} · ${stale}` : span} />
-      <div className="pv-sheet">
-        <ul className="pv-rail">
+      <div className={PV.sheet}>
+        <ul className={PV.rail}>
           {sorted.map((year) => (
             <li key={year}>
-              <button type="button" aria-pressed={active === year} onClick={() => onJump(year)}>{year}</button>
+              <button className={`${PV.year} ${active === year ? PV.yearOn : PV.yearOff}`} type="button" aria-pressed={active === year} onClick={() => onJump(year)}>{year}</button>
             </li>
           ))}
         </ul>
@@ -709,7 +795,7 @@ export function PensieveFoot({ today, now }: { today: PensieveToday | null; now:
   if (!today || today.status === 'not_connected') return null;
   const at = formatAsOf(today.asOf, now);
   return (
-    <p className="pv-asof">
+    <p className={PV.asOf}>
       Las fotos viven en el servidor de fotos de La Casa. El Pensadero revisa cada 15 minutos{at ? ` · última revisión ${at}` : ''}
     </p>
   );
@@ -717,13 +803,13 @@ export function PensieveFoot({ today, now }: { today: PensieveToday | null; now:
 
 function PhotoCells({ items, onOpen, nowYear, yearChips = true }: { items: PensieveItem[]; onOpen: (index: number) => void; nowYear: number; yearChips?: boolean }) {
   return (
-    <div className="pv-cells">
+    <div className={PV.cells}>
       {items.map((item, index) => (
-        <button type="button" key={item.id} onClick={() => onOpen(index)}>
-          <img src={item.thumb} alt="" loading="lazy" decoding="async" />
-          {yearChips ? <span className="pv-yrchip">{item.year}</span> : null}
+        <button className={PV.cell} type="button" key={item.id} onClick={() => onOpen(index)}>
+          <img className={CELL_IMG} src={item.thumb} alt="" loading="lazy" decoding="async" />
+          {yearChips ? <span className={PV.yearChip}>{item.year}</span> : null}
           <VideoBadge item={item} />
-          <span className="pv-vh">{`${item.kind === 'video' ? 'Reproducir el video' : 'Abrir la foto'} de ${item.year}, ${agoWords(item.year, nowYear)}`}</span>
+          <span className={PV.vh}>{`${item.kind === 'video' ? 'Reproducir el video' : 'Abrir la foto'} de ${item.year}, ${agoWords(item.year, nowYear)}`}</span>
         </button>
       ))}
     </div>
@@ -757,19 +843,19 @@ export function PensieveResults({
   return (
     <section aria-label="Resultados">
       <SectionHead title="Resultados" count={count} />
-      <div className="pv-sheet pv-res" aria-busy={searching}>
-        <div className="pv-q">
-          <b>{query}</b>
-          {years.length > 0 ? <span>{years.join(' · ')}</span> : null}
-          <button className="pv-back" type="button" onClick={onBack}>
+      <div className={`${PV.sheet} pv-res`} aria-busy={searching}>
+        <div className={PV.query}>
+          <b className={PV.queryTitle}>{query}</b>
+          {years.length > 0 ? <span className={PV.queryNote}>{years.join(' · ')}</span> : null}
+          <button className={PV.back} type="button" onClick={onBack}>
             <Icon name="chevLeft" />
             Volver
           </button>
         </div>
-        {line ? <p className="pv-line pv-line-in" role="status">{line}</p> : (
+        {line ? <p className={`${PV.line} pv-line-in`} role="status">{line}</p> : (
           <>
             <PhotoCells items={items} nowYear={nowYear} onOpen={(index) => onOpen(items, index)} />
-            <p className="pv-how">
+            <p className={PV.how}>
               Encontrado por lo que hay en la foto, o por un nombre.
               {items.some((item) => item.kind === 'video') ? ' También hay videos.' : ''}
             </p>
@@ -803,21 +889,21 @@ export function PensievePersonPhotos({
   return (
     <section aria-label={view.person.name}>
       <SectionHead title="Fotos de" count={view.items ? itemWords(items) : undefined} />
-      <div className="pv-sheet pv-res">
-        <div className="pv-q">
-          {face ? <img className="pv-q-face" src={face} alt="" /> : null}
-          <b>{view.person.name}</b>
-          <span>más recientes primero</span>
-          <button className="pv-back" type="button" onClick={onBack}>
+      <div className={`${PV.sheet} pv-res`}>
+        <div className={PV.query}>
+          {face ? <img className={PV.queryFace} src={face} alt="" /> : null}
+          <b className={PV.queryTitle}>{view.person.name}</b>
+          <span className={PV.queryNote}>más recientes primero</span>
+          <button className={PV.back} type="button" onClick={onBack}>
             <Icon name="chevLeft" />
             Volver
           </button>
         </div>
-        {line ? <p className="pv-line pv-line-in" role="status">{line}</p> : (
+        {line ? <p className={`${PV.line} pv-line-in`} role="status">{line}</p> : (
           <PhotoCells items={items} nowYear={nowYear} onOpen={(index) => onOpen(items, index)} />
         )}
-        {view.stale ? <p className="pv-how" role="status">Estas fotos no pudieron leerse de nuevo ahora; son de antes.</p> : null}
-        {(view.failed || view.stale) && onRetry ? <button className="pv-load" type="button" onClick={onRetry}>Reintentar</button> : null}
+        {view.stale ? <p className={PV.how} role="status">Estas fotos no pudieron leerse de nuevo ahora; son de antes.</p> : null}
+        {(view.failed || view.stale) && onRetry ? <button className={PV.load} type="button" onClick={onRetry}>Reintentar</button> : null}
       </div>
     </section>
   );
@@ -852,25 +938,25 @@ export function PensieveYearPhotos({
   return (
     <section aria-label={String(view.year)}>
       <SectionHead title={`Fotos de ${view.year}`} count={count} />
-      <div className="pv-sheet pv-res" aria-busy={view.items === null || view.loadingMore}>
-        <div className="pv-q">
-          <b>{view.year}</b>
-          <span>{agoWords(view.year, nowYear)} · más recientes primero</span>
-          <button className="pv-back" type="button" onClick={onBack}>
+      <div className={`${PV.sheet} pv-res`} aria-busy={view.items === null || view.loadingMore}>
+        <div className={PV.query}>
+          <b className={PV.queryTitle}>{view.year}</b>
+          <span className={PV.queryNote}>{agoWords(view.year, nowYear)} · más recientes primero</span>
+          <button className={PV.back} type="button" onClick={onBack}>
             <Icon name="chevLeft" />
             Volver
           </button>
         </div>
-        {line ? <p className="pv-line pv-line-in" role="status" data-pensieve-status={view.status}>{line}</p> : (
+        {line ? <p className={`${PV.line} pv-line-in`} role="status" data-pensieve-status={view.status}>{line}</p> : (
           <PhotoCells items={items} nowYear={nowYear} yearChips={false} onOpen={(index) => onOpen(items, index)} />
         )}
         {view.failed && items.length > 0 ? (
-          <p className="pv-how" role="status">Las siguientes fotos no pudieron cargarse ahora. Reintenta.</p>
+          <p className={PV.how} role="status">Las siguientes fotos no pudieron cargarse ahora. Reintenta.</p>
         ) : view.stale ? (
-          <p className="pv-how" role="status">Estas fotos no pudieron leerse de nuevo ahora; son de antes. Toca {view.year} para reintentar.</p>
+          <p className={PV.how} role="status">Estas fotos no pudieron leerse de nuevo ahora; son de antes. Toca {view.year} para reintentar.</p>
         ) : null}
         {view.nextPage !== null ? (
-          <button className="pv-load" type="button" disabled={view.loadingMore} onClick={onMore}>
+          <button className={PV.load} type="button" disabled={view.loadingMore} onClick={onMore}>
             {view.loadingMore ? 'Cargando…' : `Cargar más de ${view.year}`}
           </button>
         ) : null}
@@ -950,33 +1036,33 @@ export function PensieveViewer({
   const place = item.place?.trim() ?? '';
   const date = takenDateLine(item.takenAt);
   return (
-    <div className="pv-viewer" role="dialog" aria-modal="true" aria-label={`${item.kind === 'video' ? 'Video' : 'Foto'} de ${item.year}`}>
-      <div className="pv-viewer-bar">
-        <button ref={closeRef} type="button" onClick={onClose}>
+    <div className={PV.viewer} role="dialog" aria-modal="true" aria-label={`${item.kind === 'video' ? 'Video' : 'Foto'} de ${item.year}`}>
+      <div className={PV.viewerBar}>
+        <button className={PV.viewerButton} ref={closeRef} type="button" onClick={onClose}>
           <Icon name="close" />
           Cerrar
         </button>
-        <span className="pv-viewer-cnt">{at + 1} de {items.length} · {label}</span>
+        <span className={PV.viewerCount}>{at + 1} de {items.length} · {label}</span>
         <span aria-hidden="true" />
       </div>
-      <div className="pv-viewer-pic">
+      <div className={PV.viewerPicture}>
         {video ? (
-          <video key={item.id} src={video} poster={preview ?? undefined} controls playsInline preload="metadata" />
+          <video className={PV.viewerMedia} key={item.id} src={video} poster={preview ?? undefined} controls playsInline preload="metadata" />
         ) : preview ? (
-          <img key={item.id} src={preview} alt={whoAndWhere(item.people, item.place) || `Una foto de ${item.year}`} />
+          <img className={PV.viewerMedia} key={item.id} src={preview} alt={whoAndWhere(item.people, item.place) || `Una foto de ${item.year}`} />
         ) : null}
       </div>
-      <div className="pv-viewer-cap">
-        <div className="pv-viewer-k">{item.year} · {agoWords(item.year, nowYear)}{item.kind === 'video' ? ` · ${videoWords(item.durationSec)}` : ''}</div>
-        {who ? <div className="pv-viewer-t">{who}</div> : null}
-        <div className="pv-viewer-s">{[place, date].filter(Boolean).join(' · ')}</div>
+      <div className={PV.viewerCaption}>
+        <div className={PV.viewerKicker}>{item.year} · {agoWords(item.year, nowYear)}{item.kind === 'video' ? ` · ${videoWords(item.durationSec)}` : ''}</div>
+        {who ? <div className={PV.viewerTitle}>{who}</div> : null}
+        <div className={PV.viewerSub}>{[place, date].filter(Boolean).join(' · ')}</div>
         {item.people.length > 0 ? (
-          <div className="pv-viewer-chips">
+          <div className={PV.chips}>
             {[...new Set(item.people)].map((name) => {
               const face = faces.get(name);
               return (
-                <span key={name}>
-                  {face ? <img src={face} alt="" /> : null}
+                <span className={`${PV.chip} ${face ? 'pl-1' : 'pl-2.5'}`} key={name}>
+                  {face ? <img className={PV.chipImg} src={face} alt="" /> : null}
                   {name}
                 </span>
               );
@@ -984,12 +1070,12 @@ export function PensieveViewer({
           </div>
         ) : null}
       </div>
-      <div className="pv-viewer-nav">
-        <button type="button" disabled={!hasPrev} onClick={() => onIndex(at - 1)}>
+      <div className={PV.viewerNav}>
+        <button className={PV.viewerButton} type="button" disabled={!hasPrev} onClick={() => onIndex(at - 1)}>
           <Icon name="chevLeft" />
           Anterior
         </button>
-        <button type="button" disabled={!hasNext} onClick={() => onIndex(at + 1)}>
+        <button className={PV.viewerButton} type="button" disabled={!hasNext} onClick={() => onIndex(at + 1)}>
           Siguiente
           <Icon name="chev" />
         </button>

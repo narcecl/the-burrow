@@ -2,7 +2,7 @@
  * PENSIEVE — the three screens (run ISA burrow-pensieve, F5: C29…C34).
  *
  * Static renders of the home row, the wall section and the page's parts from
- * contract-shaped payloads, plus source sweeps of the client and pensieve.css.
+ * contract-shaped payloads, plus source sweeps of the client, the screens' utilities and pensieve.css.
  * No server, no photo server: the client is judged on what it draws from the
  * contract alone.
  */
@@ -32,6 +32,7 @@ import { HomeHouse } from '../client/src/screens/Home.tsx';
 import { PENSIEVE_TURN_MS, PensieveWallSection, wallSlides, wallYears } from '../client/src/screens/PensieveWall.tsx';
 import {
   Pensieve,
+  PV,
   PensieveChapters,
   PensieveFaces,
   PensieveRail,
@@ -91,6 +92,14 @@ const FACES: PensievePerson[] = [
   { id: 'p1', name: 'A, B, C y 2 más', immichName: 'Nora Reed', userId: 'u-nora', face: '/api/m/pensieve/person/p1/face' },
   { id: 'p2', name: 'Eli', immichName: 'Eli', userId: null, face: '/api/m/pensieve/person/p2/face' },
 ];
+
+/** A screen's markup with its styling utilities taken off: only the pv-* hooks stay. */
+function plain(element: Parameters<typeof renderToStaticMarkup>[0]): string {
+  return renderToStaticMarkup(element).replace(/ class="([^"]*)"/g, (_, list: string) => {
+    const hooks = list.split(' ').filter((name) => /^pv(-|isually)/.test(name));
+    return hooks.length ? ` class="${hooks.join(' ')}"` : '';
+  });
+}
 
 describe('the shared words (pensieve.ts)', () => {
   test('years ago, names and durations read like a person wrote them', () => {
@@ -290,7 +299,7 @@ describe('C31 the page: search on top, chapters, faces, the year rail', () => {
   };
 
   test('before anything answers, the page says it is looking — never blank, never an error', () => {
-    const html = renderToStaticMarkup(createElement(Pensieve, { now: NOW }));
+    const html = plain(createElement(Pensieve, { now: NOW }));
     expect(html).toContain('<h1 class="pvisually-hidden">El Pensadero</h1>');
     expect(html).toContain('placeholder="Busca una foto… “cocodrilo”"');
     expect(html).toContain('Buscando en El Pensadero…');
@@ -298,7 +307,7 @@ describe('C31 the page: search on top, chapters, faces, the year rail', () => {
   });
 
   test('one chapter per year, newest first, a lead photo with names and place, three more and "+N more"', () => {
-    const html = renderToStaticMarkup(createElement(PensieveChapters, { today, failed: false, years: today.years, now: NOW, onOpen: NOOP }));
+    const html = plain(createElement(PensieveChapters, { today, failed: false, years: today.years, now: NOW, onOpen: NOOP }));
     expect(html).toContain('2 Halloweens · 28 fotos, 2 videos');
     expect(html.indexOf('id="pv-year-2019"')).toBeLessThan(html.indexOf('id="pv-year-2012"'));
     expect(html).toContain('<span class="pv-chap-y">2019</span><span class="pv-chap-ago">seven years ago</span><span class="pv-chap-cnt">23 fotos, 1 video</span>');
@@ -313,7 +322,7 @@ describe('C31 the page: search on top, chapters, faces, the year rail', () => {
   });
 
   test('C33 on the page: words for every state', () => {
-    const chapters = (t: PensieveToday | null, failed = false) => renderToStaticMarkup(createElement(PensieveChapters, { today: t, failed, years: t?.years ?? [], now: NOW, onOpen: NOOP }));
+    const chapters = (t: PensieveToday | null, failed = false) => plain(createElement(PensieveChapters, { today: t, failed, years: t?.years ?? [], now: NOW, onOpen: NOOP }));
     expect(chapters(null, true)).toContain('El Pensadero no pudo contactarse ahora.');
     expect(chapters({ ...today, status: 'not_connected', years: [] })).toContain('El Pensadero aún no está conectado al servidor de fotos de la casa.');
     expect(chapters({ ...today, status: 'offline', years: [] })).toContain('El servidor de fotos de la casa no responde en este momento.');
@@ -322,12 +331,12 @@ describe('C31 the page: search on top, chapters, faces, the year rail', () => {
   });
 
   test('the family’s faces open their photos; the rail marks its year with a dot and aria-pressed', () => {
-    const faces = renderToStaticMarkup(createElement(PensieveFaces, { people: FACES, onOpen: NOOP }));
+    const faces = plain(createElement(PensieveFaces, { people: FACES, onOpen: NOOP }));
     expect(faces).toContain('2 rostros');
     expect(faces).toContain('src="/api/m/pensieve/person/p1/face"');
     expect(faces).toContain('<span class="pv-face-name">A, B, C y 2 más</span>');
-    expect(renderToStaticMarkup(createElement(PensieveFaces, { people: [], onOpen: NOOP }))).toBe('');
-    const rail = renderToStaticMarkup(createElement(PensieveRail, { years: [2012, 2019], active: 2012, onJump: NOOP }));
+    expect(plain(createElement(PensieveFaces, { people: [], onOpen: NOOP }))).toBe('');
+    const rail = plain(createElement(PensieveRail, { years: [2012, 2019], active: 2012, onJump: NOOP }));
     expect(rail).toContain('2012 a 2019');
     expect(rail).toContain('<button type="button" aria-pressed="true">2012</button>');
     expect(rail).toContain('<button type="button" aria-pressed="false">2019</button>');
@@ -339,7 +348,7 @@ describe('C31 the page: search on top, chapters, faces, the year rail', () => {
     expect(SEARCH_DEBOUNCE_MS).toBeGreaterThanOrEqual(250);
     expect(SEARCH_DEBOUNCE_MS).toBeLessThanOrEqual(500);
     const results = (found: Parameters<typeof PensieveResults>[0]['found'], searching = false) =>
-      renderToStaticMarkup(createElement(PensieveResults, { query: 'crocodile', found, searching, onBack: NOOP, onOpen: NOOP, nowYear: 2026 }));
+      plain(createElement(PensieveResults, { query: 'crocodile', found, searching, onBack: NOOP, onOpen: NOOP, nowYear: 2026 }));
     expect(results(null, true)).toContain('Buscando…');
     const hit = results({ query: 'crocodile', status: 'ok', items: [CROC, item('z', 2013)], failed: false });
     expect(hit).toContain('2 resultados para “crocodile”');
@@ -359,7 +368,7 @@ describe('C31 the page: search on top, chapters, faces, the year rail', () => {
 
 describe('C32 the open photo', () => {
   const list = [NORA, CROC, item('last', 2016)];
-  const viewer = (index: number) => renderToStaticMarkup(createElement(PensieveViewer, {
+  const viewer = (index: number) => plain(createElement(PensieveViewer, {
     items: list, index, label: '2019', people: FACES, nowYear: 2026, onIndex: NOOP, onClose: NOOP,
   }));
 
@@ -407,29 +416,43 @@ describe('C34 and the house rules: tokens only, the right ink, no secrets in the
     expect(css).not.toContain('var(--ink-3)');
   });
 
+  test('the screens carry no colour literal, no transition and no lightest ink', () => {
+    for (const path of ['client/src/screens/Pensieve.tsx', 'client/src/screens/PensieveHome.tsx']) {
+      const text = source(path);
+      expect(text, path).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i);
+      expect(text, path).not.toMatch(/\btransition(-colors|-all)?\b/);
+      expect(text, path).not.toContain('text-ink-3');
+      expect(text, path).not.toContain('overflow-hidden');
+    }
+  });
+
   test('sheets take --ink*, the ground and the viewer take --on-*', () => {
-    const color = (selector: string) => {
+    const inks = (classes: string) => classes.split(' ').filter((name) => /^text-(ink|on-|accent-ink)/.test(name));
+    for (const key of ['sheet', 'line', 'chapYear', 'chapAgo', 'facesCap', 'how', 'findBox'] as const) {
+      expect(inks(PV[key]), key).not.toHaveLength(0);
+      for (const name of inks(PV[key])) expect(name, key).toMatch(/^text-ink(-2)?$/);
+    }
+    for (const key of ['page', 'hint', 'secTitle', 'stale', 'asOf', 'viewer', 'viewerKicker', 'viewerTitle', 'viewerSub'] as const) {
+      expect(inks(PV[key]), key).not.toHaveLength(0);
+      for (const name of inks(PV[key])) expect(name, key).toMatch(/^text-on-/);
+    }
+    // The wall's pane keeps its own stylesheet, on the ground.
+    for (const selector of ['.pv-panel .pv-eyebrow', '.pv-panel .pv-t', '.pv-panel .pv-wall-line']) {
       const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      return css.match(new RegExp(`(?:^|\\n)${escaped}\\s*\\{[^}]*?(?:^|[;\\s])color:\\s*var\\(--([a-z0-9-]+)\\)`))?.[1];
-    };
-    const sheet = ['.pv-hline', '.pv-strip-year', '.pv-hmeta', '.pv-sheet', '.pv-line', '.pv-chap-y', '.pv-chap-ago', '.pv-faces-cap', '.pv-how', '.pv-find-box'];
-    const ground = ['.pv-page', '.pv-hint', '.pv-sec h2', '.pv-stale', '.pv-asof', '.pv-viewer', '.pv-viewer-k', '.pv-viewer-t', '.pv-viewer-s', '.pv-panel .pv-eyebrow', '.pv-panel .pv-t', '.pv-panel .pv-wall-line'];
-    for (const selector of sheet) expect(color(selector), selector).toMatch(/^ink(-2)?$/);
-    for (const selector of ground) expect(color(selector), selector).toMatch(/^on-/);
+      expect(css, selector).toMatch(new RegExp(`(?:^|\\n)${escaped}\\s*\\{[^}]*?color:\\s*var\\(--on-`));
+    }
   });
 
   test('every Pensieve control clears 44px and says touch-action: manipulation', () => {
-    for (const selector of ['.pv-go', '.pv-more button, .pv-cells button', '.pv-faces button', '.pv-rail button', '.pv-back', '.pv-viewer button']) {
-      const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const body = css.match(new RegExp(`(?:^|\\n)${escaped}\\s*\\{([^}]*)\\}`))?.[1] ?? '';
-      expect(body.length, selector).toBeGreaterThan(0);
-      expect(Number(body.match(/min-height:\s*([\d.]+)px/)?.[1]), selector).toBeGreaterThanOrEqual(44);
-      expect(body, selector).toContain('touch-action: manipulation');
+    for (const key of ['go', 'moreCell', 'rest', 'cell', 'face', 'year', 'back', 'viewerButton', 'load'] as const) {
+      expect(PV[key], key).toContain('min-h-11');
+      expect(PV[key], key).toContain('touch-manipulation');
     }
   });
 
   test('a selected year says so in shape and weight, never colour alone', () => {
-    expect(css).toMatch(/\.pv-rail button\[aria-pressed='true'\]::before \{ content: '● '; \}/);
+    expect(PV.yearOn).toContain("before:content-['●_']");
+    expect(PV.yearOn).toContain('font-bold');
     expect(css).toMatch(/\.pv-panel \.pv-yearrow li\.on::before \{ content: '● ';/);
   });
 
@@ -477,11 +500,11 @@ describe('C42 the year rail spans the library; a year opens its photos, newest f
 
   test('the rail lists every library year newest first, counts "<first> to <last>", and says "as of" when stale', () => {
     const years = LIBRARY.years.map((entry) => entry.year);
-    const rail = renderToStaticMarkup(createElement(PensieveRail, { years, active: null, onJump: NOOP, library: LIBRARY, now: NOW }));
+    const rail = plain(createElement(PensieveRail, { years, active: null, onJump: NOOP, library: LIBRARY, now: NOW }));
     expect(rail).toContain('<span class="pv-n">1969 a 2026</span>');
     const order = [...rail.matchAll(/aria-pressed="(?:true|false)">(\d{4})</g)].map((m) => Number(m[1]));
     expect(order).toEqual([2026, 2025, 2019, 2012, 2009, 2008, 1969]);
-    const stale = renderToStaticMarkup(createElement(PensieveRail, { years, active: 2009, onJump: NOOP, library: { ...LIBRARY, status: 'stale' }, now: NOW }));
+    const stale = plain(createElement(PensieveRail, { years, active: 2009, onJump: NOOP, library: { ...LIBRARY, status: 'stale' }, now: NOW }));
     expect(stale).toContain('1969 a 2026 · actualizado: 9:40');
     expect(stale).toContain('<button type="button" aria-pressed="true">2009</button>');
   });
@@ -498,7 +521,7 @@ describe('C42 the year rail spans the library; a year opens its photos, newest f
   });
 
   const cells = (n: number, year: number) => Array.from({ length: n }, (_, i) => item(`y${year}-${i}`, year));
-  const yearPage = (view: YearView) => renderToStaticMarkup(createElement(PensieveYearPhotos, { view, onBack: NOOP, onMore: NOOP, onOpen: NOOP, nowYear: 2026 }));
+  const yearPage = (view: YearView) => plain(createElement(PensieveYearPhotos, { view, onBack: NOOP, onMore: NOOP, onOpen: NOOP, nowYear: 2026 }));
   const base: YearView = { year: 2009, items: null, status: 'ok', nextPage: null, failed: false, loadingMore: false };
 
   test('a year shows its photos and videos with "Load more" while the house has more', () => {
@@ -525,11 +548,10 @@ describe('C42 the year rail spans the library; a year opens its photos, newest f
   });
 
   test('"Load more" clears 44px, says touch-action: manipulation, and takes --ink on the sheet', () => {
-    const css = source('client/src/pensieve.css');
-    const body = css.match(/\n\.pv-load \{([^}]*)\}/)?.[1] ?? '';
-    expect(Number(body.match(/min-height:\s*([\d.]+)px/)?.[1])).toBeGreaterThanOrEqual(44);
-    expect(body).toContain('touch-action: manipulation');
-    expect(body).toMatch(/(?:^|\s)color: var\(--ink\);/);
+    const classes = PV.load.split(' ');
+    expect(classes).toContain('min-h-11');
+    expect(classes).toContain('touch-manipulation');
+    expect(classes).toContain('text-ink');
   });
 });
 
@@ -539,7 +561,7 @@ describe('C43 "+N more" opens the whole day of that year', () => {
     status: 'ok', asOf: AS_OF, date: '2026-10-31', total: 72,
     years: [{ year: 2019, ago: 'seven years ago', count: 72, videos: 0, items: twelve }],
   };
-  const chapters = (days?: Record<number, DayOpen>) => renderToStaticMarkup(createElement(PensieveChapters, { today: day, failed: false, years: day.years, now: NOW, onOpen: NOOP, days }));
+  const chapters = (days?: Record<number, DayOpen>) => plain(createElement(PensieveChapters, { today: day, failed: false, years: day.years, now: NOW, onOpen: NOOP, days }));
 
   test('closed, the chapter shows the lead, three more and "+68 more", and the tile asks for the day', () => {
     const html = chapters();
@@ -582,13 +604,13 @@ describe('C43 "+N more" opens the whole day of that year', () => {
 describe('C44 the three surfaces agree in words', () => {
   test('a video badge is the play mark and the length, or "video" once when the length is unknown', () => {
     const unknown = item('vx', 2016, { kind: 'video', durationSec: null, video: '/api/m/pensieve/asset/vx/video' });
-    const results = renderToStaticMarkup(createElement(PensieveResults, {
+    const results = plain(createElement(PensieveResults, {
       query: 'x', found: { query: 'x', status: 'ok', items: [unknown, CROC], failed: false }, searching: false, onBack: NOOP, onOpen: NOOP, nowYear: 2026,
     }));
     expect(results).toMatch(/<span class="pv-vid"><svg[^>]*>[\s\S]*?<\/svg><span>video<\/span><\/span>/);
     expect(results).toMatch(/<span class="pv-vid"><svg[^>]*>[\s\S]*?<\/svg><span>0:42<\/span><\/span>/);
     expect(results).not.toMatch(/video\s+video/);
-    const viewer = renderToStaticMarkup(createElement(PensieveViewer, { items: [unknown], index: 0, label: 'x', people: [], nowYear: 2026, onIndex: NOOP, onClose: NOOP }));
+    const viewer = plain(createElement(PensieveViewer, { items: [unknown], index: 0, label: 'x', people: [], nowYear: 2026, onIndex: NOOP, onClose: NOOP }));
     expect(viewer).toContain('2016 · hace diez años · video</div>');
     expect(viewer).not.toMatch(/video\s+video/);
     expect(videoWords(null)).toBe('video');
@@ -631,7 +653,7 @@ describe('C44 the three surfaces agree in words', () => {
   });
 
   test('the faces section is headed for a list that includes friends', () => {
-    const faces = renderToStaticMarkup(createElement(PensieveFaces, { people: FACES, onOpen: NOOP }));
+    const faces = plain(createElement(PensieveFaces, { people: FACES, onOpen: NOOP }));
     expect(faces).toContain('<section aria-label="Personas en las fotos"><div class="pv-sec"><h2>Personas en las fotos</h2><span class="pv-n">2 rostros</span></div>');
     expect(faces).not.toContain('The family<');
   });
