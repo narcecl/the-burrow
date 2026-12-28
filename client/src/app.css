@@ -1410,10 +1410,6 @@ body > .tasks-family-modal > .tasks-overlay {
 
 /* review session exit */
 
-
-
-
-
 /* end review session exit */
 
 /* Placeholders were inheriting full ink weight, so an empty field read as a
@@ -1512,13 +1508,6 @@ body > .tasks-family-modal > .tasks-overlay {
 .bar span { position: absolute; bottom: 0; display: block; border-radius: 2px 2px 0 0; }
 .bar .house { left: 0; right: 0; background-color: var(--gold-ink); background-image: repeating-linear-gradient(135deg, transparent 0 3px, var(--surface) 3px 4px); }
 .bar .mine { left: 24%; right: 24%; background-color: var(--accent); }
-
-
-
-
-
-
-
 
 .scripture-page > .pad, .pk-desk > .pad { padding-top: var(--section-gap); }
 .rm-shelf-actions { display: grid; gap: var(--section-gap); }
@@ -3416,216 +3405,7 @@ body > .tasks-family-modal > .tasks-overlay {
 /* The sticky phone bar occupies normal flow; the desk needs one footer gap. */
 .main:has(> .ad-page) { padding-bottom: 0; }
 .ad-page .subline { text-wrap: balance; }
-.ad-areas {
-  display: flex;
-  min-width: 0;
-  overflow-x: auto;
-  gap: 8px;
-  margin: 6px auto 20px;
-  padding-bottom: var(--sp-2);
-  border-bottom: 1px solid var(--on-bg-3);
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-}
-.ad-area {
-  flex: 0 0 calc((100% - 8px) / 2);
-  scroll-snap-align: start;
-  min-height: 62px;
-  padding: 10px 9px;
-  cursor: pointer;
-  background-color: transparent;
-  border: 1px solid var(--on-bg-3);
-  border-radius: var(--radius-sm);
-  color: var(--on-bg-2);
-  font-family: var(--display);
-  text-align: left;
-}
-.ad-area span {
-  display: block;
-  font-size: 12px;
-  letter-spacing: .04em;
-  white-space: nowrap;
-}
-.ad-area small {
-  display: block;
-  margin-top: 4px;
-  color: var(--on-bg-3);
-  font-size: 11px;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  min-height: 2.6em;
-  line-height: 1.3;
-  text-wrap: balance;
-}
-.ad-area[aria-pressed='true'] {
-  background-color: var(--surface);
-  border-color: var(--line);
-  color: var(--accent-ink);
-  text-decoration: underline;
-  text-underline-offset: .2em;
-}
-.ad-area[aria-pressed='true'] small { color: var(--ink-2); }
-.ad-work { min-width: 0; width: 100%; margin: 0 auto; }
-.ad-section {
-  display: grid;
-  min-width: 0;
-  gap: 14px;
-}
-.ad-section-head {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 0 2px 2px;
-}
-.ad-section-head .label {
-  margin-bottom: 4px;
-  color: var(--on-bg-3);
-}
-.ad-section-head h1 {
-  margin: 0;
-  color: var(--on-bg);
-  font-family: var(--display);
-  font-size: clamp(20px, 5vw, 30px);
-  font-weight: 400;
-}
-header.ad-section-head { display: grid; justify-content: start; gap: var(--sp-1); }
-.ad-card {
-  display: grid;
-  min-width: 0;
-  gap: 14px;
-  color: var(--ink);
-}
-.ad-card h2 {
-  margin: 0;
-  color: var(--ink);
-  font-family: var(--display);
-  font-size: 19px;
-  font-weight: 400;
-}
-.ad-card-title {
-  display: flex;
-  align-items: start;
-  justify-content: space-between;
-  gap: 12px;
-}
-.ad-notice {
-  margin: 0;
-  color: var(--on-accent);
-  font-size: 13px;
-  text-align: center;
-}
-.ad-card .ad-notice { color: var(--gold-ink); }
-.ad-roster { gap: 0; padding: var(--card-padding); }
-.ad-roster-empty { padding: var(--sp-4); text-align: center; font-style: italic; }
-.ad-guest-section {
-  display: grid;
-  gap: 10px;
-  margin-top: 0;
-}
-.ad-guest-head {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 0 2px 2px;
-}
-.ad-guest-head .label { margin-bottom: 4px; color: var(--ink-2); }
-.ad-guest-head h2 {
-  margin: 0;
-  color: var(--ink);
-  font-family: var(--display);
-  font-size: clamp(19px, 4vw, 25px);
-  font-weight: 400;
-}
-.ad-guest-head p:last-child {
-  margin: 4px 0 0;
-  color: var(--ink-2);
-  font-size: 12px;
-}
-.ad-person {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 60px;
-  padding: 9px 2px;
-  cursor: pointer;
-  background-color: transparent;
-  border: 0;
-  border-bottom: 1px solid var(--line-soft);
-  color: var(--ink);
-  font-family: var(--body);
-  text-align: left;
-}
-.ad-person:last-child { border-bottom: 0; }
-.ad-person[aria-pressed='true'] .ad-person-copy strong { color: var(--accent-ink); text-decoration: underline; text-underline-offset: .2em; }
-.ad-person-glyph {
-  display: grid;
-  width: 38px;
-  height: 38px;
-  flex: 0 0 auto;
-  place-items: center;
-  background-color: var(--surface-3);
-  border: 1px solid var(--line-soft);
-  border-radius: 50%;
-  font-size: 19px;
-}
-.ad-person-copy {
-  min-width: 0;
-  flex: 1;
-}
-.ad-person-copy strong {
-  display: block;
-  color: var(--ink);
-  font-family: var(--display);
-  font-size: 15px;
-  font-weight: 400;
-}
-.ad-person-copy small {
-  display: block;
-  margin-top: 3px;
-  color: var(--ink-2);
-  font-size: 12px;
-}
-.ad-state {
-  flex: 0 0 auto;
-  padding: 4px 8px;
-  border: 1px solid var(--line-soft);
-  border-radius: 999px;
-  color: var(--ink-2);
-  font-family: var(--display);
-  font-size: 11px;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-}
-.ad-state-warn {
-  border-color: var(--accent);
-  color: var(--accent-ink);
-}
-.ad-form { align-items: start; }
-.ad-fields {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-.ad-field {
-  display: grid;
-  gap: 5px;
-  min-width: 0;
-  color: var(--ink-2);
-  font-family: var(--display);
-  font-size: 11px;
-  letter-spacing: .13em;
-  text-transform: uppercase;
-}
-.ad-field-wide { grid-column: 1 / -1; }
-.ad-field > small {
-  font: 12px/1.5 var(--body);
-  letter-spacing: normal;
-  text-transform: none;
-  color: var(--ink-2);
-}
+
 .ad-page .narration-cap input,
 .ad-field input,
 .ad-field select,
@@ -3651,12 +3431,7 @@ header.ad-section-head { display: grid; justify-content: start; gap: var(--sp-1)
   opacity: 1;
   font-style: italic;
 }
-.ad-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
+
 .ad-button {
   min-height: 44px;
   padding: 10px 13px;
@@ -3685,12 +3460,6 @@ header.ad-section-head { display: grid; justify-content: start; gap: var(--sp-1)
   text-align: center;
 }
 
-
-
-
-
-
-
 .ad-dial .days { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-2); }
 .ad-dial .day { width: 100%; min-width: 0; }
 .ad-dial .day:last-child { grid-column: auto; }
@@ -3705,48 +3474,7 @@ header.ad-section-head { display: grid; justify-content: start; gap: var(--sp-1)
   border: 1px dashed var(--disabled-line);
   font-weight: 400;
 }
-.ad-close {
-  width: 38px;
-  height: 38px;
-  flex: 0 0 auto;
-  cursor: pointer;
-  background-color: transparent;
-  border: 1px solid var(--line-soft);
-  border-radius: 50%;
-  color: var(--ink-2);
-  display: grid;
-  place-items: center;
-  padding: 0;
-}
-.ad-close svg { width: 18px; height: 18px; }
-.ad-confirm {
-  border-color: var(--accent);
-}
-.ad-confirm-copy {
-  margin: 0;
-  color: var(--ink-2);
-  font-size: 14px;
-  line-height: 1.55;
-}
-.ad-reveal {
-  border: 4px double var(--gold);
-}
-.ad-secret {
-  display: block;
-  max-width: 100%;
-  padding: 13px;
-  overflow-wrap: anywhere;
-  background-color: var(--surface-3);
-  border: 1px dashed var(--line);
-  border-radius: var(--radius-sm);
-  color: var(--accent-ink);
-  font-family: var(--display);
-  font-size: 22px;
-  letter-spacing: .08em;
-  text-align: center;
-  user-select: all;
-}
-.ad-token { font-size: 13px; text-align: left; }
+
 .ad-person-picker { grid-template-columns: minmax(0, 320px); }
 .ad-dials { gap: 0; }
 .ad-dial-pair {
@@ -3923,106 +3651,13 @@ header.ad-section-head { display: grid; justify-content: start; gap: var(--sp-1)
   overflow-wrap: anywhere;
 }
 .ad-illuminator-table th:first-child { width: 40%; }
-.ad-illuminator .ad-actions { margin-bottom: var(--sp-3); }
+
 .ad-illuminator .ad-button-primary:disabled {
   border-style: solid;
   font-style: italic;
   font-weight: 400;
 }
-.ad-session-list,
-.ad-token-list,
-.ad-log {
-  display: grid;
-  gap: 0;
-}
-.ad-session,
-.ad-token-row,
-.ad-log-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 0;
-  border-top: 1px solid var(--line-soft);
-}
-.ad-session:first-child,
-.ad-token-row:first-child,
-.ad-log-row:first-child { border-top: 0; }
-.ad-session-copy,
-.ad-token-row > div,
-.ad-log-row > div {
-  min-width: 0;
-  flex: 1;
-}
-.ad-session h2,
-.ad-token-row h2 { font-size: 15px; }
-.ad-session p,
-.ad-session small,
-.ad-token-row p {
-  display: block;
-  margin: 3px 0 0;
-  color: var(--ink-2);
-  font-size: 12px;
-}
-.ad-filters {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 10px;
-}
-.ad-log-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: start;
-}
-.ad-log-row strong {
-  display: block;
-  color: var(--ink);
-  font-family: var(--display);
-  font-size: 12px;
-  font-weight: 400;
-}
-.ad-log-row small {
-  display: block;
-  margin-top: 3px;
-  color: var(--ink-2);
-  font-size: 12px;
-}
-.ad-log-row p {
-  margin: 0;
-  color: var(--ink-2);
-  font-size: 12px;
-}
-.ad-log-row code {
-  max-width: 100%;
-  overflow-wrap: anywhere;
-  color: var(--ink-2);
-  font-size: 12px;
-}
-.ad-scopes {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 7px;
-  margin: 0;
-  padding: 12px;
-  border: 1px solid var(--line-soft);
-  border-radius: var(--radius-sm);
-}
-.ad-scopes legend {
-  padding: 0 5px;
-  color: var(--ink-2);
-  font-family: var(--display);
-  font-size: 11px;
-  letter-spacing: .13em;
-  text-transform: uppercase;
-}
-.ad-scopes label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: var(--tap-target);
-  color: var(--ink-2);
-  font-size: 12px;
-}
+
 .ad-scopes input {
   width: 18px;
   height: 18px;
@@ -4030,54 +3665,7 @@ header.ad-section-head { display: grid; justify-content: start; gap: var(--sp-1)
   flex: 0 0 18px;
   margin: 0;
 }
-.ad-guest-grants label > span {
-  display: grid;
-  gap: 2px;
-}
-.ad-guest-grants small {
-  color: var(--ink-2);
-  font-size: 12px;
-}
-.ad-guest-standing {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px;
-  background-color: var(--surface-2);
-  border: 1px solid var(--line-soft);
-  border-radius: var(--radius-sm);
-}
-.ad-guest-standing > div {
-  display: grid;
-  gap: 3px;
-  color: var(--ink-2);
-}
-.ad-guest-standing strong {
-  color: var(--ink);
-  font-family: var(--display);
-  font-size: 12px;
-  font-weight: 400;
-}
-.ad-guest-standing small { color: var(--ink-2); font-size: 12px; }
-.ad-token-row {
-  align-items: start;
-}
-.ad-token-row ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin: 7px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.ad-token-row li {
-  padding: 3px 7px;
-  border: 1px solid var(--line-soft);
-  border-radius: 999px;
-  color: var(--ink-2);
-  font-size: 12px;
-}
+
 /* :not(:active): the hover dim steps aside while the control is held, so the shared press
    rule's own opacity (every press style's still cue, and Dim) shows under a pointer. */
 .ad-area:hover:not(:active),
@@ -4117,7 +3705,7 @@ header.ad-section-head { display: grid; justify-content: start; gap: var(--sp-1)
 .ad-quill-records { display: grid; gap: 0; }
 .ad-quill-record-card { gap: var(--sp-2); }
 .ad-quill-record-card > .label { margin: 0; }
-.ad-quill .ad-form .ad-actions > button { flex: 1 1 100%; }
+
 .ad-quill-record {
   padding: 16px 0;
   border-top: 1px solid var(--line-soft);
@@ -4170,15 +3758,15 @@ header.ad-section-head { display: grid; justify-content: start; gap: var(--sp-1)
 
 @media (min-width: 900px) {
   .ow-mailbox, .ow-chest { grid-template-columns: 1fr 1fr; }
-  .ad-areas { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); overflow-x: visible; }
-  .ad-area { min-width: 0; }
-  .ad-area:last-child { grid-column: 1 / -1; }
-  .ad-area span { white-space: nowrap; }
-  .ad-fields { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  
+  
+  
+  
+  
   .ad-bulk-deck { grid-template-columns: minmax(0, 1fr) minmax(220px, auto); }
-  .ad-filters { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 120px auto; align-items: end; }
-  .ad-log-row { grid-template-columns: minmax(220px, 1fr) minmax(120px, .6fr) minmax(240px, 1.2fr); }
-  .ad-scopes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  
+  
+  
   .ad-dial-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ad-dial-pair > .ad-dial:first-child { padding-right: 20px; }
   .ad-dial-pair > .ad-dial + .ad-dial {
@@ -4189,12 +3777,7 @@ header.ad-section-head { display: grid; justify-content: start; gap: var(--sp-1)
 }
 
 @media (max-width: 620px) {
-  .ad-section-head,
-  .ad-guest-head,
-  .ad-guest-standing {
-    align-items: stretch;
-    flex-direction: column;
-  }
+  
   .rm-growing-passages li,
   .ad-ladder-rungs li { grid-template-columns: minmax(0, 1fr); }
   .ad-ladder-passage > header { display: grid; }
@@ -4203,7 +3786,7 @@ header.ad-section-head { display: grid; justify-content: start; gap: var(--sp-1)
   .ad-ladder-rungs small { text-align: left; }
   .ad-quill-record-head { display: grid; }
   .ad-quill-reps li { grid-template-columns: 1fr 1fr; }
-  .ad-session { align-items: stretch; flex-direction: column; }
+  
 }
 
 /* ---------------- The Illuminator ----------------
@@ -4691,47 +4274,40 @@ header.ad-section-head { display: grid; justify-content: start; gap: var(--sp-1)
 @media (min-width: 1100px) {
   /* E-07: twelve areas as equal tiles in full rows (two rows of six, or three
      of four where the frame is narrower), never a stray tile on its own row. */
-  .ad-page .ad-areas { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  
   @media (min-width: 1340px) {
-    .ad-page .ad-areas { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    
   }
-  .ad-page .ad-area:last-child { grid-column: auto; }
+  
   /* E-08: the tile's words sit in its middle; the note keeps no reserved line. */
-  .ad-page .ad-area { display: grid; align-content: center; }
-  .ad-page .ad-area small { min-height: 0; }
+  
+  
   /* E-27: the chosen area wears the shared selected look (.seg): the double
      gold keyline and a bold, underlined name; its note is not underlined. The
      2 px of extra keyline come out of the padding, so nothing shifts. */
-  .ad-page .ad-area[aria-pressed='true'] {
-    padding: 8px 7px;
-    border: 3px double var(--gold-ink);
-    color: var(--ink);
-    text-decoration: none;
-  }
-  .ad-page .ad-area[aria-pressed='true'] span { font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
+  
+  
 
   /* E-22: a card's small label sits 8 px over its title wherever the two are
      the card's own children (Whole-shelf actions had 22 px). */
-  .ad-page .ad-card > .label:has(+ h2) { margin-bottom: -6px; }
+  
 
   /* E-25: main actions are sized by their words and start on the left, as in
      every other area (Quill's two and Keys' Mint were full-width bars). */
-  .ad-page .ad-quill .ad-form .ad-actions > button { flex: 0 0 auto; }
+  
   .ad-page form.ad-card > .ad-button { justify-self: start; }
 
   /* E-24: a field for a one-to-three digit number is sized for its number,
      not stretched across the card. */
-  .ad-page .ad-field-wide input:is([type='number'], [inputmode='numeric']),
-  .ad-page .narration-cap .ad-field input[type='number']{ max-width: 12rem; }
+  .ad-page .narration-cap .ad-field input[type='number'] { max-width: 12rem; }
 
   /* E-12: the deck reset button stands on the select's line at its height. */
   .ad-page .ad-bulk-deck { align-items: end; }
   /* E-29: seven lighter-day tiles in one row of seven. */
   .ad-page .ad-dial .days { grid-template-columns: repeat(7, minmax(0, 1fr)); }
   /* E-16: the audit log's columns stand under the filter row's fields. */
-  .ad-page .ad-filters,
-  .ad-page .ad-log-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 120px 11rem; gap: 12px; }
-  .ad-page .ad-log-row > :nth-child(3) { grid-column: 3 / -1; }
+  
+  
 
   /* E-01: a spell's five parts get a row of their own across the whole
      spellbook (glyph, name, audience, place), its four buttons on the line
@@ -4756,7 +4332,7 @@ header.ad-section-head { display: grid; justify-content: start; gap: var(--sp-1)
    phone pass, with the desk's exact values (E-07, E-10, E-11 on the phone). */
 /* E-21: every area head stacks its label and title the same way, so the
    title sits on one line in every area. */
-.ad-page header.ad-section-head { gap: 0; }
+
 /* E-23: a bare desk button speaks the shared quiet button (.btn-quiet):
    13 px spaced capitals on the quiet face. Danger keeps its underline (the
    non-colour cue) and the guided-learning switch keeps the shared toggle look. */
@@ -4770,16 +4346,7 @@ header.ad-section-head { display: grid; justify-content: start; gap: var(--sp-1)
 .ad-page .ad-illuminator .ad-button-primary:disabled { border-style: dashed; font-style: normal; }
 /* E-26: one empty state: the house's (.empty) quiet centred 16 px line
    inside its card. */
-.ad-page .ad-roster-empty,
-.ad-page .ad-empty {
-  margin: 0;
-  padding: var(--sp-4);
-  color: var(--ink-2);
-  font-size: 16px;
-  font-style: normal;
-  line-height: 1.5;
-  text-align: center;
-}
+
 
 /* GC Prayer: the existing illuminated palette, with a single reading column. */
 .gc-shell { max-width: 1120px; }
@@ -4979,23 +4546,22 @@ header.ad-section-head { display: grid; justify-content: start; gap: var(--sp-1)
   /* ── the Keeper's Desk ── */
   /* E-16 and G08: an area's label, title and head button start on the cards'
      edge; the heads' 2 px inset is gone. */
-  .ad-page .ad-section-head,
-  .ad-page .ad-guest-head { padding-inline: 0; }
+  
   /* E-07: every area head reads the same: its small label in the one label
      ink, its intro line at 13 px like Family activity's. */
-  .ad-page .ad-section .ad-section-head .label { color: var(--on-bg-3); }
+  
   .ad-page :is(.training-keeper-intro, .bread-keeper-intro) { font-size: 13px; line-height: 1.5; }
   /* E-04: the area switcher shows part of its third tile, so the areas past
      the edge are evident. */
-  .ad-page .ad-area { flex-basis: calc((100% - 16px) / 2.4); }
+  
   /* E-10: a row of actions fills its card: one button spans it, two or three
      share it, so stacked buttons end on one right edge (the house's phone
      form, as Assign, Save dial and Mint this key already are). */
-  .ad-page .ad-actions > :is(button, a) { flex: 1 1 auto; }
+  
   .ad-page .ad-dial > .ad-button { justify-self: stretch; width: 100%; }
   /* E-11: the Guests roster's empty line is the card's own centred line,
      without a second padded block around it. */
-  .ad-page .ad-guest-section .ad-roster { padding: 0; }
+  
   /* E-12: a person's sign-in line and a key's scope never strand one word on
      a line of its own. */
   .ad-page :is(.ad-person-copy small, .ad-scopes label) { text-wrap: pretty; }
@@ -5023,7 +4589,7 @@ header.ad-section-head { display: grid; justify-content: start; gap: var(--sp-1)
      first starts. */
   .ad-page .ad-quill-record:last-child,
   .ad-page .ad-quill-record:last-child .ad-quill-reps li:last-child { padding-bottom: 0; }
-  .ad-page .ad-card > :last-child { margin-bottom: 0; }
+  
   /* E-03: the family table's scroll edge is visible: a soft shade marks each
      side where more columns wait, and clears when that side is reached. The
      shade is the quiet face (--surface-3), so the card ink over it still

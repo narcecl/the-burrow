@@ -21,6 +21,7 @@ import { Masthead, plural } from '../ui.tsx';
 import { Icon } from '../icons.tsx';
 import { TasksKeeperArea } from './TasksKeeper.tsx';
 import { MusicKeeperArea } from './Music.tsx';
+import { AD } from './admin-styles.ts';
 
 type AdminView = 'people' | 'tasks' | 'stats' | 'history' | 'keys' | 'music';
 type PersonForm = {
@@ -99,10 +100,10 @@ export function GuestAccessFields({
   const disabled = person.disabled_at !== null;
   return (
     <>
-      <fieldset className="ad-scopes ad-guest-grants">
-        <legend>Salas a las que este invitado puede entrar</legend>
+      <fieldset className={`${AD.scopes} ${AD.guestGrants}`}>
+        <legend className={AD.legend}>Salas a las que este invitado puede entrar</legend>
         {modules.map((module) => (
-          <label key={module.id}>
+          <label key={module.id} className={AD.scope}>
             <input
               type="checkbox"
               value={module.id}
@@ -120,7 +121,7 @@ export function GuestAccessFields({
           </label>
         ))}
       </fieldset>
-      <div className="ad-guest-standing">
+      <div className={AD.standing}>
         <div>
           <strong>{disabled ? 'Este invitado está desactivado' : 'Este invitado puede iniciar sesión'}</strong>
           <small>
@@ -228,10 +229,10 @@ export function Admin() {
       <p style={{ margin: '0 0 var(--sp-3)' }}>
         <a className="cta quiet" href="/wall-settings">La pared de la cocina</a>
       </p>
-      <nav ref={areasRef} className="ad-areas" aria-label="Secciones del Escritorio del Guardián">
+      <nav ref={areasRef} className={AD.areas} aria-label="Secciones del Escritorio del Guardián">
         {AREAS.map((area) => (
           <button
-            className="ad-area"
+            className={AD.area}
             type="button"
             key={area.id}
             data-area={area.id}
@@ -244,7 +245,7 @@ export function Admin() {
         ))}
       </nav>
 
-      <div className="ad-work">
+      <div className={AD.work}>
         <div hidden={view !== 'people'}><PeopleArea /></div>
         <div hidden={view !== 'music'}><MusicKeeperArea /></div>
         <div hidden={view !== 'tasks'}><TasksKeeperArea /></div>
@@ -312,28 +313,28 @@ function ActivityStatsArea() {
   }, [page]);
 
   return (
-    <section className="ad-section ad-activity" aria-labelledby="ad-activity-heading">
-      <div className="ad-section-head">
+    <section className={`${AD.section} ad-activity`} aria-labelledby="ad-activity-heading">
+      <div className={AD.head}>
         <div>
-          <p className="label">Actividad de la familia</p>
-          <h1 id="ad-activity-heading">Lo que ha estado haciendo la casa</h1>
+          <p className={AD.headLabel}>Actividad de la familia</p>
+          <h1 className={AD.headTitle} id="ad-activity-heading">Lo que ha estado haciendo la casa</h1>
         </div>
       </div>
-      <p className="ad-activity-note">
+      <p className={AD.activityNote}>
         Ocho semanas de trabajo registrado; las barras de cada persona se escalan solo según su propia semana más ocupada.
       </p>
-      {notice ? <p className="ad-notice" aria-live="polite">{notice}</p> : null}
+      {notice ? <p className={AD.notice} aria-live="polite">{notice}</p> : null}
 
-      <div className="ad-activity-people">
+      <div className={AD.activityPeople}>
         {overview === null ? <p className="meta">Contando el trabajo de la familia…</p> : null}
         {overview?.people.map((person) => (
-          <article className="card ad-card ad-activity-person" key={person.user_id}>
+          <article className={AD.activityPerson} key={person.user_id}>
             <header>
               <span aria-hidden="true">{person.glyph}</span>
-              <h2>{person.name}</h2>
+              <h2 className={AD.h2}>{person.name}</h2>
             </header>
             <div
-              className="ad-activity-weeks"
+              className={AD.weeks}
               aria-label={`Últimas ocho semanas de ${person.name}`}
               role="list"
             >
@@ -341,13 +342,13 @@ function ActivityStatsArea() {
                 const count = week.letters + week.copywork + week.other;
                 return (
                   <div
-                    className="ad-activity-week"
+                    className={AD.week}
                     key={week.start}
                     role="listitem"
                     aria-label={`Semana del ${activityWeekLabel(week.start)}: ${count} ${count === 1 ? 'actividad' : 'actividades'}`}
                   >
                     <span>{activityWeekLabel(week.start)}</span>
-                    <div className="ad-activity-track" aria-hidden="true">
+                    <div className={AD.track} aria-hidden="true">
                       <i
                         style={{ '--ad-activity-fill': `${activityWeekFill(person.weeks, week)}%` } as CSSProperties}
                       />
@@ -357,7 +358,7 @@ function ActivityStatsArea() {
                 );
               })}
             </div>
-            <ul className="ad-activity-mix">
+            <ul className={AD.mix}>
               <li><strong>{person.totals.letters}</strong> cartas</li>
               <li><strong>{person.totals.other}</strong> otros cambios</li>
             </ul>
@@ -365,17 +366,17 @@ function ActivityStatsArea() {
         ))}
       </div>
 
-      <section className="card ad-card ad-activity-log" aria-labelledby="ad-activity-log-heading">
-        <div className="ad-card-title">
+      <section className={AD.activityLog} aria-labelledby="ad-activity-log-heading">
+        <div className={AD.cardTitle}>
           <div>
             <p className="label">Trabajo reciente</p>
-            <h2 id="ad-activity-log-heading">Quién hizo qué</h2>
+            <h2 className={AD.h2} id="ad-activity-log-heading">Quién hizo qué</h2>
           </div>
         </div>
         {log === null ? <p className="meta">Abriendo el trabajo reciente…</p> : null}
         {log?.items.length === 0 ? <p className="meta">Aún no se ha registrado nada.</p> : null}
         {log && log.items.length > 0 ? (
-          <ol className="ad-activity-feed">
+          <ol className={AD.feed}>
             {log.items.map((item) => (
               <li key={item.id}>
                 <span aria-hidden="true">{item.glyph}</span>
@@ -385,7 +386,7 @@ function ActivityStatsArea() {
             ))}
           </ol>
         ) : null}
-        <div className="ad-actions">
+        <div className={AD.actions}>
           <button
             className="ad-button btn btn-quiet"
             type="button"
@@ -423,7 +424,7 @@ function PeopleRoster({
   onOpen: (person: AdminPerson) => void;
 }) {
   if (people === null) return <p className="meta">Abriendo la lista de personas…</p>;
-  if (people.length === 0) return <p className="meta ad-roster-empty">{empty}</p>;
+  if (people.length === 0) return <p className={`meta ad-roster-empty ${AD.empty}`}>{empty}</p>;
   return people.map((person) => {
     const disabled = person.disabled_at !== null;
     const state = disabled ? 'desactivado' : person.locked ? 'bloqueado' : 'listo';
@@ -432,15 +433,15 @@ function PeopleRoster({
       : person.role === 'admin' ? 'guardián' : 'miembro';
     return (
       <button
-        className="ad-person"
+        className={AD.person}
         type="button"
         key={person.id}
         disabled={pending}
         aria-pressed={editingId === person.id}
         onClick={() => onOpen(person)}
       >
-        <span className="ad-person-glyph" aria-hidden="true">{person.glyph}</span>
-        <span className="ad-person-copy">
+        <span className={AD.personGlyph} aria-hidden="true">{person.glyph}</span>
+        <span className={AD.personCopy}>
           <strong>{person.name}</strong>
           <small>
             {detail}
@@ -448,7 +449,7 @@ function PeopleRoster({
             {!person.has_secret ? ' · sin inicio de sesión' : ''}
           </small>
         </span>
-        <span className={`ad-state ${state === 'listo' ? '' : 'ad-state-warn'}`}>
+        <span className={state === 'listo' ? AD.state : AD.stateWarn}>
           {state}
         </span>
       </button>
@@ -679,14 +680,14 @@ function PeopleArea() {
 
   if (secretFlow?.step === 'revealed') {
     return (
-      <section className="ad-section" aria-labelledby="ad-people-heading">
-        <div className="ad-section-head">
+      <section className={AD.section} aria-labelledby="ad-people-heading">
+        <div className={AD.head}>
           <div>
-            <p className="label">Personas y secretos</p>
-            <h1 id="ad-people-heading">Todos los que viven aquí</h1>
+            <p className={AD.headLabel}>Personas y secretos</p>
+            <h1 className={AD.headTitle} id="ad-people-heading">Todos los que viven aquí</h1>
           </div>
         </div>
-        {notice ? <p className="ad-notice" aria-live="polite">{notice}</p> : null}
+        {notice ? <p className={AD.notice} aria-live="polite">{notice}</p> : null}
         <SecretPanel
           flow={secretFlow}
           pending={pending}
@@ -701,11 +702,11 @@ function PeopleArea() {
   }
 
   return (
-    <section className="ad-section" aria-labelledby="ad-people-heading">
-      <div className="ad-section-head">
+    <section className={AD.section} aria-labelledby="ad-people-heading">
+      <div className={AD.head}>
         <div>
-          <p className="label">Personas y secretos</p>
-          <h1 id="ad-people-heading">Todos los que viven aquí</h1>
+          <p className={AD.headLabel}>Personas y secretos</p>
+          <h1 className={AD.headTitle} id="ad-people-heading">Todos los que viven aquí</h1>
         </div>
         <button
           className="ad-button ad-button-primary btn"
@@ -726,9 +727,9 @@ function PeopleArea() {
         </button>
       </div>
 
-      {notice ? <p className="ad-notice" aria-live="polite">{notice}</p> : null}
+      {notice ? <p className={AD.notice} aria-live="polite">{notice}</p> : null}
 
-      <div className="card ad-card ad-roster">
+      <div className={AD.roster}>
         <PeopleRoster
           people={familyPeople}
           pending={pending}
@@ -738,12 +739,12 @@ function PeopleArea() {
         />
       </div>
 
-      <section className="card ad-card ad-guest-section" aria-labelledby="ad-guests-heading">
-        <div className="ad-guest-head">
+      <section className={AD.guestSection} aria-labelledby="ad-guests-heading">
+        <div className={AD.guestHead}>
           <div>
-            <p className="label">Una llave para la puerta</p>
-            <h2 id="ad-guests-heading">Invitados</h2>
-            <p>Los invitados ven Hoy y solo las salas que elijas aquí.</p>
+            <p className={AD.guestLabel}>Una llave para la puerta</p>
+            <h2 className={AD.guestTitle} id="ad-guests-heading">Invitados</h2>
+            <p className={AD.guestNote}>Los invitados ven Hoy y solo las salas que elijas aquí.</p>
           </div>
           <button
             className="ad-button ad-button-primary btn"
@@ -763,7 +764,7 @@ function PeopleArea() {
             Agregar un invitado
           </button>
         </div>
-        <div className="ad-roster">
+        <div className={AD.guestRoster}>
           <PeopleRoster
             people={guests}
             pending={pending}
@@ -775,14 +776,14 @@ function PeopleArea() {
       </section>
 
       {editingPerson && edit ? (
-        <form className="card ad-card ad-form" onSubmit={saveEdit}>
-          <div className="ad-card-title">
+        <form className={AD.form} onSubmit={saveEdit}>
+          <div className={AD.cardTitle}>
             <div>
               <p className="label">Editar persona</p>
-              <h2>{editingPerson.name}</h2>
+              <h2 className={AD.h2}>{editingPerson.name}</h2>
             </div>
             <button
-              className="ad-close"
+              className={AD.close}
               type="button"
               aria-label="Cerrar el editor de persona"
               disabled={pending}
@@ -814,7 +815,7 @@ function PeopleArea() {
                 void changeGuestStanding(editingPerson, disabled)}
             />
           ) : null}
-          <div className="ad-actions">
+          <div className={AD.actions}>
             <button className="ad-button ad-button-primary btn" type="submit" disabled={pending}>
               {pending ? 'Guardando…' : 'Guardar esta persona'}
             </button>
@@ -854,7 +855,7 @@ function PeopleArea() {
 
       {adding ? (
         <form
-          className="card ad-card ad-form"
+          className={AD.form}
           onSubmit={(event) => {
             event.preventDefault();
             if (adding.secret.length < 8) {
@@ -864,17 +865,17 @@ function PeopleArea() {
             setAddConfirm(true);
           }}
         >
-          <div className="ad-card-title">
+          <div className={AD.cardTitle}>
             <div>
               <p className="label">{adding.role === 'guest' ? 'Agregar un invitado' : 'Agregar una persona'}</p>
-              <h2>
+              <h2 className={AD.h2}>
                 {addConfirm
                   ? `¿Traer a ${adding.name || 'esta persona'} a La Madriguera?`
                   : adding.role === 'guest' ? 'Una llave para un invitado' : 'Una tarjeta nueva de familia'}
               </h2>
             </div>
             <button
-              className="ad-close"
+              className={AD.close}
               type="button"
               aria-label="Cerrar el formulario de persona nueva"
               onClick={() => { setAdding(null); setAddConfirm(false); }}
@@ -884,11 +885,11 @@ function PeopleArea() {
           </div>
           {addConfirm ? (
             <>
-              <p className="ad-confirm-copy">
+              <p className={AD.confirmCopy}>
                 Crear a {adding.name} como {adding.role === 'admin' ? 'guardián' : adding.role === 'guest' ? 'invitado' : 'miembro'} que inicia sesión con contraseña.
                 La contraseña se mostrará una sola vez después de crear la tarjeta.
               </p>
-              <div className="ad-actions">
+              <div className={AD.actions}>
                 <button
                   className="ad-button ad-button-primary btn"
                   type="button"
@@ -951,7 +952,7 @@ export function PersonFields({
   guest: boolean;
 }) {
   return (
-    <div className="ad-fields">
+    <div className={AD.fields}>
       <Field label="Nombre">
         <input value={value.name} required onChange={(event) => onChange('name', event.currentTarget.value)} />
       </Field>
@@ -1036,10 +1037,10 @@ function SecretPanel({
 }) {
   if (flow.step === 'revealed') {
     return (
-      <aside className="card ad-card ad-reveal" role="status">
-        <p className="label">Se muestra una sola vez</p>
-        <h2>Nueva contraseña de {flow.name} — se muestra una sola vez</h2>
-        <output className="ad-secret">{flow.secret}</output>
+      <aside className={AD.reveal} role="status">
+        <p className={AD.cardLabel}>Se muestra una sola vez</p>
+        <h2 className={AD.h2}>Nueva contraseña de {flow.name} — se muestra una sola vez</h2>
+        <output className={AD.secret}>{flow.secret}</output>
         <p className="meta">Cuando se cierre este panel, La Madriguera no podrá mostrarla otra vez.</p>
         <button className="ad-button ad-button-primary btn" type="button" onClick={onDismiss}>
           Ya la tengo · cerrar
@@ -1048,12 +1049,12 @@ function SecretPanel({
     );
   }
   return (
-    <aside className="card ad-card ad-confirm">
-      <p className="label">Restablecer contraseña</p>
-      <h2>{flow.step === 'type' ? `Una nueva contraseña para ${flow.name}` : `¿Cambiar la contraseña de ${flow.name}?`}</h2>
+    <aside className={AD.confirm}>
+      <p className={AD.cardLabel}>Restablecer contraseña</p>
+      <h2 className={AD.h2}>{flow.step === 'type' ? `Una nueva contraseña para ${flow.name}` : `¿Cambiar la contraseña de ${flow.name}?`}</h2>
       {flow.step === 'type' ? (
         <>
-          <label className="ad-field">
+          <label className={AD.field}>
             <span>Nueva contraseña · al menos 8 caracteres</span>
             <input
               type="password"
@@ -1070,10 +1071,10 @@ function SecretPanel({
         </>
       ) : (
         <>
-          <p className="ad-confirm-copy">
+          <p className={AD.confirmCopy}>
             La contraseña anterior deja de funcionar de inmediato. La nueva aparece una sola vez, en esta pantalla.
           </p>
-          <div className="ad-actions">
+          <div className={AD.actions}>
             <button className="ad-button ad-button-primary btn" type="button" disabled={pending} onClick={onConfirm}>
               {pending ? 'Cambiando…' : 'Sí, cambiar la contraseña'}
             </button>
@@ -1136,23 +1137,23 @@ function SessionsLogArea() {
   }
 
   return (
-    <section className="ad-section" aria-labelledby="ad-history-heading">
-      <div className="ad-section-head">
+    <section className={AD.section} aria-labelledby="ad-history-heading">
+      <div className={AD.head}>
         <div>
-          <p className="label">Sesiones y el registro</p>
-          <h1 id="ad-history-heading">Puertas abiertas y cambios</h1>
+          <p className={AD.headLabel}>Sesiones y el registro</p>
+          <h1 className={AD.headTitle} id="ad-history-heading">Puertas abiertas y cambios</h1>
         </div>
       </div>
-      {notice ? <p className="ad-notice" aria-live="polite">{notice}</p> : null}
+      {notice ? <p className={AD.notice} aria-live="polite">{notice}</p> : null}
 
 
-      <div className="card ad-card">
+      <div className={AD.card}>
         <p className="label">Sesiones abiertas</p>
-        <div className="ad-session-list">
+        <div className={AD.list}>
           {sessions?.map((session) => (
-            <article className="ad-session" key={session.id}>
-              <div className="ad-session-copy">
-                <h2>{session.name}</h2>
+            <article className={AD.session} key={session.id}>
+              <div className={AD.sessionCopy}>
+                <h2 className={AD.rowTitle}>{session.name}</h2>
                 <p>{deviceName(session.user_agent)}</p>
                 <small>abierta {ageAgo(session.created_at)} · vence {formatDate(session.expires_at)}</small>
               </div>
@@ -1166,14 +1167,14 @@ function SessionsLogArea() {
               </button>
             </article>
           ))}
-          {sessions?.length === 0 ? <p className="meta ad-empty">No hay sesiones abiertas.</p> : null}
+          {sessions?.length === 0 ? <p className={`meta ad-empty ${AD.empty}`}>No hay sesiones abiertas.</p> : null}
           {sessions === null ? <p className="meta">Abriendo la lista de sesiones…</p> : null}
         </div>
       </div>
 
-      <div className="card ad-card">
+      <div className={AD.card}>
         <p className="label">Registro de auditoría</p>
-        <form className="ad-filters" onSubmit={loadAudit}>
+        <form className={AD.filters} onSubmit={loadAudit}>
           <Field label="La acción empieza con">
             <input value={action} placeholder="tasks." onChange={(event) => setAction(event.currentTarget.value)} />
           </Field>
@@ -1185,9 +1186,9 @@ function SessionsLogArea() {
           </Field>
           <button className="ad-button btn btn-quiet" type="submit">Leer el registro</button>
         </form>
-        <div className="ad-log">
+        <div className={`ad-log ${AD.list}`}>
           {rows?.map((row) => (
-            <article className="ad-log-row" key={row.id}>
+            <article className={AD.logRow} key={row.id}>
               <div>
                 <strong>{row.action}</strong>
                 <small>{row.actor} · {formatDate(row.at)}</small>
@@ -1225,7 +1226,7 @@ export function AgentTokenPersonPicker({
     ({ role, disabled_at }) => role !== 'guest' && disabled_at === null,
   );
   return (
-    <label className="ad-field ad-field-wide">
+    <label className={`${AD.field} ${AD.fieldWide}`}>
       Vincular esta llave a una persona
       <select
         value={value}
@@ -1347,19 +1348,19 @@ function AgentKeysArea() {
 
   if (revealed) {
     return (
-      <section className="ad-section" aria-labelledby="ad-keys-heading">
-        <div className="ad-section-head">
+      <section className={AD.section} aria-labelledby="ad-keys-heading">
+        <div className={AD.head}>
           <div>
-            <p className="label">Llaves de agentes</p>
-            <h1 id="ad-keys-heading">Puertas pequeñas con nombre</h1>
+            <p className={AD.headLabel}>Llaves de agentes</p>
+            <h1 className={AD.headTitle} id="ad-keys-heading">Puertas pequeñas con nombre</h1>
           </div>
         </div>
-        {notice ? <p className="ad-notice" aria-live="polite">{notice}</p> : null}
-        <aside className="card ad-card ad-reveal" role="status">
-          <p className="label">Se muestra una sola vez</p>
-          <h2>Cópiala ahora — La Madriguera solo guarda su huella</h2>
-          <output className="ad-secret ad-token">{revealed}</output>
-          <div className="ad-actions">
+        {notice ? <p className={AD.notice} aria-live="polite">{notice}</p> : null}
+        <aside className={AD.reveal} role="status">
+          <p className={AD.cardLabel}>Se muestra una sola vez</p>
+          <h2 className={AD.h2}>Cópiala ahora — La Madriguera solo guarda su huella</h2>
+          <output className={AD.token}>{revealed}</output>
+          <div className={AD.actions}>
             <button className="ad-button ad-button-primary btn" type="button" onClick={copyToken}>Copiar la llave</button>
             <button className="ad-button btn btn-quiet" type="button" onClick={() => setRevealed(null)}>Cerrar para siempre</button>
           </div>
@@ -1369,16 +1370,16 @@ function AgentKeysArea() {
   }
 
   return (
-    <section className="ad-section" aria-labelledby="ad-keys-heading">
-      <div className="ad-section-head">
+    <section className={AD.section} aria-labelledby="ad-keys-heading">
+      <div className={AD.head}>
         <div>
-          <p className="label">Llaves de agentes</p>
-          <h1 id="ad-keys-heading">Puertas pequeñas con nombre</h1>
+          <p className={AD.headLabel}>Llaves de agentes</p>
+          <h1 className={AD.headTitle} id="ad-keys-heading">Puertas pequeñas con nombre</h1>
         </div>
       </div>
-      {notice ? <p className="ad-notice" aria-live="polite">{notice}</p> : null}
+      {notice ? <p className={AD.notice} aria-live="polite">{notice}</p> : null}
 
-      <form className="card ad-card ad-form" onSubmit={mint}>
+      <form className={AD.form} onSubmit={mint}>
         <p className="label">Crear una llave</p>
         <Field label="Nombre de la llave" wide>
           <input value={name} required placeholder="Pantalla de la cocina" onChange={(event) => setName(event.currentTarget.value)} />
@@ -1389,10 +1390,10 @@ function AgentKeysArea() {
           disabled={pending}
           onChange={setBoundUserId}
         />
-        <fieldset className="ad-scopes">
-          <legend>Qué puede hacer esta llave</legend>
+        <fieldset className={AD.scopes}>
+          <legend className={AD.legend}>Qué puede hacer esta llave</legend>
           {scopes.map((option) => (
-            <label key={option.scope}>
+            <label key={option.scope} className={AD.scope}>
               <input
                 type="checkbox"
                 checked={chosen.includes(option.scope)}
@@ -1407,13 +1408,13 @@ function AgentKeysArea() {
         </button>
       </form>
 
-      <div className="card ad-card">
+      <div className={AD.card}>
         <p className="label">Llaves existentes</p>
-        <div className="ad-token-list">
+        <div className={AD.list}>
           {tokens?.map((token) => (
-            <article className="ad-token-row" key={token.id}>
+            <article className={AD.tokenRow} key={token.id}>
               <div>
-                <h2>{token.name}</h2>
+                <h2 className={AD.rowTitle}>{token.name}</h2>
                 <ul>
                   {labelsForScopes(token.scopes, scopes).map((label) => <li key={label}>{label}</li>)}
                 </ul>
@@ -1425,23 +1426,23 @@ function AgentKeysArea() {
                 </p>
               </div>
               {token.revoked_at ? (
-                <span className="ad-state">revocada</span>
+                <span className={AD.state}>revocada</span>
               ) : (
                 <button className="ad-button btn btn-quiet btn-danger" type="button" onClick={() => setRevoke(token)}>Revocar</button>
               )}
             </article>
           ))}
-          {tokens?.length === 0 ? <p className="meta ad-empty">Aún no hay llaves de agentes.</p> : null}
+          {tokens?.length === 0 ? <p className={`meta ad-empty ${AD.empty}`}>Aún no hay llaves de agentes.</p> : null}
           {tokens === null ? <p className="meta">Abriendo la lista de llaves…</p> : null}
         </div>
       </div>
 
       {revoke ? (
-        <aside className="card ad-card ad-confirm">
-          <p className="label">Confirmar revocación</p>
-          <h2>¿Cerrar la puerta de {revoke.name}?</h2>
-          <p className="ad-confirm-copy">Todo lo que use esta llave será rechazado de inmediato.</p>
-          <div className="ad-actions">
+        <aside className={AD.confirm}>
+          <p className={AD.cardLabel}>Confirmar revocación</p>
+          <h2 className={AD.h2}>¿Cerrar la puerta de {revoke.name}?</h2>
+          <p className={AD.confirmCopy}>Todo lo que use esta llave será rechazado de inmediato.</p>
+          <div className={AD.actions}>
             <button className="ad-button btn btn-quiet btn-danger" type="button" disabled={pending} onClick={revokeToken}>
               {pending ? 'Revocando…' : 'Sí, revocarla'}
             </button>
@@ -1463,7 +1464,7 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <label className={`ad-field ${wide ? 'ad-field-wide' : ''}`}>
+    <label className={wide ? `${AD.field} ${AD.fieldWide}` : AD.field}>
       <span>{label}</span>
       {children}
     </label>
