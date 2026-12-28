@@ -23,7 +23,7 @@ test('unread queues say checking or unavailable, confirmed empty queues say empt
   expect(show({ source: 'ma', items: 0, current_index: 0, current_item: null, next_item: null }, 'ready')).toContain('No hay canciones a continuación.');
   expect(show({ source: 'ma', items: 1, next_item: { queue_item_id: 'first', name: 'First queued song' }, current_index: -1, current_item: null }, 'ready')).toContain('First queued song');
   const counted = show({ source: 'ma', items: 95, current_index: 0, current_item: { queue_item_id: 'now' }, next_item: { queue_item_id: 'next', name: 'Captured next song' } }, 'ready');
-  expect(counted).toContain('Captured next song'); expect(counted).toContain('93 más'); expect(counted).toContain('mu-up-next');
+  expect(counted).toContain('Captured next song'); expect(counted).toContain('93 más'); expect(counted).toContain('data-music="up-next"');
   expect(show({ source: 'spotify', items: 0, current_item: null }, 'ready')).toContain('La cola vive en la app de Spotify');
   const room = renderToStaticMarkup(<MusicRoomNow room={{ title: 'Visible fixture song', artist: 'Visible fixture artist' } as any} />);
   expect(room).toContain('Visible fixture song'); expect(room).toContain('Visible fixture artist');
@@ -44,12 +44,12 @@ test('Rooms has one block per group, compact inline volumes, one group Send, Eve
   const rooms = [...grouped, { ...base, id: 'tv', name: 'TV Speaker', state: 'TV audio', members: ['tv'], group_names: ['TV Speaker'] }, { ...base, id: 'offline', name: 'Littles', state: 'Offline', playable: false, members: ['offline'], group_names: ['Littles'] }];
   const html = renderToStaticMarkup(<MusicRoomsSheet name="Nora" rooms={rooms} room={grouped[0]} pending={false} message="That room could not be selected." onClose={() => {}} choose={() => {}} group={() => {}} volume={async () => {}} />);
   expect(html).toContain('Reproducir en…'); expect(html).toContain('Adónde va la música de Nora · 8 altavoces'); expect(html).toContain('Listo');
-  expect(html.match(/Juntos · 2 habitaciones/g)).toHaveLength(1); expect(html.match(/mu-room-row/g)).toHaveLength(4);
+  expect(html.match(/Juntos · 2 habitaciones/g)).toHaveLength(1); expect(html.match(/data-music="room"/g)).toHaveLength(4);
   expect(html).toContain('Desagrupar'); expect(html).toContain('En todas partes'); expect(html).toContain('Agrupar habitaciones');
   expect(html).toContain('Song'); expect(html).toContain('Artist');
   expect(html).toContain('That room could not be selected.');
   expect(html).toContain('Reemplazar sonido de TV'); expect(html).toContain('No se alcanza'); expect(html).not.toContain('Agrupar esta habitación');
-  expect(html.match(/>Enviar</g)).toHaveLength(1); expect(html.match(/mu-volume-compact/g)).toHaveLength(3);
+  expect(html.match(/>Enviar</g)).toHaveLength(1); expect(html.match(/data-music="volume-compact"/g)).toHaveLength(3);
   const headings = [...html.matchAll(/role="heading" aria-level="3">([\s\S]*?)<\/div>/g)];
   expect(headings).toHaveLength(4);
   expect(headings[0]![1]).toContain('Kitchen'); expect(headings[0]![1]).toContain('Playing');
@@ -60,8 +60,8 @@ test('Now Playing exposes Saved, boxed ON/OFF toggles, a short room chip beside 
   const item: any = { id: 'spotify:track:1234567890123456789012', type: 'track', title: 'Song', subtitle: 'Artist', art: null };
   const room: any = { id: 'kitchen', name: 'Kitchen', title: 'Song', artist: 'Artist', state: 'Playing', symbol: '▥', playable: true, duration: 120, position: 15, volume: .3, members: ['kitchen','study'], group_names: ['Kitchen','Study'], shuffle: true, repeat: 'off', item };
   const html = renderToStaticMarkup(<MusicNowPlaying room={room} queue={null} queueState="loading" favorites={[item]} pending={false} rooms={() => {}} control={async () => {}} heart={() => {}} />);
-  expect(html).toContain('Guardada'); expect(html).toContain('Quitar de favoritos Song'); expect(html).toContain('mu-toggles'); expect(html).toContain('SÍ'); expect(html).toContain('NO');
-  expect(html).toContain('mu-now-volume'); expect(html).toContain('Kitchen + 1'); expect(html).toContain('mu-up-next');
+  expect(html).toContain('Guardada'); expect(html).toContain('Quitar de favoritos Song'); expect(html).toContain('data-music="toggles"'); expect(html).toContain('SÍ'); expect(html).toContain('NO');
+  expect(html).toContain('data-music="now-volume"'); expect(html).toContain('Kitchen + 1'); expect(html).toContain('data-music="up-next"');
   const idle = renderToStaticMarkup(<MusicMiniPlayer room={{ ...room, state: 'Idle', artist: '' }} pending={false} onOpen={() => {}} onRooms={() => {}} onControl={() => {}} />);
   expect(idle).not.toContain('Idle ·');
 });

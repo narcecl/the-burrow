@@ -474,9 +474,7 @@ button.home-hrow:focus-visible {
     font-size: 12px;
     white-space: nowrap;
   }
-  .home-right .mu-home h2 { font-size: 11px; letter-spacing: var(--track); }
-  .home-right .tasks-phone .card,
-  .home-right .mu-home { border-width: 1px; }
+  .home-right .tasks-phone .card { border-width: 1px; }
   /* The Tasks block lost its phone padding at desk (tasks.css), which had been
      the only thing between its last card and the Music card below: keep the
      column's own card gap there (acceptance round 1: the two cards touched). */

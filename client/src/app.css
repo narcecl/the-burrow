@@ -4744,21 +4744,6 @@ header.ad-section-head { display: grid; justify-content: start; gap: var(--sp-1)
 
   /* E-19: the Music area is a cream card like every other area: its title in
      the card-title face, every speaker select on one left edge. */
-  .ad-page .ad-work .mu-keeper {
-    display: grid;
-    gap: var(--sp-3);
-    padding: var(--card-padding);
-    background-color: var(--surface);
-    background-image: linear-gradient(180deg, var(--surface), var(--surface-2));
-    border: var(--border) solid var(--line);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    color: var(--ink);
-  }
-  .ad-page .ad-work .mu-keeper > * { margin: 0; }
-  .ad-page .ad-work .mu-keeper h2 { font-size: 19px; font-weight: 400; }
-  .ad-page .ad-work .mu-keeper label { display: grid; grid-template-columns: 10rem minmax(0, 22rem); align-items: center; gap: var(--sp-3); }
-  .ad-page .ad-work .mu-keeper select { width: 100%; min-height: 44px; border-radius: var(--radius-sm); background-color: var(--surface-2); }
   /* E-20: the Tasks area fills the desk's column like every other area. */
   .ad-page .ad-work .tasks-page { max-width: none; }
 }

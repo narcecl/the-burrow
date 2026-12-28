@@ -22,7 +22,7 @@ import {
 } from '../home-plan.ts';
 import { CalendarDayBody } from './CalendarToday.tsx';
 import '../home.css';
-import { MusicHomeCard } from './Music.tsx';
+import { MusicHomeCard, MUSIC_HOME_CARD, MUSIC_HOME_COPY } from './Music.tsx';
 import { TasksTodayCard } from './Tasks.tsx';
 import { PensieveHomeRow } from './PensieveHome.tsx';
 import { ZoneHome } from './ZoneMode.tsx';
@@ -93,8 +93,8 @@ export function Home({ me, go }: Props) {
             {widgets.music ? (
               <MusicHomeCard initial={widgets.music} go={go} measure={(el) => recordFootprint('today.music', el)} />
             ) : withheld.has('widgets.music') ? (
-              <section className="mu-home" aria-busy={homeFailed ? undefined : 'true'} style={{ minHeight: footprint('today.music') }}>
-                {homeFailed ? <p>{NOT_SURE}</p> : null}
+              <section className={MUSIC_HOME_CARD} aria-busy={homeFailed ? undefined : 'true'} style={{ minHeight: footprint('today.music') }}>
+                {homeFailed ? <p className={MUSIC_HOME_COPY}>{NOT_SURE}</p> : null}
               </section>
             ) : null}
             <HomeHouse
