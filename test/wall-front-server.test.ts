@@ -204,12 +204,12 @@ describe('the night hours round-trip through pensieve/front.json, and the drill 
         front.restoreFront(db, [{ path: 'pensieve/front.json', content: JSON.stringify([row]) }], peopleInDb(db), new TextNormalization());
       } finally { db.close(); }
     };
-    expect(bad({ ...rows[0], from: '21:10' })).toThrow(/could not have set/);
-    expect(bad({ ...rows[0], to: rows[0].from })).toThrow(/could not have set/);
-    expect(bad({ ...rows[0], set_by: 'nobody.at.all' })).toThrow(/names no parent/);
+    expect(bad({ ...rows[0], from: '21:10' })).toThrow(/no podría haber fijado/);
+    expect(bad({ ...rows[0], to: rows[0].from })).toThrow(/no podría haber fijado/);
+    expect(bad({ ...rows[0], set_by: 'nobody.at.all' })).toThrow(/no nombra a ningún progenitor/);
     // A setter whose role a parent changed later restores as written (fix round, digest #15): this was refused before.
     expect(bad({ ...rows[0], set_by: seededPeople(h.db).childUsername })).not.toThrow();
-    expect(bad({ ...rows[0], extra: 1 })).toThrow(/malformed/);
+    expect(bad({ ...rows[0], extra: 1 })).toThrow(/mal formada/);
   });
 
   test('a restored copy matches; a changed time or a lost row is named', () => {

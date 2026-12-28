@@ -10,21 +10,21 @@ import { seedUsers, userId } from '../server/seed.ts';
 type App = ReturnType<typeof createApp>;
 
 const MEMBER_NAV = [
-  { label: 'Home', glyph: '🏠', href: '/', order: 10 },
-  { label: 'The Calendar', glyph: '🗓', href: '/calendar', order: 18 },
-  { label: 'The Owlery', glyph: '✉', href: '/owlery', order: 40 },
-  { label: 'Music', glyph: '♫', href: '/music', order: 61 },
-  { label: 'Tasks', glyph: '✅', href: '/tasks', order: 72 },
-  { label: 'Groceries', glyph: '🧺', href: '/grocery', order: 74 },
-  { label: 'Pensieve', glyph: '🌀', href: '/pensieve', order: 77 },
-  { label: 'Family', glyph: '🃏', href: '/family', order: 90 },
+  { label: 'Inicio', glyph: '🏠', href: '/', order: 10 },
+  { label: 'El Calendario', glyph: '🗓', href: '/calendar', order: 18 },
+  { label: 'El Búho', glyph: '✉', href: '/owlery', order: 40 },
+  { label: 'Música', glyph: '♫', href: '/music', order: 61 },
+  { label: 'Tareas', glyph: '✅', href: '/tasks', order: 72 },
+  { label: 'Compras', glyph: '🧺', href: '/grocery', order: 74 },
+  { label: 'El Pensadero', glyph: '🌀', href: '/pensieve', order: 77 },
+  { label: 'Familia', glyph: '🃏', href: '/family', order: 90 },
 ];
 
 const EVERYDAY_SEASON = { name: 'base', theme: 'base' };
 const BRANDING = {
-  houseName: 'The Burrow',
-  dailyTitle: 'The Daily Burrow',
-  coinName: 'Burrow Koin',
+  houseName: 'La Madriguera',
+  dailyTitle: 'El Diario de la Madriguera',
+  coinName: 'Koin de la Madriguera',
 };
 
 const MEMBER_WIDGETS = {
@@ -38,17 +38,17 @@ const MEMBER_WIDGETS = {
     events: [],
     pill: {
       kind: 'unknown',
-      label: 'Daddy',
+      label: 'Papi',
       until: null,
       until_label: null,
-      text: 'Not sure about Daddy — not connected',
+      text: 'No estoy seguro sobre Papi — sin conexión',
     },
     synced_at: null,
     stale: true,
     feeds: [
       {
         id: 'family',
-        label: 'Family',
+        label: 'Familia',
         person: null,
         state: 'not_connected',
         account_email: null,
@@ -58,8 +58,8 @@ const MEMBER_WIDGETS = {
       },
       {
         id: 'work',
-        label: 'Daddy · work',
-        person: { id: '', name: 'Daddy' },
+        label: 'Papi · trabajo',
+        person: { id: '', name: 'Papi' },
         state: 'not_connected',
         account_email: null,
         last_synced_at: null,
@@ -174,8 +174,8 @@ describe('guest RBAC and Keeper API', () => {
         slug: 'nana',
       },
       nav: [
-        { label: 'Home', glyph: '🏠', href: '/', order: 10 },
-        { label: 'Groceries', glyph: '🧺', href: '/grocery', order: 74 },
+        { label: 'Inicio', glyph: '🏠', href: '/', order: 10 },
+        { label: 'Compras', glyph: '🧺', href: '/grocery', order: 74 },
       ],
       season: EVERYDAY_SEASON,
       branding: BRANDING,
@@ -185,8 +185,8 @@ describe('guest RBAC and Keeper API', () => {
     expect(home.status).toBe(200);
     expect(await home.json()).toEqual({
       nav: [
-        { label: 'Home', glyph: '🏠', href: '/', order: 10 },
-        { label: 'Groceries', glyph: '🧺', href: '/grocery', order: 74 },
+        { label: 'Inicio', glyph: '🏠', href: '/', order: 10 },
+        { label: 'Compras', glyph: '🧺', href: '/grocery', order: 74 },
       ],
       widgets: { grocery: { needs: 0 } },
     });
@@ -299,12 +299,12 @@ describe('guest RBAC and Keeper API', () => {
         role: 'member',
         slug: 'nora',
       },
-      nav: MEMBER_NAV,
+      nav: MEMBER_NAV.map((n) => n.href === '/calendar' ? { ...n, label: 'El Calendario' } : n.href === '/owlery' ? { ...n, label: 'El Búho' } : n.href === '/music' ? { ...n, label: 'Música' } : n),
       season: EVERYDAY_SEASON,
       branding: BRANDING,
     });
     expect(await (await app.fetch(request('/api/home', { cookie: member }))).json()).toEqual({
-      nav: MEMBER_NAV,
+      nav: MEMBER_NAV.map((n) => n.href === '/calendar' ? { ...n, label: 'El Calendario' } : n.href === '/owlery' ? { ...n, label: 'El Búho' } : n.href === '/music' ? { ...n, label: 'Música' } : n),
       widgets: MEMBER_WIDGETS,
     });
     app.db.close();

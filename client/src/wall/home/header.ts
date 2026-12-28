@@ -51,7 +51,7 @@ const dayFormatters = new Map<string, Intl.DateTimeFormat>();
 function getTimeFormatter(zone: string): Intl.DateTimeFormat {
   let fmt = timeFormatters.get(zone);
   if (!fmt) {
-    fmt = new Intl.DateTimeFormat('en-US', { timeZone: zone, hour: 'numeric', minute: '2-digit', hour12: true });
+    fmt = new Intl.DateTimeFormat('es', { timeZone: zone, hour: 'numeric', minute: '2-digit', hour12: true });
     timeFormatters.set(zone, fmt);
   }
   return fmt;
@@ -60,7 +60,7 @@ function getTimeFormatter(zone: string): Intl.DateTimeFormat {
 function getDateFormatter(zone: string): Intl.DateTimeFormat {
   let fmt = dateFormatters.get(zone);
   if (!fmt) {
-    fmt = new Intl.DateTimeFormat('en-GB', { timeZone: zone, weekday: 'long', day: 'numeric', month: 'long' });
+    fmt = new Intl.DateTimeFormat('es', { timeZone: zone, weekday: 'long', day: 'numeric', month: 'long' });
     dateFormatters.set(zone, fmt);
   }
   return fmt;
@@ -105,7 +105,7 @@ export function houseClock(now: Date): HouseClock {
  */
 export function houseLostLine(heardAt: number | null, openedAt: number, now: number): string | null {
   if (now - (heardAt ?? openedAt) < LOST_AFTER_MS) return null;
-  if (heardAt === null) return 'Never heard from the house';
+  if (heardAt === null) return 'Nunca hubo respuesta de la casa';
   const { time, half } = houseClock(new Date(heardAt));
-  return `Lost the house · last heard ${time} ${half}`;
+  return `Se perdió la casa · última señal ${time} ${half}`;
 }

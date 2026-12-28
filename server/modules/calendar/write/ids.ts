@@ -26,10 +26,10 @@ export function wallIdFor(key: string): string {
 /** `family:<id>` as every payload names an event; anything else is refused before Google is asked. */
 export function rawWallId(payloadId: unknown): string {
   if (typeof payloadId !== 'string' || !payloadId.startsWith('family:')) {
-    throw forbidden('the wall changes only events it added to the family calendar');
+    throw forbidden('la pared solo cambia eventos que agregó al calendario familiar');
   }
   const id = payloadId.slice('family:'.length);
-  if (!isWallId(id)) throw forbidden('the wall changes only events it added');
+  if (!isWallId(id)) throw forbidden('la pared solo cambia eventos que agregó');
   return id;
 }
 
@@ -38,7 +38,7 @@ export function rawWallId(payloadId: unknown): string {
  * "Can only be seen or modified by the creator of the event", so the wall's
  * key reading it back is the proof the event is the wall's own.
  */
-export const WALL_SOURCE_TITLE = 'The Burrow wall';
+export const WALL_SOURCE_TITLE = 'La pared de La Madriguera';
 export function wallSourceUrl(id: string): string {
   return `https://burrow.invalid/wall/${id}`;
 }

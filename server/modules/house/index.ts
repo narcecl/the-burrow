@@ -10,7 +10,7 @@ import { panelWeather } from './weather.ts';
  */
 export const house: BurrowModule = {
   id: 'house',
-  title: 'The House',
+  title: 'La Casa',
   migrations: [],
   routes: [],
   widget: () => undefined,

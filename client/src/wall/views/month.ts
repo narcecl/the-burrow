@@ -82,12 +82,15 @@ export const WALL_MONTH_PATH = '/api/panel/m/calendar/month';
 export type KeptWindow = { from: string; to: string };
 
 const MONTHS = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
+  'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+  'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
 ] as const;
-const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] as const;
+const WEEKDAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'] as const;
 
-export const shortMonth = (month: number): string => (MONTHS[month] ?? '').slice(0, 3);
+export const shortMonth = (month: number): string => {
+  const name = (MONTHS[month] ?? '').slice(0, 3);
+  return name ? `${name[0]!.toUpperCase()}${name.slice(1)}` : '';
+};
 
 export function monthKey({ year, month }: MonthCursor): string {
   return `${String(year).padStart(4, '0')}-${String(month + 1).padStart(2, '0')}`;
@@ -96,13 +99,13 @@ export function monthKey({ year, month }: MonthCursor): string {
 /** 'Wednesday 25 November', as the mockup's day card titles a day. */
 export function longDay(day: string): string {
   const at = noonUtc(day);
-  return `${WEEKDAYS[at.getUTCDay()]} ${at.getUTCDate()} ${MONTHS[at.getUTCMonth()]}`;
+  return `${WEEKDAYS[at.getUTCDay()]} ${at.getUTCDate()} de ${MONTHS[at.getUTCMonth()]}`;
 }
 
 /** '22 October': a window's edge in words. */
 export function shortDay(day: string): string {
   const at = noonUtc(day);
-  return `${at.getUTCDate()} ${MONTHS[at.getUTCMonth()]}`;
+  return `${at.getUTCDate()} de ${MONTHS[at.getUTCMonth()]}`;
 }
 
 /**
@@ -123,7 +126,7 @@ function houseClock(iso: string | null, zone: string): string | null {
   if (!iso) return null;
   const at = Date.parse(iso);
   if (Number.isNaN(at)) return null;
-  return new Intl.DateTimeFormat('en-US', { timeZone: zone, hour: 'numeric', minute: '2-digit' }).format(new Date(at));
+  return new Intl.DateTimeFormat('es', { timeZone: zone, hour: 'numeric', minute: '2-digit' }).format(new Date(at));
 }
 
 /** An event is done once it has ended; one with no end once it has begun (the Today card's rule). */
@@ -146,8 +149,8 @@ function byStart(left: WallMonthEvent, right: WallMonthEvent): number {
 /** A timed event's own part of one day: its start on its first day, its end on its last, all day on the days between. */
 function timedPart(event: WallMonthEvent, day: string): string {
   if (event.days[0] === day) return compactClock(event.start_label);
-  if (event.days[event.days.length - 1] === day) return `till ${compactClock(event.end_label)}`;
-  return 'All day';
+  if (event.days[event.days.length - 1] === day) return `hasta ${compactClock(event.end_label)}`;
+  return 'Todo el día';
 }
 
 /**
@@ -160,7 +163,7 @@ function chipTime(event: WallMonthEvent, day: string): { time: string; dates: st
   const time = timedPart(event, day);
   const dates = longDates(event);
   if (!dates) return { time, dates: null };
-  return time === 'All day' ? { time: dates, dates: null } : { time, dates };
+  return time === 'Todo el día' ? { time: dates, dates: null } : { time, dates };
 }
 
 /** An event of this many days or more is said by its dates wherever the wall lists it (ISC-199). */
@@ -196,7 +199,13 @@ function longDates(event: WallMonthEvent): string | null {
 
 /** The work feed's person in the Today block's own words ('Dad'), uppercased for the mark on a work event. */
 export function workMark(workLabel: string): string {
-  return (workLabel.trim() || 'Work').toUpperCase();
+  return (workLabel.trim() || 'Trabajo').toUpperCase();
+}
+
+/** The work calendar's label on the wall, with the server's plain "Work" said in Spanish. */
+export function visibleWorkLabel(workLabel: string | undefined): string {
+  const name = (workLabel ?? '').trim();
+  return name && name.toLowerCase() !== 'work' ? name : 'Trabajo';
 }
 
 /**
@@ -207,18 +216,18 @@ export function workMark(workLabel: string): string {
  */
 export function workOwner(workLabel: string): string | null {
   const name = workLabel.trim();
-  return name && name.toLowerCase() !== 'work' ? name : null;
+  return name && name.toLowerCase() !== 'work' && name.toLowerCase() !== 'trabajo' ? name : null;
 }
 
 // ── a month's calendar health in words (ISC-90 on this page) ──
 
 function feedNotice(feed: CalendarFeed, zone: string): string | null {
   if (feed.state === 'not_connected') return null;
-  if (feed.state === 'disconnected') return `${feed.label} calendar is not connected`;
-  if (feed.state === 'paused') return `${feed.label} calendar is paused`;
+  if (feed.state === 'disconnected') return `El calendario de ${feed.label} no está conectado`;
+  if (feed.state === 'paused') return `El calendario de ${feed.label} está en pausa`;
   if (!feed.stale) return null;
   const at = houseClock(feed.last_synced_at, zone);
-  return at === null ? `${feed.label} calendar has not synced yet` : `${feed.label} calendar last checked ${at}`;
+  return at === null ? `El calendario de ${feed.label} aún no se sincroniza` : `El calendario de ${feed.label} se revisó por última vez a las ${at}`;
 }
 
 export type CalendarHealth = {
@@ -234,7 +243,7 @@ export type CalendarHealth = {
 
 export function calendarHealth(feeds: readonly CalendarFeed[], zone: string): CalendarHealth {
   const wired = feeds.filter((feed) => feed.state !== 'not_connected');
-  if (wired.length === 0) return { fresh: false, none: true, notices: ['The calendar is not connected yet'], wired: 0 };
+  if (wired.length === 0) return { fresh: false, none: true, notices: ['El calendario aún no está conectado'], wired: 0 };
   const notices = wired.map((feed) => feedNotice(feed, zone)).filter((line): line is string => line !== null);
   return { fresh: notices.length === 0, none: false, notices, wired: wired.length };
 }
@@ -445,7 +454,7 @@ export function buildMonth({ cursor, data, kept, now, failed }: MonthInput): Mon
       // Today lists what is still to come first; what is over goes last, struck, and folds first.
       if (isToday) timed.sort((a, b) => Number(a.done) - Number(b.done));
       const spilled = (overflow.get(day) ?? []).map((event): MonthChip => ({
-        id: event.id, title: event.title, time: 'All day', dates: longDates(event), work: event.feed === 'work', done: false,
+        id: event.id, title: event.title, time: 'Todo el día', dates: longDates(event), work: event.feed === 'work', done: false,
       }));
       const top = bars.reduce((lane, bar) => (bar.from <= column && bar.to >= column ? Math.max(lane, bar.lane) : lane), -1);
       return {
@@ -476,25 +485,25 @@ export function buildMonth({ cursor, data, kept, now, failed }: MonthInput): Mon
   const backTo = MONTHS[Number(today.slice(5, 7)) - 1]!;
   const gone = window && ownDays.every((cell) => notKept(cell.kept))
     ? {
-      title: `${MONTHS[cursor.month]} is ${ownDays[0]!.kept === 'before' ? 'further back' : 'further ahead'} than the wall keeps`,
-      body: `The wall holds the calendar from ${shortDay(window.from)} to ${shortDay(window.to)}. Tap the month's name to come back to ${backTo}.`,
+      title: `${MONTHS[cursor.month]} está ${ownDays[0]!.kept === 'before' ? 'más atrás' : 'más adelante'} de lo que guarda la pared`,
+      body: `La pared guarda el calendario del ${shortDay(window.from)} al ${shortDay(window.to)}. Toca el nombre del mes para volver a ${backTo}.`,
     }
     : null;
   const blind = gone ? null
     : health?.none ? {
-      title: 'The calendar is not connected yet',
-      body: 'The wall cannot see the family\'s calendar, so an empty day here does not mean a free one.',
+      title: 'El calendario aún no está conectado',
+      body: 'La pared no puede ver el calendario de la familia, así que un día vacío aquí no significa que esté libre.',
     }
     : !data && failed ? {
-      title: `Not sure what is on in ${MONTHS[cursor.month]}`,
-      body: 'The wall could not read this month from the house, so an empty day here does not mean a free one. It keeps trying.',
+      title: `No se sabe qué hay en ${MONTHS[cursor.month]}`,
+      body: 'La pared no pudo leer este mes de la casa, así que un día vacío aquí no significa que esté libre. Lo sigue intentando.',
     }
     : null;
 
   return {
     key,
     title: `${MONTHS[cursor.month]} ${cursor.year}`,
-    sub: thisMonth ? 'this month' : `tap for ${backTo}`,
+    sub: thisMonth ? 'este mes' : `toca para ${backTo}`,
     prev: shortMonth(shiftMonth(cursor, -1).month),
     next: shortMonth(shiftMonth(cursor, 1).month),
     thisMonth,
@@ -503,9 +512,9 @@ export function buildMonth({ cursor, data, kept, now, failed }: MonthInput): Mon
     gone,
     blind,
     status: monthStatus({ key: MONTHS[cursor.month]!, data: data && data.month === key ? data : null, failed, ownDays, window, health }),
-    work: (data?.work_label ?? '').trim() || 'Work',
+    work: visibleWorkLabel(data?.work_label),
     workPerson: data && data.month === key ? workOf(data, 'work:') : null,
-    quietWords: health?.fresh && !failed ? 'A quiet week: nothing on the calendar' : 'Not sure about this week: the wall cannot tell what is on',
+    quietWords: health?.fresh && !failed ? 'Una semana tranquila: nada en el calendario' : 'No se sabe sobre esta semana: la pared no puede decir qué hay',
     unsure: !(health?.fresh && !failed),
   };
 }
@@ -521,29 +530,29 @@ function monthStatus(input: {
   const { key, data, failed, ownDays, window, health } = input;
   if (!data) {
     return failed
-      ? { warn: true, text: `Could not read ${key} from the house · trying again` }
-      : { warn: false, text: `Reading ${key}…` };
+      ? { warn: true, text: `No se pudo leer ${key} de la casa · reintentando` }
+      : { warn: false, text: `Leyendo ${key}…` };
   }
   if (failed) {
     const at = houseClock(data.now, data.tz);
-    return { warn: true, text: `Lost the house · showing ${key} as it was${at ? ` at ${at}` : ''}` };
+    return { warn: true, text: `Se perdió la casa · mostrando ${key} como estaba${at ? ` a las ${at}` : ''}` };
   }
   if (health && !health.fresh) return { warn: true, text: health.notices.join(' · ') };
   // Days the window has moved onto since this month was read: the month's own read is on its way (a failed one is said above).
   const unread = ownDays.filter((cell) => cell.kept === 'unread');
   if (unread.length > 0) {
     const a = unread[0]!.day, b = unread[unread.length - 1]!.day;
-    return { warn: true, text: `${a === b ? shortDay(a) : `${shortDay(a)} to ${shortDay(b)}`} not read yet · reading ${key} again` };
+    return { warn: true, text: `${a === b ? shortDay(a) : `${shortDay(a)} a ${shortDay(b)}`} aún sin leer · leyendo ${key} de nuevo` };
   }
   const cut = ownDays.filter((cell) => notKept(cell.kept));
   if (window && cut.length > 0 && cut.length < ownDays.length) {
     return cut[0]!.kept === 'before'
-      ? { warn: true, text: `Before ${shortDay(window.from)} is not kept on the wall` }
-      : { warn: true, text: `After ${shortDay(window.to)} is not on the wall yet` };
+      ? { warn: true, text: `Antes del ${shortDay(window.from)} no se guarda en la pared` }
+      : { warn: true, text: `Después del ${shortDay(window.to)} aún no está en la pared` };
   }
   const at = houseClock(data.synced_at, data.tz);
-  const which = health && health.wired > 1 ? 'Both calendars' : 'The calendar';
-  return { warn: false, text: `${which} up to date${at ? ` · ${at}` : ''}` };
+  const which = health && health.wired > 1 ? 'Ambos calendarios' : 'El calendario';
+  return { warn: false, text: `${which} al día${at ? ` · ${at}` : ''}` };
 }
 
 /** How often the page looks at the clock between day turns: what is over today. */
@@ -669,7 +678,7 @@ export function capLanes(week: MonthWeek, lanes: number): MonthWeek {
     days: week.days.map((cell) => ({
       ...cell,
       chips: [
-        ...moved.filter((bar) => covers(bar, cell.column)).map((bar): MonthChip => ({ id: bar.id, title: bar.title, time: 'All day', dates: bar.dates ?? null, work: bar.work, done: false })),
+        ...moved.filter((bar) => covers(bar, cell.column)).map((bar): MonthChip => ({ id: bar.id, title: bar.title, time: 'Todo el día', dates: bar.dates ?? null, work: bar.work, done: false })),
         ...cell.chips,
       ],
       listRow: bars.reduce((row, bar) => (covers(bar, cell.column) ? Math.max(row, bar.lane + 1) : row), 0),
@@ -681,8 +690,8 @@ export function capLanes(week: MonthWeek, lanes: number): MonthWeek {
 export function moreWords(total: number, shown: number, foldedAllDone: boolean): string {
   const left = total - shown;
   if (left <= 0) return '';
-  if (shown === 0) return `${total} ${total === 1 ? 'thing' : 'things'}`;
-  return foldedAllDone ? `+${left} done earlier` : `+${left} more`;
+  if (shown === 0) return `${total} ${total === 1 ? 'cosa' : 'cosas'}`;
+  return foldedAllDone ? `+${left} ya hechas` : `+${left} más`;
 }
 
 // ── a day, opened ──
@@ -732,55 +741,55 @@ export function dayCard(day: string, data: WallCalendarMonth | null, kept: KeptW
   const isToday = day === today;
   if (notKept(state)) {
     return {
-      day, title, today: isToday, sub: 'Not kept on the wall', rows: [],
-      none: `The wall keeps the calendar from ${shortDay(window!.from)} to ${shortDay(window!.to)}. This day is outside it.`,
+      day, title, today: isToday, sub: 'No se guarda en la pared', rows: [],
+      none: `La pared guarda el calendario del ${shortDay(window!.from)} al ${shortDay(window!.to)}. Este día queda fuera.`,
     };
   }
   // A day the window moved onto after this month was read: the held answer never saw it, so it says nothing of it.
   if (state === 'unread') {
     return {
-      day, title, today: isToday, sub: 'Not sure what is on', rows: [],
+      day, title, today: isToday, sub: 'No se sabe qué hay', rows: [],
       none: failed
-        ? 'The wall could not read this day from the house yet, so it cannot tell what is on. It keeps trying.'
-        : 'The wall has not read this day yet. It is reading this month from the house again.',
+        ? 'La pared aún no pudo leer este día de la casa, así que no puede decir qué hay. Lo sigue intentando.'
+        : 'La pared aún no ha leído este día. Está leyendo este mes de la casa de nuevo.',
     };
   }
   // Nothing held yet: still reading, or every read so far has failed, said as the month's never-read overlay says it.
   if (!data) {
     return failed
-      ? { day, title, today: isToday, sub: 'Not sure what is on', rows: [], none: 'The wall could not read this month from the house, so it cannot tell what is on this day. It keeps trying.' }
-      : { day, title, today: isToday, sub: 'Reading the calendar…', rows: [], none: 'The wall is still reading this month from the house.' };
+      ? { day, title, today: isToday, sub: 'No se sabe qué hay', rows: [], none: 'La pared no pudo leer este mes de la casa, así que no puede decir qué hay este día. Lo sigue intentando.' }
+      : { day, title, today: isToday, sub: 'Leyendo el calendario…', rows: [], none: 'La pared aún está leyendo este mes de la casa.' };
   }
   const events = data.events.filter((event) => event.days.includes(day)).sort(byStart);
   const work = events.filter((event) => event.feed === 'work').length;
   const health = calendarHealth(data.feeds, data.tz);
   // Why an empty day cannot be called free; none when the newest read succeeded and the calendar is fresh.
-  const unsure = [...(failed ? ['the wall lost the house'] : []), ...health.notices];
+  const unsure = [...(failed ? ['la pared perdió la casa'] : []), ...health.notices];
   // Next up is the first event that has not started: one already running is not next (the mockup's start-time rule).
   const next = isToday ? events.find((event) => !event.all_day && Date.parse(event.start ?? '') > now) ?? null : null;
   const owner = workOwner(data.work_label);
   const sub = [
-    events.length ? `${events.length} ${events.length === 1 ? 'thing' : 'things'}` : unsure.length ? 'Not sure what is on' : 'Nothing on',
-    work ? `${work} on ${owner ? `${owner}'s` : 'the'} work calendar` : null,
-    day < today ? 'already past' : null,
+    events.length ? `${events.length} ${events.length === 1 ? 'cosa' : 'cosas'}` : unsure.length ? 'No se sabe qué hay' : 'Nada',
+    work ? `${work} en el calendario de trabajo${owner ? ` de ${owner}` : ''}` : null,
+    day < today ? 'ya pasó' : null,
   ].filter(Boolean).join(' · ');
   const rows = events.map((event): DayRow => ({
     id: event.id,
     // An event a week or longer keeps its dates on the line above its title (`span`), where a span with years
     // has the title's width; the time column keeps the day's own part of it.
     time: event.all_day
-      ? (event.days.length > 1 && !longDates(event) ? rangeWords(event) : 'All day')
+      ? (event.days.length > 1 && !longDates(event) ? rangeWords(event) : 'Todo el día')
       : timedPart(event, day),
     title: event.title,
     work: event.feed === 'work',
     done: isToday && eventDone(event, now),
     next: event === next,
-    nth: event.days.length > 1 ? `Day ${event.days.indexOf(day) + 1} of ${event.days.length}` : null,
+    nth: event.days.length > 1 ? `Día ${event.days.indexOf(day) + 1} de ${event.days.length}` : null,
     span: longDates(event),
   }));
   const none = rows.length > 0 ? null
-    : unsure.length === 0 ? 'Nothing on the calendar this day.'
-    : `Not sure what is on: ${unsure.join(' · ').replace(/^./, (c) => c.toLowerCase())}.`;
+    : unsure.length === 0 ? 'No hay nada en el calendario este día.'
+    : `No se sabe qué hay: ${unsure.join(' · ').replace(/^./, (c) => c.toLowerCase())}.`;
   return { day, title, today: isToday, sub, rows, none, workPerson: workOf(data, 'work:') };
 }
 

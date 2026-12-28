@@ -31,7 +31,7 @@ export function visiblePeople<T extends { id: string | null }>(
 
 /** Keep the surface's shape and content; replace only the identifying fields. */
 export function maskGuest<T extends { id: string | null; name: string | null; glyph?: string | null }>(
-  db: DB, person: T, viewerId: string | null, fallback = 'Someone',
+  db: DB, person: T, viewerId: string | null, fallback = 'Alguien',
 ): T {
   if (!guestVisible(db, person.id, viewerId)) {
     return { ...person, id: '', name: fallback, ...('glyph' in person ? { glyph: '' } : {}) };
@@ -43,7 +43,7 @@ export function maskGuest<T extends { id: string | null; name: string | null; gl
 
 /** One name through the seam: the viewer's word for this person. */
 export function nameFor(
-  db: DB, personId: string | null, name: string, viewerId: string | null, fallback = 'Someone',
+  db: DB, personId: string | null, name: string, viewerId: string | null, fallback = 'Alguien',
 ): string {
   return maskGuest(db, { id: personId, name }, viewerId, fallback).name ?? name;
 }

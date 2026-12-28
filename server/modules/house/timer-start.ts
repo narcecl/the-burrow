@@ -247,7 +247,7 @@ export function createTimerStartApi(deps: TimerStartDeps): (ctx: PanelApiCtx) =>
 
     if (!isRecord(body) || Object.keys(body).toSorted().join() !== 'id,name,seconds' || typeof body.id !== 'string' || !REQUEST_ID.test(body.id)) {
       record(ctx.db, action, 'bad_request', null, false);
-      throw badRequest('expected { id, seconds, name }');
+      throw badRequest('se esperaba { id, seconds, name }');
     }
     const key = `${ctx.subPath}:${body.id}`;
     const repeat = answered.get(key);
@@ -262,7 +262,7 @@ export function createTimerStartApi(deps: TimerStartDeps): (ctx: PanelApiCtx) =>
     };
     if (seconds === null || name === undefined) {
       record(ctx.db, action, 'bad_request', seconds, false);
-      throw badRequest(seconds === null ? 'a timer is 1 second to 24 hours, in whole seconds' : 'that name is not on the list');
+      throw badRequest(seconds === null ? 'un temporizador es de 1 segundo a 24 horas, en segundos enteros' : 'ese nombre no está en la lista');
     }
 
     const send = deps.send();

@@ -63,7 +63,7 @@ const clockOf = (minutes: number) => `${String(Math.floor(minutes / 60)).padStar
  * sent again with every retry of it (docs/AGENT-API.md).
  */
 export function readVoiceBody(raw: unknown, at: number, db?: DB): AddFields {
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw badRequest('a voice add is an object');
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw badRequest('un alta por voz debe ser un objeto');
   const body = { ...(raw as Record<string, unknown>) };
   for (const slot of ['start', 'end'] as const) if (body[slot] === null || body[slot] === '') delete body[slot];
   for (const slot of ['all_day', 'days'] as const) if (body[slot] === null) delete body[slot];
@@ -80,22 +80,21 @@ export function readVoiceBody(raw: unknown, at: number, db?: DB): AddFields {
 function spokenClock(clock: string): string {
   const minutes = minutesOf(clock);
   const hour = Math.floor(minutes / 60);
-  const twelve = hour % 12 === 0 ? 12 : hour % 12;
-  const rest = minutes % 60 ? `:${String(minutes % 60).padStart(2, '0')}` : '';
-  return `${twelve}${rest} ${hour < 12 ? 'AM' : 'PM'}`;
+  const rest = String(minutes % 60).padStart(2, '0');
+  return `${hour}:${rest}`;
 }
 
-const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const WEEKDAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
-/** "today", "tomorrow", "on Saturday" within the week, else "on Saturday 12 December". */
+/** "hoy", "mañana", "el sábado" within the week, else "el sábado 12 de diciembre". */
 function spokenDay(day: string, today: string): string {
-  if (day === today) return 'today';
-  if (day === shiftDay(today, 1)) return 'tomorrow';
+  if (day === today) return 'hoy';
+  if (day === shiftDay(today, 1)) return 'mañana';
   const [y, m, d] = day.split('-').map(Number) as [number, number, number];
   const weekday = WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]!;
-  if (day < today) return day === shiftDay(today, -1) ? 'yesterday' : `on ${weekday} ${d} ${MONTHS[m - 1]}`;
-  return day <= shiftDay(today, 6) ? `on ${weekday}` : `on ${weekday} ${d} ${MONTHS[m - 1]}`;
+  if (day < today) return day === shiftDay(today, -1) ? 'ayer' : `el ${weekday} ${d} de ${MONTHS[m - 1]}`;
+  return day <= shiftDay(today, 6) ? `el ${weekday}` : `el ${weekday} ${d} de ${MONTHS[m - 1]}`;
 }
 
 /**
@@ -105,16 +104,16 @@ function spokenDay(day: string, today: string): string {
  * settled too late to have one.
  */
 export function voiceSay(state: AddAnswer['body']['state'], fields: AddFields, words: string, at: number, undo: boolean): string {
-  const when = `${spokenDay(fields.day, dayOf(at, tz()))}${fields.allDay ? '' : ` at ${spokenClock(fields.start!)}`}`;
-  if (state === 'saved') return undo ? `Added ${fields.title} ${when}. It's on the wall, and you can tap Undo there.` : `Added ${fields.title} ${when}. It's on the wall.`;
-  if (state === 'not_sure') return "I'm not sure that saved yet. The wall is checking with Google.";
-  if (state === 'removed') return 'That one was added and then removed.';
-  return `I couldn't add that. ${words.replace(/^Not saved\.\s*/, '')}`.trim();
+  const when = `${spokenDay(fields.day, dayOf(at, tz()))}${fields.allDay ? '' : ` a las ${spokenClock(fields.start!)}`}`;
+  if (state === 'saved') return undo ? `Agregado ${fields.title} ${when}. Está en la pared y puedes tocar Deshacer allí.` : `Agregado ${fields.title} ${when}. Está en la pared.`;
+  if (state === 'not_sure') return 'Aún no estoy seguro de que se haya guardado. La pared está revisando con Google.';
+  if (state === 'removed') return 'Ese se agregó y luego se eliminó.';
+  return `No pude agregar eso. ${words.replace(/^No guardado\.\s*/, '')}`.trim();
 }
 
-export const KEY_USED_WORDS = 'Not saved. That key was already used for another event.';
+export const KEY_USED_WORDS = 'No guardado. Esa clave ya se usó para otro evento.';
 /** A saved row whose event cannot be compared with this request: said without this request's title. */
-export const ALREADY_ON_WORDS = "That one is already on the calendar.";
+export const ALREADY_ON_WORDS = 'Ese ya está en el calendario.';
 
 /**
  * The door's answer, with what Pat says back. An answer from a row the key
@@ -198,9 +197,9 @@ export function voiceUndoOffered(db: DB, payloadId: string, at: number): boolean
 function openVoiceAdd(db: DB, payloadId: unknown, at: number): VoiceRow {
   const id = rawWallId(payloadId);
   const row = wallRow(db, id);
-  if (!row || row.via !== 'voice') throw forbidden("the wall's Undo is only for what Pat just added");
+  if (!row || row.via !== 'voice') throw forbidden('El Deshacer de la pared es solo para lo que Pat acaba de agregar');
   const add = voiceAdds(db, id)[0] ?? null;
-  if (!add || at > undoUntil(add)) throw new HttpError(409, 'Undo has closed. A parent can remove it from Add event.', 'conflict');
+  if (!add || at > undoUntil(add)) throw new HttpError(409, 'Deshacer ya cerró. Un progenitor puede eliminarlo desde Agregar evento.', 'conflict');
   return add;
 }
 
@@ -236,8 +235,8 @@ export async function undoVoiceAdd(db: DB, payloadId: unknown, at: number): Prom
   } catch (error) {
     if (error instanceof HttpError && error.status === 409) {
       const id = rawWallId(payloadId);
-      if (wallRow(db, id)?.state === 'removed') return { status: 200, body: { state: 'removed', id: `family:${id}`, words: 'Already removed.' } };
-      return { status: 409, body: { state: 'not_removed', id: `family:${id}`, words: 'Undo has closed. A parent can remove it from Add event.' } };
+      if (wallRow(db, id)?.state === 'removed') return { status: 200, body: { state: 'removed', id: `family:${id}`, words: 'Ya fue eliminado.' } };
+      return { status: 409, body: { state: 'not_removed', id: `family:${id}`, words: 'Deshacer ya cerró. Un progenitor puede eliminarlo desde Agregar evento.' } };
     }
     throw error;
   }

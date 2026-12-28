@@ -84,22 +84,22 @@ export function firstName(name: string): string {
  * once; at most eight. Throws a 400 that says which rule a name broke.
  */
 export function cleanNames(raw: unknown): string[] {
-  if (!Array.isArray(raw)) throw badRequest('Send { names }: a list of the names this person goes by.');
+  if (!Array.isArray(raw)) throw badRequest('Envía { names }: una lista de los nombres por los que se conoce a esta persona.');
   const out: string[] = [];
   const seen = new Set<string>();
   for (const value of raw) {
-    if (typeof value !== 'string') throw badRequest('Each name must be words.');
-    if (hasLineBreak(value)) throw badRequest('Each name is one line.');
+    if (typeof value !== 'string') throw badRequest('Cada nombre debe ser palabras.');
+    if (hasLineBreak(value)) throw badRequest('Cada nombre es una sola línea.');
     const name = value.normalize('NFC').trim().replace(/\s+/g, ' ');
     if (!name) continue;
-    if (name.length > MAX_NAME) throw badRequest(`"${name.slice(0, MAX_NAME)}..." is longer than ${MAX_NAME} letters.`);
-    if (!NAME.test(name)) throw badRequest(`"${name}" can hold only letters, with a space, apostrophe or hyphen between them.`);
-    if (roleWord(name)) throw badRequest(`"${name}" is everyone's ${fold(name).startsWith('m') ? 'mom' : 'dad'}, so it never picks out one person.`);
+    if (name.length > MAX_NAME) throw badRequest(`"${name.slice(0, MAX_NAME)}..." es más largo que ${MAX_NAME} letras.`);
+    if (!NAME.test(name)) throw badRequest(`"${name}" solo puede tener letras, con un espacio, apóstrofo o guion entre ellas.`);
+    if (roleWord(name)) throw badRequest(`"${name}" es la ${fold(name).startsWith('m') ? 'mamá' : 'papá'} de todos, así que no identifica a una persona.`);
     if (seen.has(fold(name))) continue;
     seen.add(fold(name));
     out.push(name);
   }
-  if (out.length > MAX_NAMES) throw badRequest(`One person can go by at most ${MAX_NAMES} names.`);
+  if (out.length > MAX_NAMES) throw badRequest(`Una persona puede tener como máximo ${MAX_NAMES} nombres.`);
   return out;
 }
 
@@ -199,7 +199,7 @@ export function facesPanelApi({ db, req, ip, method, subPath }: PanelApiCtx): Pa
   if (!inNets(ip, process.env.BURROW_WALL_NETS)) return null;
   const member = familyPerson(db, match[1]);
   const face = member ? knownFace(db, faceRows(db).get(member.id)?.personId ?? null) : null;
-  if (!face) throw notFound('no such face');
+  if (!face) throw notFound('no hay tal cara');
   return faceResponse(db, face, req.signal);
 }
 
@@ -248,7 +248,7 @@ function facesPage(db: DB, viewerId: string): FacesPage {
 
 function target(ctx: Ctx): { id: string; name: string } {
   const member = familyPerson(ctx.db, ctx.params.id);
-  if (!member) throw notFound('no such person in the family');
+  if (!member) throw notFound('no hay nadie así en la familia');
   return member;
 }
 
@@ -267,11 +267,11 @@ export const ROUTES: Route[] = [
   { method: 'PUT', path: '/faces/:id/photo', scope: 'pensieve:write', admin: true, handler: async ctx => {
     const viewer = requireParent(ctx);
     const member = target(ctx);
-    const wanted = bodyOf(await ctx.body<unknown>(), 'personId', 'Send { personId }: a face the photo library knows, or null for the letter.');
+    const wanted = bodyOf(await ctx.body<unknown>(), 'personId', 'Envía { personId }: una cara que la biblioteca de fotos conozca, o null para la carta.');
     let personId: string | null = null;
     if (wanted !== null) {
       personId = uuid(wanted);
-      if (!personId || !knownPerson(ctx.db, personId, null)) throw badRequest('Choose a face the photo library knows.');
+      if (!personId || !knownPerson(ctx.db, personId, null)) throw badRequest('Elige una cara que la biblioteca de fotos conozca.');
     }
     ctx.db.transaction(() => {
       write(ctx.db, member.id, personId, faceRows(ctx.db).get(member.id)?.names ?? []);
@@ -283,12 +283,12 @@ export const ROUTES: Route[] = [
   { method: 'PUT', path: '/faces/:id/names', scope: 'pensieve:write', admin: true, handler: async ctx => {
     const viewer = requireParent(ctx);
     const member = target(ctx);
-    const names = cleanNames(bodyOf(await ctx.body<unknown>(), 'names', 'Send { names }: a list of the names this person goes by.'));
+    const names = cleanNames(bodyOf(await ctx.body<unknown>(), 'names', 'Envía { names }: una lista de los nombres por los que se conoce a esta persona.'));
     ctx.db.transaction(() => {
       const effective = namesOf({ ...member, username: null }, names);
       for (const name of effective) {
         const other = takenBy(ctx.db, name, member.id);
-        if (other) throw new HttpError(409, `${nameFor(ctx.db, other.id, other.name, viewer)} already goes by "${name}", so a title saying it would not know whose it is.`, 'name_taken');
+        if (other) throw new HttpError(409, `${nameFor(ctx.db, other.id, other.name, viewer)} ya se conoce como "${name}", así que un título que lo diga no sabría de quién es.`, 'name_taken');
       }
       write(ctx.db, member.id, faceRows(ctx.db).get(member.id)?.personId ?? null, firstNameOnly(member, names) ? [] : names);
       audit(ctx.db, ctx.actor, 'pensieve.face.names', member.id, { count: names.length });
@@ -327,23 +327,23 @@ export function restoreFaces(db: DB, files: readonly ExportFile[], people: Resto
   if (content === undefined) return;
   const seen = new Set<string>();
   const rows = jsonRows(content, FILE).map((row, index) => {
-    const where = `${FILE} row ${index}`;
-    if (!exactKeys(row, ['person', 'photo', 'names'])) throw new Error(`${where} is malformed`);
+    const where = `${FILE}, fila ${index},`;
+    if (!exactKeys(row, ['person', 'photo', 'names'])) throw new Error(`${where} está mal formada`);
     const userId = people.byUsername(row.person) ?? people.byName(row.person) ?? undefined;
     // A member a parent later made a guest keeps her row (the live table does), so it restores whatever her role is now.
-    if (!userId) throw new Error(`${where} names no one in the family`);
-    if (seen.has(userId)) throw new Error(`${where} repeats a person`);
+    if (!userId) throw new Error(`${where} no nombra a nadie de la familia`);
+    if (seen.has(userId)) throw new Error(`${where} repite a una persona`);
     seen.add(userId);
     const photo = row.photo === null ? null : uuid(row.photo);
-    if (row.photo !== null && photo !== row.photo) throw new Error(`${where} names no face in the photo library`);
+    if (row.photo !== null && photo !== row.photo) throw new Error(`${where} no nombra a ninguna cara de la biblioteca de fotos`);
     let names: string[];
     try {
       names = cleanNames(row.names);
     } catch {
-      throw new Error(`${where} has a name a parent could not have listed`);
+      throw new Error(`${where} tiene un nombre que un progenitor no podría haber anotado`);
     }
-    if (JSON.stringify(names) !== JSON.stringify(row.names)) throw new Error(`${where} has a name a parent could not have listed`);
-    if (photo === null && names.length === 0) throw new Error(`${where} says nothing`);
+    if (JSON.stringify(names) !== JSON.stringify(row.names)) throw new Error(`${where} tiene un nombre que un progenitor no podría haber anotado`);
+    if (photo === null && names.length === 0) throw new Error(`${where} no dice nada`);
     return { userId, photo, names };
   });
   for (const row of rows) {

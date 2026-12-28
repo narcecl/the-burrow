@@ -42,9 +42,13 @@ export function exportKoin(db: DB, name: (id: string) => string): { path: string
  * the task history; the Koin tables must hold nothing (a ledger row is never deleted).
  */
 export function restoreKoin(db: DB, content: string, byName: (value: unknown) => string | null): void {
-  const fail = (what: string): never => { throw new Error(`${KOIN_EXPORT_PATH}: malformed ${what}`); };
+  const fail = (what: string): never => {
+    const label = what === 'file' ? 'archivo' : what === 'item' ? 'artículo' : what === 'person' ? 'persona' : what === 'ledger row' ? 'fila del libro' : what;
+    const feminine = what === 'person' || what === 'ledger row';
+    throw new Error(`${KOIN_EXPORT_PATH}: ${label} malformad${feminine ? 'a' : 'o'}`);
+  };
   let data: unknown;
-  try { data = JSON.parse(content); } catch { throw new Error(`${KOIN_EXPORT_PATH} must contain valid JSON`); }
+  try { data = JSON.parse(content); } catch { throw new Error(`${KOIN_EXPORT_PATH} debe contener JSON válido`); }
   if (!data || typeof data !== 'object' || Array.isArray(data) || !exactKeys(data as Record<string, unknown>, ['people', 'items', 'ledger'])) fail('file');
   const { people, items, ledger } = data as Record<string, unknown>;
   if (!Array.isArray(people) || !Array.isArray(items) || !Array.isArray(ledger)) fail('file');
@@ -52,15 +56,15 @@ export function restoreKoin(db: DB, content: string, byName: (value: unknown) =>
     value && typeof value === 'object' && !Array.isArray(value) && exactKeys(value as Record<string, unknown>, [...keys]) ? value as Record<string, unknown> : fail(what);
   const person = (value: unknown, what: string): string => byName(value) ?? fail(what);
   const insert = (what: string, run: () => void) => {
-    try { run(); } catch (error) { throw new Error(`${KOIN_EXPORT_PATH}: ${what} refused by the ledger's checks (${error instanceof Error ? error.message : String(error)})`); }
+    try { run(); } catch (error) { throw new Error(`${KOIN_EXPORT_PATH}: ${what} no pasó las comprobaciones del libro (${error instanceof Error ? error.message : String(error)})`); }
   };
   for (const r of (people as unknown[]).map((p) => row(p, PEOPLE_KEYS, 'person'))) {
     if (!validIso(r.set_at)) fail('person');
-    insert('a person', () => db.query('INSERT INTO tasks_koin_people(user_id,earns,set_by,set_at) VALUES (?,?,?,?)').run(person(r.user_id, 'person'), r.earns as number, person(r.set_by, 'person'), String(r.set_at)));
+    insert('la persona', () => db.query('INSERT INTO tasks_koin_people(user_id,earns,set_by,set_at) VALUES (?,?,?,?)').run(person(r.user_id, 'person'), r.earns as number, person(r.set_by, 'person'), String(r.set_at)));
   }
   for (const r of (items as unknown[]).map((i) => row(i, ITEM_KEYS, 'item'))) {
     if (typeof r.id !== 'string' || !r.id || !validIso(r.created_at) || !validIso(r.updated_at) || !(r.archived_at === null || validIso(r.archived_at))) fail('item');
-    insert('an item', () => db.query('INSERT INTO tasks_koin_items(id,name,picture,price,archived_at,created_at,updated_at) VALUES (?,?,?,?,?,?,?)')
+    insert('el artículo', () => db.query('INSERT INTO tasks_koin_items(id,name,picture,price,archived_at,created_at,updated_at) VALUES (?,?,?,?,?,?,?)')
       .run(String(r.id), r.name as string, r.picture as string, r.price as number, r.archived_at as string | null, String(r.created_at), String(r.updated_at)));
   }
   let last = 0;
@@ -73,6 +77,6 @@ export function restoreKoin(db: DB, content: string, byName: (value: unknown) =>
     // Each value goes in as written; the table's own checks judge it (a fraction, a NULL reason, a wrong kind).
     const scalar = (value: unknown): string | number | null => (value === null || typeof value === 'string' || typeof value === 'number' ? value : fail('ledger row'));
     const values: (string | number | null)[] = [last, person(r.user_id, 'ledger row'), ...LEDGER_KEYS.slice(2, 14).map((k) => scalar(r[k])), person(r.by_person, 'ledger row'), actor, scalar(r.via), String(r.at)];
-    insert(`ledger row ${last}`, () => db.query(`INSERT INTO tasks_koin(${LEDGER_KEYS.join(',')}) VALUES (${LEDGER_KEYS.map(() => '?').join(',')})`).run(...values));
+    insert(`la fila del libro ${last}`, () => db.query(`INSERT INTO tasks_koin(${LEDGER_KEYS.join(',')}) VALUES (${LEDGER_KEYS.map(() => '?').join(',')})`).run(...values));
   }
 }

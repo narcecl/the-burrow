@@ -62,14 +62,14 @@ export type FrontView = {
 const QUARTER = /^(?:[01]\d|2[0-3]):(?:00|15|30|45)$/;
 
 export function restTime(value: unknown, what: string): string {
-  if (typeof value !== 'string' || !QUARTER.test(value)) throw badRequest(`${what} is a time on a quarter hour, written HH:MM`);
+  if (typeof value !== 'string' || !QUARTER.test(value)) throw badRequest(`${what} es una hora en cuarto, escrita HH:MM`);
   return value;
 }
 
 /** The two times, checked as a write checks them: each on a quarter hour, never the same. */
 export function restHours(from: unknown, to: unknown): { from: string; to: string } {
-  const rest = { from: restTime(from, 'when the wall rests'), to: restTime(to, 'when it wakes') };
-  if (rest.from === rest.to) throw badRequest('the wall cannot rest and wake at the same time');
+  const rest = { from: restTime(from, 'cuando la pared descansa'), to: restTime(to, 'cuando despierta') };
+  if (rest.from === rest.to) throw badRequest('la pared no puede descansar y despertar a la vez');
   return rest;
 }
 
@@ -96,7 +96,7 @@ export function panelFront(ctx: ViewCtx): FrontView | undefined {
     return {
       rest: restOf(ctx.db),
       live: motion.motionLive(ctx.db),
-      weather: { temp: 72, summary: 'Clear skies', high: 75, low: 54 },
+      weather: { temp: 72, summary: 'Cielo despejado', high: 75, low: 54 },
     };
   }
   if (ctx.ip && inNets(ctx.ip, process.env.BURROW_WALL_NETS)) {
@@ -123,7 +123,7 @@ export const ROUTES: Route[] = [
     const body = await ctx.body<unknown>();
     const sent = body as Record<string, unknown>;
     if (!body || typeof body !== 'object' || Array.isArray(body) || !(exactKeys(sent, ['from', 'to']) || exactKeys(sent, ['from']) || exactKeys(sent, ['to']))) {
-      throw badRequest('Send { from, to }, or only the one you changed: when the wall rests and when it wakes, HH:MM.');
+      throw badRequest('Envía { from, to }, o solo el que cambiaste: cuando la pared descansa y cuando despierta, HH:MM.');
     }
     ctx.db.transaction(() => {
       // An end not sent stays as the house has it, so two parents moving different ends never undo each other.
@@ -162,19 +162,19 @@ export function restoreFront(db: DB, files: readonly ExportFile[], people: Resto
   const content = fileText(files, FILE);
   if (content === undefined) return;
   const rows = jsonRows(content, FILE);
-  if (rows.length !== 1) throw new Error(`${FILE} holds the house's one pair of night hours`);
+  if (rows.length !== 1) throw new Error(`${FILE} guarda el único par de horas nocturnas de la casa`);
   const row = rows[0]!;
-  const where = `${FILE} row 0`;
-  if (!exactKeys(row, KEYS) || !validIso(row.set_at)) throw new Error(`${where} is malformed`);
+  const where = `${FILE}, fila 0,`;
+  if (!exactKeys(row, KEYS) || !validIso(row.set_at)) throw new Error(`${where} está mal formada`);
   let rest: { from: string; to: string };
   try {
     rest = restHours(row.from, row.to);
   } catch {
-    throw new Error(`${where} has night hours a parent could not have set`);
+    throw new Error(`${where} tiene horas nocturnas que un progenitor no podría haber fijado`);
   }
   // The setter was a parent when they set them; a later change to their role leaves the row as written.
   const setBy = people.byUsername(row.set_by) ?? people.byName(row.set_by) ?? undefined;
-  if (!setBy) throw new Error(`${where} names no parent`);
+  if (!setBy) throw new Error(`${where} no nombra a ningún progenitor`);
   db.query('INSERT INTO pensieve_front (id, rest_from, wake_at, set_by, set_at) VALUES (1, ?, ?, ?, ?)')
     .run(rest.from, rest.to, setBy, row.set_at as string);
 }

@@ -56,7 +56,7 @@ export function browserSocket(url: string): PatSocketLike {
     // The browser's own send throws only while CONNECTING and drops the data in silence while CLOSING
     // or CLOSED, so a send on any socket that is not OPEN throws here: the feed counts it as not sent.
     send: (data) => {
-      if (ws.readyState !== WebSocket.OPEN) throw new Error('the voice feed is not open');
+      if (ws.readyState !== WebSocket.OPEN) throw new Error('el canal de voz no está abierto');
       ws.send(data);
     },
     close: () => ws.close(),
@@ -264,7 +264,7 @@ export function PatLayerView({ state, onStop }: { state: PatState; onStop?: () =
             className="wall-pat-stop"
             data-pat="stop"
             data-no-press=""
-            aria-label={phase === 'message' ? 'Put this away' : 'Stop Pat'}
+            aria-label={phase === 'message' ? 'Guardar esto' : 'Detener a Pat'}
             onClick={onStop}
           />
         ) : null}

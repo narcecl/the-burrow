@@ -61,15 +61,15 @@ export function patDoor(ctx: Ctx): string {
   if (ctx.req.headers.has('cf-connecting-ip') || hasUntrustedProxyHeader(ctx.req)) throw notFound();
   const tokenId = process.env.BURROW_PAT_TOKEN_ID?.trim();
   const username = process.env.BURROW_PAT_USERNAME?.trim();
-  if (!tokenId || !username) throw forbidden("Pat's voice doors are not switched on");
-  if (!inNets(ctx.ip, process.env.BURROW_WALL_NETS)) throw forbidden("Pat's voice doors answer only the house's own network");
-  if (ctx.actor.kind !== 'agent' || ctx.actor.id !== tokenId || !ctx.actor.user_id) throw forbidden("this is Pat's door");
+  if (!tokenId || !username) throw forbidden("La voz de Pat no está activada");
+  if (!inNets(ctx.ip, process.env.BURROW_WALL_NETS)) throw forbidden("La voz de Pat solo responde en la red de la casa");
+  if (ctx.actor.kind !== 'agent' || ctx.actor.id !== tokenId || !ctx.actor.user_id) throw forbidden("esta es la puerta de Pat");
   const pat = getUser(ctx.db, ctx.actor.user_id);
-  if (!pat || pat.disabled_at || pat.role !== 'guest' || pat.username !== username) throw forbidden("this is Pat's door");
+  if (!pat || pat.disabled_at || pat.role !== 'guest' || pat.username !== username) throw forbidden("esta es la puerta de Pat");
   const row = ctx.db
     .query<{ scopes: string }, [string]>('SELECT scopes FROM agent_tokens WHERE id = ? AND revoked_at IS NULL')
     .get(ctx.actor.id);
-  if (!row || !sameScopes(row.scopes.split(/\s+/).filter(Boolean))) throw forbidden("Pat's token holds other scopes than her doors need");
+  if (!row || !sameScopes(row.scopes.split(/\s+/).filter(Boolean))) throw forbidden("el token de Pat tiene permisos distintos de los que necesitan sus puertas");
   return pat.id;
 }
 
@@ -81,13 +81,13 @@ export function refusePatHouseToken(ctx: Ctx): void {
   if (ctx.actor.kind !== 'agent') return;
   const tokenId = process.env.BURROW_PAT_TOKEN_ID?.trim();
   if (tokenId && ctx.actor.id === tokenId) {
-    throw forbidden("Pat's token opens only her voice doors");
+    throw forbidden("el token de Pat solo abre sus puertas de voz");
   }
   const username = process.env.BURROW_PAT_USERNAME?.trim();
   if (username && ctx.actor.user_id) {
     const user = getUser(ctx.db, ctx.actor.user_id);
     if (user && user.role === 'guest' && user.username === username) {
-      throw forbidden("Pat's token opens only her voice doors");
+      throw forbidden("el token de Pat solo abre sus puertas de voz");
     }
   }
 }

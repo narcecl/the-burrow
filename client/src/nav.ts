@@ -60,7 +60,7 @@ export function navIcon(href: string): IconName {
 
 /** Home is called Today everywhere the family reads it. */
 export function navLabel(item: Pick<NavItem, 'href' | 'label'>): string {
-  return item.href === '/' ? 'Today' : item.label;
+  return item.href === '/' ? 'Hoy' : item.label;
 }
 
 /**
@@ -70,8 +70,8 @@ export const MOBILE_PINNED_HREFS = ['/', '/grocery', '/tasks', '/owlery'] as con
 
 /** One short word each, so no label is cut short on a 320px phone. */
 export const BAR_LABELS: Record<(typeof MOBILE_PINNED_HREFS)[number], string> = {
-  '/': 'Today',
-  '/grocery': 'Groceries',
-  '/tasks': 'Tasks',
-  '/owlery': 'Letters',
+  '/': 'Hoy',
+  '/grocery': 'Compras',
+  '/tasks': 'Tareas',
+  '/owlery': 'Cartas',
 };

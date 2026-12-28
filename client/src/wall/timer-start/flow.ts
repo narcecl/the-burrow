@@ -88,10 +88,10 @@ export function problemOf(status: number | null, reason: unknown): TimerProblem 
 /** A refusal in words, so a tap that did nothing never looks like a broken button. Every line names the voice road too. */
 export function problemWords(problem: TimerProblem): string {
   switch (problem) {
-    case 'not_set_up': return 'Timers by touch are not set up yet. Say “Hey Pat, set a timer”.';
-    case 'away': return 'Timers by touch work at home only. Say “Hey Pat, set a timer”.';
-    case 'too_many': return 'That is a lot of timers at once. Wait a moment and try again.';
-    case 'house': return 'The house did not start it. Try again, or say “Hey Pat, set a timer”.';
-    case 'failed': return 'That did not go through. Try again, or say “Hey Pat, set a timer”.';
+    case 'not_set_up': return 'Los temporizadores táctiles aún no están configurados. Di “Hola Pat, pon un temporizador”.';
+    case 'away': return 'Los temporizadores táctiles solo funcionan en casa. Di “Hola Pat, pon un temporizador”.';
+    case 'too_many': return 'Son muchos temporizadores a la vez. Espera un momento e inténtalo de nuevo.';
+    case 'house': return 'La casa no lo inició. Inténtalo de nuevo o di “Hola Pat, pon un temporizador”.';
+    case 'failed': return 'No se pudo completar. Inténtalo de nuevo o di “Hola Pat, pon un temporizador”.';
   }
 }

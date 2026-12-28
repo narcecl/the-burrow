@@ -85,7 +85,7 @@ export type EventRow = {
 };
 
 /** An event with no title is not a mystery; it is Google's own '(No title)'. */
-const UNTITLED = '(No title)';
+const UNTITLED = '(Sin título)';
 
 /**
  * One Google instance as a row, or null when there is nothing to mirror.
@@ -322,7 +322,7 @@ async function runSync(db: DB, feed: CalendarFeedId, at: number): Promise<SyncOu
     return { feed, result: 'synced', events: rows.length };
   } catch (error) {
     const message =
-      error instanceof GoogleError ? error.message : 'the sync failed unexpectedly';
+      error instanceof GoogleError ? error.message : 'la sincronización falló de forma inesperada';
     const kind = error instanceof GoogleError ? error.kind : 'other';
     if (kind === 'auth' || kind === 'scope') {
       markDisconnected(db, feed, message, at);
@@ -425,10 +425,10 @@ function logOutcome(outcome: SyncOutcome): void {
 export function dormantReason(): string | null {
   if (liveFeeds().length > 0) return null;
   return anyConfigured()
-    ? 'no configured feed has an OAuth client — set BURROW_CAL_CLIENT_ID and ' +
-      'BURROW_CAL_CLIENT_SECRET, or a per-feed pair like BURROW_CAL_WORK_CLIENT_ID ' +
-      'and BURROW_CAL_WORK_CLIENT_SECRET'
-    : 'neither feed has both a refresh token and a calendar id';
+    ? 'ningún calendario configurado tiene cliente de OAuth — define BURROW_CAL_CLIENT_ID y ' +
+      'BURROW_CAL_CLIENT_SECRET, o un par por calendario como BURROW_CAL_WORK_CLIENT_ID ' +
+      'y BURROW_CAL_WORK_CLIENT_SECRET'
+    : 'ninguno de los dos calendarios tiene token de actualización e id de calendario';
 }
 
 export function startCalendar(db: DB): void {

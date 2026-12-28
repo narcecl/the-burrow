@@ -70,7 +70,7 @@ export function family(db: DB) {
 }
 export function person(db: DB, id: unknown): string {
   if (typeof id !== 'string' || !family(db).some(p => p.id === id))
-    throw badRequest('choose someone in the family');
+    throw badRequest('elige a alguien de la familia');
   return id;
 }
 export function unpack(row: Row): Task { return { ...row, rule: JSON.parse(row.rule), who: JSON.parse(row.who), steps: JSON.parse(row.steps), habit: !!row.habit }; }
@@ -81,7 +81,7 @@ export function taskById(db: DB, id: string): Task {
     string
   ]>('SELECT * FROM tasks_tasks WHERE id = ?').get(id);
   if (!row)
-    throw notFound('no such task');
+    throw notFound('no existe esa tarea');
   return unpack(row);
 }
 export function definitionOn(db: DB, task: Task, day: string): Task | null {
@@ -110,20 +110,20 @@ export function saveTask(db: DB, task: Task, day = todayKey()): void {
 }
 export function objectBody(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value))
-    throw badRequest('a task decision is required');
+    throw badRequest('se necesita una decisión de la tarea');
   return value as Record<string, unknown>;
 }
 function text(value: unknown, label: string, max: number): string {
   if (typeof value !== 'string' || !value.trim() || value.length > max)
-    throw badRequest(`${label} is required (up to ${max} characters)`);
+    throw badRequest(`${label} es obligatorio (máximo ${max} caracteres)`);
   return value.trim();
 }
 export function editedTask(db: DB, b: Record<string, unknown>, old?: Task): Task {
   const allowed = ['name', 'picture', 'parts', 'rule', 'who', 'mode', 'steps', 'habit', 'worth', 'start_person'];
   if (Object.keys(b).some(k => !allowed.includes(k)))
-    throw badRequest('unknown task field');
+    throw badRequest('campo de tarea desconocido');
   const day = todayKey();
-  const name = b.name === undefined && old ? old.name : text(b.name, 'name', 120);
+  const name = b.name === undefined && old ? old.name : text(b.name, 'nombre', 120);
   let rule: TaskRule;
   try {
     rule = b.rule === undefined ? old?.rule ?? { freq: 'daily', interval: 1 } : typeof b.rule === 'string' ? parseRule(b.rule) : validateRule(b.rule);
@@ -133,42 +133,42 @@ export function editedTask(db: DB, b: Record<string, unknown>, old?: Task): Task
   }
   const parts = b.parts === undefined ? old?.parts ?? 0 : b.parts;
   if (!Number.isInteger(parts) || Number(parts) < 0 || Number(parts) > 7)
-    throw badRequest('parts must be 0 to 7');
+    throw badRequest('las partes deben ser de 0 a 7');
   const mode = b.mode === undefined ? old?.mode ?? 'each' : b.mode;
   if (mode !== 'each' && mode !== 'turns')
-    throw badRequest('choose each or turns');
+    throw badRequest('elige cada quien o por turnos');
   const who = b.who === undefined ? old?.who ?? [] : b.who;
   if (!Array.isArray(who) || who.length > 32 || new Set(who).size !== who.length)
-    throw badRequest('choose a unique family roster');
+    throw badRequest('elige una lista de familia sin repetidos');
   const roster = who.map(id => person(db, id));
   let steps = old?.steps ?? [];
   if (b.steps !== undefined) {
-    if (!Array.isArray(b.steps) || b.steps.length > 30)
-      throw badRequest('choose up to 30 steps');
+  if (!Array.isArray(b.steps) || b.steps.length > 30)
+    throw badRequest('elige hasta 30 pasos');
     steps = b.steps.map(s => {
       if (typeof s === 'string') {
-        const name = text(s, 'step', 120);
+        const name = text(s, 'paso', 120);
         return { id: old?.steps.find(x => x.name === name)?.id ?? rid('step'), name };
       }
       const entry = objectBody(s);
       if (Object.keys(entry).some(k => !['id', 'name'].includes(k)) || typeof entry.id !== 'string' || !old?.steps.some(x => x.id === entry.id))
-        throw badRequest('unknown step');
-      return { id: entry.id, name: text(entry.name, 'step', 120) };
+        throw badRequest('paso desconocido');
+      return { id: entry.id, name: text(entry.name, 'paso', 120) };
     });
     if (new Set(steps.map(s => s.id)).size !== steps.length)
-      throw badRequest('duplicate steps');
+      throw badRequest('pasos duplicados');
   }
   const habit = b.habit === undefined ? old?.habit ?? false : b.habit;
   if (typeof habit !== 'boolean' || (habit && rule.freq === 'once'))
-    throw badRequest('a habit needs a repeating schedule');
+    throw badRequest('un hábito necesita una repetición programada');
   // What a task pays is whole Burrow Koin, 0 to 500 (ISC-76). An older fraction already stored is kept as
   // it is until a parent sets it again; it pays nothing meanwhile (koin-pay.ts).
   if (b.worth !== undefined && b.worth !== null && !validPay(b.worth))
-    throw badRequest('what a task pays is a whole number of Koin from 0 to 500');
+    throw badRequest('lo que paga una tarea es un número entero de Koin de 0 a 500');
   const worth: number | null = b.worth === undefined ? old?.worth ?? null : b.worth === 0 || b.worth === null ? null : b.worth;
   // A write stores a key of the painted set, never a glyph (wall beats ISC-71, ISC-120): an old glyph becomes its key,
   // anything else the keyword pick of the name. A task that keeps its old picture keeps it as stored.
-  const picture = b.picture === undefined ? old?.picture ?? pictureFor(name) : taskPictureToStore(text(b.picture, 'picture', 16), name);
+  const picture = b.picture === undefined ? old?.picture ?? pictureFor(name) : taskPictureToStore(text(b.picture, 'imagen', 16), name);
   const changed = !!old && (old.mode !== mode || JSON.stringify(old.who) !== JSON.stringify(roster) || ruleSignature(old.rule) !== ruleSignature(rule));
   const anchor = old && ruleSignature(old.rule) === ruleSignature(rule) ? old.anchor : day;
   let turn_offset = old?.turn_offset ?? 0;
@@ -184,7 +184,7 @@ export function editedTask(db: DB, b: Record<string, unknown>, old?: Task): Task
   if (b.start_person !== undefined) {
     const i = roster.indexOf(String(b.start_person));
     if (i < 0)
-      throw badRequest('the starting person must be on the roster');
+      throw badRequest('la persona inicial debe estar en la lista');
     turn_offset = i;
   }
   return { id: old?.id ?? rid('task'), name, picture, parts: Number(parts), rule, anchor, mode, who: roster, steps, habit, worth, turn_anchor: changed || !old || b.start_person !== undefined ? day : old.turn_anchor, turn_offset, archived_at: old?.archived_at ?? null, created_at: old?.created_at ?? new Date().toISOString() };

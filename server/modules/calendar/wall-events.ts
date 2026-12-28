@@ -125,29 +125,29 @@ export function exportWallEvents(db: DB, _text?: TextNormalization): ExportFile[
 }
 
 function exactKeys(value: unknown, keys: readonly string[], where: string): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(`${WALL_EVENTS_FILE}: ${where} is not an object`);
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(`${WALL_EVENTS_FILE}: ${where} no es un objeto`);
   const got = Object.keys(value).sort();
-  if (got.join(',') !== [...keys].sort().join(',')) throw new Error(`${WALL_EVENTS_FILE}: ${where} must have exactly ${keys.join(', ')}`);
+  if (got.join(',') !== [...keys].sort().join(',')) throw new Error(`${WALL_EVENTS_FILE}: ${where} debe tener exactamente ${keys.join(', ')}`);
   return value as Record<string, unknown>;
 }
 
 function readLocalEvent(raw: unknown, where: string): WallLocalEvent {
   const local = exactKeys(raw, LOCAL_KEYS, `${where} local`);
   if (typeof local.title !== 'string' || local.title.trim() === '') {
-    throw new Error(`${WALL_EVENTS_FILE}: ${where} local title must be a non-empty string`);
+    throw new Error(`${WALL_EVENTS_FILE}: ${where} el título local debe ser una cadena no vacía`);
   }
   if (typeof local.all_day !== 'boolean') {
-    throw new Error(`${WALL_EVENTS_FILE}: ${where} local all_day must be true or false`);
+    throw new Error(`${WALL_EVENTS_FILE}: ${where} local all_day debe ser true o false`);
   }
   if (typeof local.updated_at !== 'string' || Number.isNaN(Date.parse(local.updated_at))) {
-    throw new Error(`${WALL_EVENTS_FILE}: ${where} local updated_at must be an ISO timestamp`);
+    throw new Error(`${WALL_EVENTS_FILE}: ${where} local updated_at debe ser una marca de tiempo ISO`);
   }
   const updatedAt = local.updated_at.endsWith('+00:00')
     ? local.updated_at
     : new Date(local.updated_at).toISOString().replace('Z', '+00:00');
   if (local.all_day) {
     if (local.start_at !== null || local.end_at !== null || typeof local.start_date !== 'string' || typeof local.end_date !== 'string') {
-      throw new Error(`${WALL_EVENTS_FILE}: ${where} local all-day dates are malformed`);
+      throw new Error(`${WALL_EVENTS_FILE}: ${where} las fechas locales de todo el día están mal formadas`);
     }
     return {
       title: local.title,
@@ -167,7 +167,7 @@ function readLocalEvent(raw: unknown, where: string): WallLocalEvent {
     local.start_date !== null ||
     local.end_date !== null
   ) {
-    throw new Error(`${WALL_EVENTS_FILE}: ${where} local timed instants are malformed`);
+    throw new Error(`${WALL_EVENTS_FILE}: ${where} los instantes locales con hora están mal formados`);
   }
   return {
     title: local.title,
@@ -184,30 +184,30 @@ function readLocalEvent(raw: unknown, where: string): WallLocalEvent {
 export function restoreWallEvents(db: DB, files: readonly ExportFile[], people: RestorePeople, _text: TextNormalization): void {
   const file = files.find(({ path }) => path === WALL_EVENTS_FILE);
   if (!file) return;
-  if (typeof file.content !== 'string') throw new Error(`${WALL_EVENTS_FILE} is not a plain file`);
+  if (typeof file.content !== 'string') throw new Error(`${WALL_EVENTS_FILE} no es un archivo de texto`);
   let parsed: unknown;
   try {
     parsed = JSON.parse(file.content);
   } catch {
-    throw new Error(`${WALL_EVENTS_FILE} is not JSON`);
+    throw new Error(`${WALL_EVENTS_FILE} no es JSON`);
   }
-  const top = exactKeys(parsed, ['version', 'allow_adds', 'events'], 'the file');
-  if (top.version !== 1) throw new Error(`${WALL_EVENTS_FILE}: version must be 1`);
-  if (typeof top.allow_adds !== 'boolean') throw new Error(`${WALL_EVENTS_FILE}: allow_adds must be true or false`);
-  if (!Array.isArray(top.events)) throw new Error(`${WALL_EVENTS_FILE}: events must be a list`);
+  const top = exactKeys(parsed, ['version', 'allow_adds', 'events'], 'el archivo');
+  if (top.version !== 1) throw new Error(`${WALL_EVENTS_FILE}: version debe ser 1`);
+  if (typeof top.allow_adds !== 'boolean') throw new Error(`${WALL_EVENTS_FILE}: allow_adds debe ser true o false`);
+  if (!Array.isArray(top.events)) throw new Error(`${WALL_EVENTS_FILE}: events debe ser una lista`);
   const seen = new Set<string>();
   const localEvents: { id: string; local: WallLocalEvent }[] = [];
   const rows = top.events.map((raw, index) => {
-    const where = `event ${index + 1}`;
+    const where = `evento ${index + 1}`;
     const hasLocal = raw !== null && typeof raw === 'object' && !Array.isArray(raw) && 'local' in raw;
     const row = exactKeys(raw, hasLocal ? ['id', 'added_by', 'via', 'state', 'local'] : ['id', 'added_by', 'via', 'state'], where);
-    if (!isWallId(row.id)) throw new Error(`${WALL_EVENTS_FILE}: ${where} has an id that is not the wall's`);
-    if (seen.has(row.id)) throw new Error(`${WALL_EVENTS_FILE}: ${where} repeats an id`);
+    if (!isWallId(row.id)) throw new Error(`${WALL_EVENTS_FILE}: ${where} tiene un id que no es de la pared`);
+    if (seen.has(row.id)) throw new Error(`${WALL_EVENTS_FILE}: ${where} repite un id`);
     seen.add(row.id);
     const person = people.byName(row.added_by);
-    if (typeof person !== 'string') throw new Error(`${WALL_EVENTS_FILE}: ${where} names nobody in the house`);
-    if (!VIAS.includes(row.via as never)) throw new Error(`${WALL_EVENTS_FILE}: ${where} has no known via`);
-    if (!STATES.includes(row.state as never)) throw new Error(`${WALL_EVENTS_FILE}: ${where} has no known state`);
+    if (typeof person !== 'string') throw new Error(`${WALL_EVENTS_FILE}: ${where} no nombra a nadie en la casa`);
+    if (!VIAS.includes(row.via as never)) throw new Error(`${WALL_EVENTS_FILE}: ${where} no tiene un via conocido`);
+    if (!STATES.includes(row.state as never)) throw new Error(`${WALL_EVENTS_FILE}: ${where} no tiene un estado conocido`);
     if (hasLocal) {
       const local = readLocalEvent(row.local, where);
       if (row.state === 'saved') localEvents.push({ id: row.id, local });
@@ -222,8 +222,8 @@ export function restoreWallEvents(db: DB, files: readonly ExportFile[], people: 
     db.query(
       `INSERT OR IGNORE INTO calendar_feeds
          (id, person_id, label, account_email, state, last_synced_at, last_error, paused_at, attempts, next_attempt_at, updated_at)
-       VALUES ('family', NULL, 'Family', NULL, 'not_connected', NULL, NULL, NULL, 0, NULL, ?),
-              ('work', NULL, 'Work', NULL, 'not_connected', NULL, NULL, NULL, 0, NULL, ?)`,
+       VALUES ('family', NULL, 'Familia', NULL, 'not_connected', NULL, NULL, NULL, 0, NULL, ?),
+              ('work', NULL, 'Trabajo', NULL, 'not_connected', NULL, NULL, NULL, 0, NULL, ?)`,
     ).run(stamp, stamp);
     const insertEvent = db.query(
       `INSERT OR REPLACE INTO calendar_events

@@ -262,8 +262,8 @@ describe('one row per instance, and cancelled ones simply are not rows', () => {
     expect(toRow('family', { ...soccer, status: 'cancelled' })).toBeNull();
     expect(toRow('family', { id: undefined, summary: 'nameless' })).toBeNull();
     expect(toRow('family', { id: 'no_start', summary: 'when?' })).toBeNull();
-    // A summary-less event is Google's own '(No title)', not a dropped row.
-    expect(toRow('family', { ...soccer, summary: undefined })!.title).toBe('(No title)');
+    // A summary-less event is Google's own '(Sin título)', not a dropped row.
+    expect(toRow('family', { ...soccer, summary: undefined })!.title).toBe('(Sin título)');
   });
 });
 
@@ -286,9 +286,9 @@ describe('a sync replaces one feed\'s window, atomically', () => {
       ['family:evt_soccer', 'Soccer practice'], // 1:00 PM
       ['work:evt_standup', 'Morning standup'], // 1:30 PM
     ]);
-    expect(today[1]!.start_label).toBe('1:00 PM');
-    expect(today[1]!.end_label).toBe('2:30 PM');
-    expect(today[2]!.start_label).toBe('1:30 PM');
+    expect(today[1]!.start_label).toBe('1:00 p. m.');
+    expect(today[1]!.end_label).toBe('2:30 p. m.');
+    expect(today[2]!.start_label).toBe('1:30 p. m.');
     expect(today[0]!.days).toEqual(['2026-08-29', '2026-08-30', '2026-08-31']);
 
     // A weekly recurrence is one row per instance, each on its own day.
@@ -491,7 +491,7 @@ describe('a Google that answers and then goes quiet', () => {
 
     expect(outcome).not.toBe(wedged);
     expect(outcome.result).toBe('retrying');
-    expect(outcome.error).toContain('in time');
+    expect(outcome.error).toContain('a tiempo');
     expect(Date.now() - started).toBeLessThan(3000);
     expect(bodies).toBe(1);
 
@@ -500,7 +500,7 @@ describe('a Google that answers and then goes quiet', () => {
     const row = feedRow(db, 'work')!;
     expect(row.state).toBe('not_connected');
     expect(row.attempts).toBe(1);
-    expect(row.last_error).toContain('in time');
+    expect(row.last_error).toContain('a tiempo');
 
     // …and the NEXT sync genuinely reaches Google rather than joining a dead
     // promise still sitting in `inFlight`.
@@ -824,7 +824,7 @@ describe('when Google says no', () => {
 
     const outcomes = await tick(db, NOW);
     expect(outcomes.map(({ result }) => result)).toEqual(['disconnected', 'disconnected']);
-    expect(feedRow(db, 'family')!.last_error).toContain('read-only mirror');
+    expect(feedRow(db, 'family')!.last_error).toContain('espejo de solo lectura');
     expect(
       db.query<{ n: number }, []>('SELECT COUNT(*) AS n FROM calendar_events').get()!.n,
     ).toBe(0);
@@ -1133,7 +1133,7 @@ describe('the dormant line names what is missing', () => {
     const db = freshDb('start-dormant');
     const lines = linesFrom(() => startCalendar(db));
     expect(lines.join('\n')).toContain('The Calendar is dormant');
-    expect(lines.join('\n')).toContain('neither feed has both a refresh token and a calendar id');
+    expect(lines.join('\n')).toContain('ninguno de los dos calendarios tiene token de actualización e id de calendario');
     // The early return is the proof no timer was started.
     expect(lines.join('\n')).not.toContain('mirroring');
     db.close();
@@ -1184,7 +1184,7 @@ describe('the dormant line names what is missing', () => {
   test('the two dormant reasons are different sentences', () => {
     clearEnv();
     const nothing = dormantReason();
-    expect(nothing).toContain('neither feed has both a refresh token and a calendar id');
+    expect(nothing).toContain('ninguno de los dos calendarios tiene token de actualización e id de calendario');
 
     process.env.BURROW_CAL_FAMILY_REFRESH_TOKEN = 'family-refresh';
     process.env.BURROW_CAL_FAMILY_CALENDAR_ID = 'family@group.calendar.google.com';

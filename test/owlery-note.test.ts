@@ -193,7 +193,7 @@ describe('the wall writes the note (ISC-54, ISC-115)', () => {
     const db = freshDb();
     const at = new Date('2026-11-22T15:00:00.000Z');
     for (let i = 0; i < MAX_NOTE_STROKES; i++) addStroke(db, line(`line${String(i).padStart(5, '0')}`), at);
-    expect(() => addStroke(db, line('oneTooMany'), at)).toThrow('the note is full: clear it to write more');
+    expect(() => addStroke(db, line('oneTooMany'), at)).toThrow('la pizarra está llena: bórrala para escribir más');
     expect(noteView(db)!.ink.strokes).toHaveLength(MAX_NOTE_STROKES);
 
     const heavy = freshDb();
@@ -203,13 +203,13 @@ describe('the wall writes the note (ISC-54, ISC-115)', () => {
     while (!refused) {
       try { addStroke(heavy, line(`heavy${String(n++).padStart(4, '0')}`, 'blue', 2, long), at); } catch (error) { refused = (error as Error).message; }
     }
-    expect(refused).toBe('the note is full: clear it to write more');
+    expect(refused).toBe('la pizarra está llena: bórrala para escribir más');
     const bytes = heavy.query<{ b: number }, []>('SELECT SUM(length(CAST(stroke AS BLOB))) AS b FROM owlery_note_strokes').get()!.b;
     expect(bytes).toBeLessThanOrEqual(MAX_NOTE_BYTES);
     expect(bytes).toBeGreaterThan(MAX_NOTE_BYTES - 40_000);
 
     expect(() => addStroke(db, line('tooLong01', 'blue', 2, Array.from({ length: MAX_STROKE_POINTS + 1 }, () => [1, 1] as [number, number])), at))
-      .toThrow(`one line holds at most ${MAX_STROKE_POINTS} points`);
+      .toThrow(`una línea guarda como máximo ${MAX_STROKE_POINTS} puntos`);
   });
 
   test('a malformed line is refused and saves nothing: its keys, its id, its ink, its width, its points', async () => {
@@ -258,7 +258,7 @@ describe('the wall\'s writes answer only the wall\'s own networks', () => {
     for (const [path, body] of writes) {
       const refused = await wall(app, STUDIO, path, body);
       expect(refused.status, path).toBe(403);
-      expect((await refused.json()).message).toBe('the note is written only at the kitchen wall');
+      expect((await refused.json()).message).toBe('la pizarra solo se escribe en la pantalla de cocina');
     }
     expect(noteView(app.db)).toBeNull();
     for (const [path, body] of writes) expect((await wall(app, HOUSE, path, body)).status, path).toBe(200);
@@ -318,7 +318,7 @@ describe('Clear, its Undo, and a parent\'s phone (ISC-55)', () => {
     addStroke(db, line('lineAAAA1'), at);
     clearNote(db, 'clearOp01', at);
     expect(() => unclearNote(db, 'clearOp01', 'undoOp001', new Date(at.getTime() + WALL_UNCLEAR_MS + 1)))
-      .toThrow('too late to undo the clear here: a parent can bring the note back from a phone today');
+      .toThrow('es tarde para deshacer el borrado aquí: un progenitor puede recuperar la pizarra desde un teléfono hoy');
     expect(noteView(db)!.ink.strokes).toEqual([]);
     expect(unclearNote(db, 'clearOp01', 'undoOp001', new Date(at.getTime() + WALL_UNCLEAR_MS))).toBe(true);
     expect(noteView(db)!.ink.strokes.map((s) => s.id)).toEqual(['lineAAAA1']);
@@ -402,7 +402,7 @@ describe('Clear, its Undo, and a parent\'s phone (ISC-55)', () => {
     addStroke(db, line('lineAAAA1'), at);
     clearNote(db, 'clearOp01', at);
     const sheet = db.query<{ id: string }, []>("SELECT id FROM owlery_note_sheets WHERE state = 'cleared'").get()!.id;
-    expect(() => restoreCleared(db, sheet, new Date(at.getTime() + RESTORE_FOR_MS + 1))).toThrow('there is no cleared note to bring back');
+    expect(() => restoreCleared(db, sheet, new Date(at.getTime() + RESTORE_FOR_MS + 1))).toThrow('no hay pizarra borrada para recuperar');
     restoreCleared(db, sheet, new Date(at.getTime() + RESTORE_FOR_MS));
     expect(noteView(db)!.ink.strokes.map((s) => s.id)).toEqual(['lineAAAA1']);
   });

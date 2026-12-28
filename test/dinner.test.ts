@@ -104,9 +104,9 @@ describe('ISC-91 set: a parent on a phone, or Pat, sets dinner for today or any 
     expect((seventh.body as State).days[7]).toEqual({ day: addDays(TODAY, 7), dish: 'Leftovers', via: 'phone' });
 
     const eighth = await send(app, `${M}/dinner/${addDays(TODAY, 8)}`, { method: 'PUT', cookie: sam, body: { dish: 'Too far' } });
-    expect(eighth).toEqual({ status: 400, body: expect.objectContaining({ message: 'dinner can be set 7 days ahead at most' }) });
+    expect(eighth).toEqual({ status: 400, body: expect.objectContaining({ message: 'la cena se puede fijar hasta 7 días adelante como máximo' }) });
     const gone = await send(app, `${M}/dinner/${addDays(TODAY, -1)}`, { method: 'PUT', cookie: sam, body: { dish: 'Gone by' } });
-    expect(gone).toEqual({ status: 400, body: expect.objectContaining({ message: 'that day has gone by' }) });
+    expect(gone).toEqual({ status: 400, body: expect.objectContaining({ message: 'ese día ya pasó' }) });
     expect((await send(app, `${M}/dinner/2026-13-01`, { method: 'PUT', cookie: sam, body: { dish: 'No day' } })).status).toBe(400);
 
     // A girl signed in on her own phone cannot set dinner, nor can a guest; the parents' page is a parent's.
@@ -151,11 +151,11 @@ describe('ISC-91 set: a parent on a phone, or Pat, sets dinner for today or any 
     const app = freshApp();
     const { token, person } = patToken(app);
     const said = await send(app, `${M}/dinner/voice`, { method: 'POST', bearer: token, body: { dish: 'tacos' } });
-    expect(said).toEqual({ status: 200, body: { day: TODAY, dish: 'tacos', said: 'Dinner tonight is tacos.' } });
+    expect(said).toEqual({ status: 200, body: { day: TODAY, dish: 'tacos', said: 'La cena de hoy es tacos.' } });
     const tomorrow = await send(app, `${M}/dinner/voice`, { method: 'POST', bearer: token, body: { dish: 'Chili', day: 'tomorrow' } });
-    expect(tomorrow.body).toEqual({ day: addDays(TODAY, 1), dish: 'Chili', said: 'Dinner tomorrow is Chili.' });
+    expect(tomorrow.body).toEqual({ day: addDays(TODAY, 1), dish: 'Chili', said: 'La cena de mañana es Chili.' });
     const friday = await send(app, `${M}/dinner/voice`, { method: 'POST', bearer: token, body: { dish: 'Pizza', day: 'Friday' } });
-    expect(friday.body).toEqual({ day: '2026-11-27', dish: 'Pizza', said: 'Dinner on Friday is Pizza.' });
+    expect(friday.body).toEqual({ day: '2026-11-27', dish: 'Pizza', said: 'La cena del viernes es Pizza.' });
     const seventh = await send(app, `${M}/dinner/voice`, { method: 'POST', bearer: token, body: { dish: 'Stew', day: addDays(TODAY, 7) } });
     expect(seventh.status).toBe(200);
     expect((await send(app, `${M}/dinner/voice`, { method: 'POST', bearer: token, body: { dish: 'Stew', day: addDays(TODAY, 8) } })).status).toBe(400);
@@ -194,7 +194,7 @@ describe('ISC-91 set: a parent on a phone, or Pat, sets dinner for today or any 
     expect(spokenDay('sunday', TODAY)).toBe(TODAY); // the made-up today is a Sunday
     expect(spokenDay('saturday', TODAY)).toBe('2026-11-28');
     expect(() => spokenDay('someday', TODAY)).toThrow();
-    expect(saidBack(addDays(TODAY, 7), TODAY, 'Stew')).toBe('Dinner next Sunday is Stew.');
+    expect(saidBack(addDays(TODAY, 7), TODAY, 'Stew')).toBe('La cena del próximo domingo es Stew.');
     expect(houseDayOf(new Date('2026-11-23T05:59:00Z'))).toBe('2026-11-22');
     expect(houseDayOf(new Date('2026-11-23T06:00:00Z'))).toBe('2026-11-23');
   });
@@ -269,8 +269,8 @@ describe('ISC-94: dinner lines are the family\'s and durable', () => {
     const files = grocery.exportContent(db);
     expect(files.map(({ path }) => path)).toEqual(['grocery/list.md', 'grocery/dinner.md']);
     const md = files[1]!.content!;
-    expect(md).toContain('## 2026-11-22\n\nChicken tacos\n\n- Set by: Alex, said to Pat');
-    expect(md).toContain('Breakfast for dinner\n\n- Set by: Alex, typed on a phone');
+    expect(md).toContain('## 2026-11-22\n\nChicken tacos\n\n- Puesto por: Alex, dicho a Pat');
+    expect(md).toContain('Breakfast for dinner\n\n- Puesto por: Alex, escrito en un teléfono');
     expect(collectExport(db).some(({ path }) => path === 'grocery/dinner.md')).toBe(true);
   });
 
@@ -337,7 +337,7 @@ describe('ISC-94: dinner lines are the family\'s and durable', () => {
     ]) {
       tamper(change);
       const target = join(tmp, `${rid('dinner-refused')}.sqlite`);
-      expect(() => restore(dir, target)).toThrow(/grocery dinner marker \d is malformed/);
+      expect(() => restore(dir, target)).toThrow(/el marcador de cena de grocery \d está mal formado/);
       const refused = openDb(target, allMigrations());
       expect(countOf(refused).grocery_dinners).toBe(0);
       expect(countOf(refused).grocery_items).toBe(0);
@@ -380,7 +380,7 @@ describe('midnight rollover checks a single instant after reading the request bo
       body: splitStream(JSON.stringify({ dish: 'Late tacos' })),
     }), HOUSE_IP);
     expect(putRes.status).toBe(400);
-    expect((await putRes.json() as { message: string }).message).toBe('that day has gone by');
+    expect((await putRes.json() as { message: string }).message).toBe('ese día ya pasó');
 
     // POST /dinner/voice starts before midnight, finishes body after midnight -> lands on 2026-11-23.
     setDinnerClock(() => beforeMidnight);
@@ -390,7 +390,7 @@ describe('midnight rollover checks a single instant after reading the request bo
       body: splitStream(JSON.stringify({ dish: 'Midnight chili', day: 'today' })),
     }), HOUSE_IP);
     expect(voiceRes.status).toBe(200);
-    expect(await voiceRes.json()).toEqual({ day: '2026-11-23', dish: 'Midnight chili', said: 'Dinner tonight is Midnight chili.' });
+    expect(await voiceRes.json()).toEqual({ day: '2026-11-23', dish: 'Midnight chili', said: 'La cena de hoy es Midnight chili.' });
   });
 
   test('DinnerSection recomputes and refreshes its 7-day window when the house day rolls past midnight', async () => {
@@ -426,7 +426,7 @@ describe('midnight rollover checks a single instant after reading the request bo
         root.render(createElement(DinnerSection, { me: { id: 'u-sam', name: 'Sam', role: 'admin' } as never, go: () => {} }));
       });
       await act(async () => { await Promise.resolve(); await Promise.resolve(); });
-      expect(dom.container.querySelector('[data-dinner-day="2026-11-22"]')?.textContent).toContain('Tonight');
+      expect(dom.container.querySelector('[data-dinner-day="2026-11-22"]')?.textContent).toContain('Hoy');
 
       // House clock crosses midnight; user taps Cancel or opens a day -> window shifts to 2026-11-23..2026-11-30 and refreshes.
       setDinnerSectionClock(() => new Date('2026-11-23T00:05:00-06:00'));
@@ -435,7 +435,7 @@ describe('midnight rollover checks a single instant after reading the request bo
       await act(async () => { btnProps.onClick(); });
       await act(async () => { await Promise.resolve(); });
       expect(dom.container.querySelector('[data-dinner-day="2026-11-22"]')).toBeNull();
-      expect(dom.container.querySelector('[data-dinner-day="2026-11-23"]')?.textContent).toContain('Tonight');
+      expect(dom.container.querySelector('[data-dinner-day="2026-11-23"]')?.textContent).toContain('Hoy');
       expect(dom.container.querySelector('[data-dinner-day="2026-11-30"]')).not.toBeNull();
       expect(reads).toBeGreaterThanOrEqual(2);
       await act(async () => { root.unmount(); });

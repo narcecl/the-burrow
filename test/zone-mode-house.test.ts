@@ -50,12 +50,12 @@ test('C19: the spoken lines carry the right names: finisher, who still has what,
   for (const id of maya.slice(1)) await h.check('Maya', id);
   await h.advance(T0 + 31 * MIN);
   const said = (cue: string) => h.cues().filter(c => c.variables.cue === cue).map(c => c.variables.message);
-  expect(said('finished')).toEqual(['Nora finished their zones!', 'Eli finished their zones!']);
-  const open = 'Maya still has Kitchen. Leo still has Living Room and Study.';
-  expect(said('fifteen')).toEqual([`15 minutes left. ${open}`]);
-  expect(said('five')).toEqual([`Five minutes left. ${open}`]);
-  expect(said('one')).toEqual([`Last call! One minute left. ${open}`]);
-  expect(said('buzzer')).toEqual([`Time's up! Zone mode is over. Nora and Eli finished. ${open}`]);
+  expect(said('finished')).toEqual(['¡Nora terminó sus zonas!', '¡Eli terminó sus zonas!']);
+  const open = 'Maya aún tiene Cocina. Leo aún tiene Sala de estar y Estudio.';
+  expect(said('fifteen')).toEqual([`Quedan 15 minutos. ${open}`]);
+  expect(said('five')).toEqual([`Quedan cinco minutos. ${open}`]);
+  expect(said('one')).toEqual([`¡Última llamada! Queda un minuto. ${open}`]);
+  expect(said('buzzer')).toEqual([`¡Se acabó el tiempo! El modo zona terminó. Nora y Eli terminaron. ${open}`]);
   // A finished girl is never named as still having a zone.
   for (const line of [...said('fifteen'), ...said('five'), ...said('one')]) for (const n of ['Nora', 'Eli']) expect(line).not.toContain(n);
 });
@@ -134,16 +134,16 @@ test('C23 (server half): an agent with tasks:keeper + tasks:write is recorded as
   const h = zoneHouse();
   const pat = h.token('Pat', ['tasks:read', 'tasks:write', 'tasks:keeper'], 'Sam');
   const res = await (await h.bearer(pat, '/api/m/tasks/zone-mode/start', 'POST')).json() as any;
-  expect(res.view.session).toMatchObject({ via: 'voice', started_by_name: 'Pat (voice)' });
+  expect(res.view.session).toMatchObject({ via: 'voice', started_by_name: 'Pat (voz)' });
   await h.bearer(pat, '/api/m/tasks/zone-mode/extend', 'POST', { via: 'voice' });
   await h.bearer(pat, '/api/m/tasks/zone-mode/stop', 'POST');
   const v = await (await h.bearer(pat, '/api/m/tasks/zone-mode')).json() as any;
-  expect(v.last).toMatchObject({ outcome: 'stopped', ended_by_name: 'Pat (voice)' });
+  expect(v.last).toMatchObject({ outcome: 'stopped', ended_by_name: 'Pat (voz)' });
   const row = h.app.db.query<any, []>('SELECT * FROM tasks_zone_sessions').get();
-  expect(row).toMatchObject({ via: 'voice', started_label: 'Pat (voice)', started_by: userId('Sam'), ended_via: 'voice', ended_label: 'Pat (voice)' });
+  expect(row).toMatchObject({ via: 'voice', started_label: 'Pat (voz)', started_by: userId('Sam'), ended_via: 'voice', ended_label: 'Pat (voz)' });
   const audit = h.app.db.query<{ action: string; actor: string; meta: string }, []>("SELECT action,actor,meta FROM audit_log WHERE action LIKE 'tasks.zone.%' ORDER BY id").all();
   expect(audit.map(a => a.action)).toEqual(['tasks.zone.start', 'tasks.zone.extend', 'tasks.zone.stop']);
-  for (const a of audit) { expect(a.actor).toMatch(/^agent:/); expect(JSON.parse(a.meta)).toMatchObject({ via: 'voice', label: 'Pat (voice)' }); }
+  for (const a of audit) { expect(a.actor).toMatch(/^agent:/); expect(JSON.parse(a.meta)).toMatchObject({ via: 'voice', label: 'Pat (voz)' }); }
   // Pat's own house call carries the announcement; any other agent label is 'agent' only when asked.
   expect(h.cues().map(c => c.variables.cue)).toEqual(['start', 'extend', 'stop']);
   const desk = h.token('Butler', ['tasks:read', 'tasks:write', 'tasks:keeper'], 'Alex');

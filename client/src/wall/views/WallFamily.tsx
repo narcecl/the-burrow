@@ -18,8 +18,8 @@ import { WallViewBar, type WallPage } from './WallViewBar.tsx';
 import type { WallAutoView } from './auto-view.ts';
 
 export const FAMILY_PAGES: readonly WallPage[] = [
-  { id: 'tasks', label: 'Tasks' },
-  { id: 'more', label: 'Typing · TV' },
+  { id: 'tasks', label: 'Tareas' },
+  { id: 'more', label: 'Mecanografía · Tele' },
 ];
 
 /**
@@ -81,15 +81,15 @@ export function WallFamily({
             onTicked={() => { void reload(); }}
             onZoneScreen={setZone}
           />
-        ) : <p className="wall-pane-empty">No task lists are on the wall today.</p>}
+        ) : <p className="wall-pane-empty">No hay listas de tareas en la pared hoy.</p>}
       </div>
       <div className="wall-view-body wall-family-more" hidden={shown !== 'more'}>
         <div className="wall-family-side">
-          <WallFit className="wall-family-typing" label="Typing">
-            <p className="wall-pane-empty">No typing runs this week.</p>
+          <WallFit className="wall-family-typing" label="Mecanografía">
+            <p className="wall-pane-empty">No hay carreras de mecanografía esta semana.</p>
           </WallFit>
-          <WallFit className="wall-family-telly" label="The Telly">
-            {blocks.telly ? <TellyPanelSection block={blocks.telly} /> : <p className="wall-pane-empty">The Telly is not on the wall.</p>}
+          <WallFit className="wall-family-telly" label="La tele">
+            {blocks.telly ? <TellyPanelSection block={blocks.telly} /> : <p className="wall-pane-empty">La tele no está en la pared.</p>}
           </WallFit>
         </div>
       </div>

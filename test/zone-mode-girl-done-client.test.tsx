@@ -93,15 +93,15 @@ describe('C47 who gets a Done', () => {
     expect(zoneDoneTargets(null, true)).toEqual([]);
   });
   test('the words', () => {
-    expect(zoneDoneLabel('Eli')).toBe('Mark all of Eli’s zones done');
-    expect(zoneGirlDoneLine('Eli')).toBe('Eli’s zones are marked done.');
+    expect(zoneDoneLabel('Eli')).toBe('Marcar todas las zonas de Eli como listas');
+    expect(zoneGirlDoneLine('Eli')).toBe('Las zonas de Eli están marcadas como listas.');
   });
 });
 
 describe('C47 the button: the word and a tick, one tap, no confirm', () => {
   test('it reads "Done ✓" with the tick hidden from a screen reader, which hears whose zones it ticks', () => {
     const html = renderToStaticMarkup(createElement(ZoneDoneButton, { name: 'Eli', onDone: NOOP }));
-    expect(html).toBe('<button class="zbtn quiet zone-done" type="button" aria-label="Mark all of Eli’s zones done">Done<span aria-hidden="true">✓</span></button>');
+    expect(html).toBe('<button class="zbtn quiet zone-done" type="button" aria-label="Marcar todas las zonas de Eli como listas">Listo<span aria-hidden="true">✓</span></button>');
   });
   test('a tap calls Done at once: no question first', () => {
     let calls = 0;
@@ -118,15 +118,15 @@ describe('C47 the parents’ home card', () => {
   test('running: a Done beside Eli, Maya and Eli, none beside Leo who finished', () => {
     const html = home(running());
     expect(names(html)).toEqual([label('Eli'), label('Maya'), label('Eli')]);
-    for (const b of doneButtons(html)) expect(b.inner).toBe('Done<span aria-hidden="true">✓</span>');
+    for (const b of doneButtons(html)) expect(b.inner).toBe('Listo<span aria-hidden="true">✓</span>');
     // The controls are still there, unchanged.
-    expect(html).toContain('Restart');
-    expect(html).toContain('Stop');
+    expect(html).toContain('Reiniciar');
+    expect(html).toContain('Detener');
   });
   test('locked after the buzzer: a Done beside each girl whose zones keep it locked, beside the Unlock', () => {
     const html = home(buzzer(LOCK));
     expect(names(html)).toEqual([label('Maya'), label('Eli')]);
-    expect(html).toContain('Unlock');
+    expect(html).toContain('Desbloquear');
     expect(html.indexOf(label('Maya'))).toBeGreaterThan(html.indexOf('Maya</b> still has'));
   });
   test('no Done once the lock lifted', () => {
@@ -137,11 +137,11 @@ describe('C47 the parents’ home card', () => {
 describe('C47 a girl never sees it', () => {
   test('her countdown, and her locked home, carry no Done', () => {
     const html = renderToStaticMarkup(createElement(ZoneGirlView, { me: ELI, session: session(), serverNow: T0 + 6 * MIN, today: TODAY, onMark: NOOP }));
-    expect(html).toContain('Zone mode');
+    expect(html).toContain('Modo Zona');
     expect(html).not.toContain('zone-done');
     expect(html).not.toContain('Mark all of');
     const locked = renderToStaticMarkup(createElement(ZoneLockedHome, { me: LEO, lock: LOCK }));
-    expect(locked).toContain('TV and computers locked');
+    expect(locked).toContain('TV y computadoras bloqueadas');
     expect(locked).not.toContain('zone-done');
   });
 });

@@ -13,38 +13,38 @@ export const HOLD_AFTER_LINE = 90_000;
 export function savingWords(state: Pick<NoteBoardState, 'saving' | 'owed' | 'savedAt'>): { line: string; sub: string; saved: boolean } {
   switch (state.saving) {
     case 'saving':
-      return { line: 'Saving', sub: state.owed === 1 ? 'one change on its way' : `${state.owed} changes on their way`, saved: false };
+      return { line: 'Guardando', sub: state.owed === 1 ? 'un cambio en camino' : `${state.owed} cambios en camino`, saved: false };
     case 'waiting':
-      return { line: 'Not saved yet', sub: 'kept here, sent when the house answers', saved: false };
+      return { line: 'Aún sin guardar', sub: 'se guarda aquí y se envía cuando la casa responde', saved: false };
     case 'not-here':
-      return { line: 'Not saved', sub: 'this screen may not write the note', saved: false };
+      return { line: 'No guardado', sub: 'esta pantalla no puede escribir la nota', saved: false };
     case 'full':
-      return { line: 'The note is full', sub: 'clear it to write more', saved: false };
+      return { line: 'La nota está llena', sub: 'bórrala para escribir más', saved: false };
     case 'refused':
-      return { line: 'That line was not kept', sub: 'the house could not save it', saved: false };
+      return { line: 'Esa línea no se guardó', sub: 'la casa no pudo guardarla', saved: false };
     case 'saved': {
-      if (!state.savedAt) return { line: 'Saved', sub: 'kept when a finger lifts', saved: true };
+      if (!state.savedAt) return { line: 'Guardado', sub: 'se guarda al levantar el dedo', saved: true };
       const clock = houseClock(new Date(state.savedAt));
-      return { line: `Saved · ${clock.time} ${clock.half}`, sub: 'kept when a finger lifts', saved: true };
+      return { line: `Guardado · ${clock.time} ${clock.half}`, sub: 'se guarda al levantar el dedo', saved: true };
     }
   }
 }
 
 /** The header's Undo: what it takes back, or that there is nothing to. */
 export function undoWords(state: Pick<NoteBoardState, 'cleared' | 'strokes'>): { sub: string; can: boolean } {
-  if (state.cleared) return { sub: 'bring the note back', can: true };
-  if (state.strokes.length) return { sub: 'the last line', can: true };
-  return { sub: 'nothing to undo', can: false };
+  if (state.cleared) return { sub: 'recuperar la nota', can: true };
+  if (state.strokes.length) return { sub: 'la última línea', can: true };
+  return { sub: 'nada que deshacer', can: false };
 }
 
 export function clearWords(state: Pick<NoteBoardState, 'strokes'>): { sub: string; can: boolean } {
-  return state.strokes.length ? { sub: 'undo for 10 seconds', can: true } : { sub: 'nothing to clear', can: false };
+  return state.strokes.length ? { sub: 'deshacer durante 10 segundos', can: true } : { sub: 'nada que borrar', can: false };
 }
 
 /** "Undo for 6 more seconds." while a clear can still be undone here. */
 export function undoLeftWords(until: number, now: number): string {
   const left = Math.max(0, Math.ceil((until - now) / 1000));
-  return left === 1 ? 'Undo for 1 more second.' : `Undo for ${left} more seconds.`;
+  return left === 1 ? 'Puedes deshacer durante 1 segundo más.' : `Puedes deshacer durante ${left} segundos más.`;
 }
 
 /**

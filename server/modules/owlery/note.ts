@@ -68,7 +68,7 @@ export const RESTORE_FOR_MS = 24 * 60 * 60 * 1000;
 
 const NOTE_FILE = 'owlery/note.json';
 const OP_ID = /^[A-Za-z0-9_-]{8,64}$/;
-const FULL = 'the note is full: clear it to write more';
+const FULL = 'la pizarra está llena: bórrala para escribir más';
 const MAX_SEEN_OPS = 10_000;
 
 type SeenOps = { strokes: Set<string>; clears: Set<string> };
@@ -93,7 +93,7 @@ function rememberOp(set: Set<string>, id: string): void {
 }
 
 /** Who the audit log names for a write from the wall: the wall itself, never a person. */
-const WALL: Actor = { kind: 'agent', id: 'panel', name: 'Kitchen panel', scopes: [] };
+const WALL: Actor = { kind: 'agent', id: 'panel', name: 'Pantalla de cocina', scopes: [] };
 
 type SheetRow = {
   id: string;
@@ -111,7 +111,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function opId(value: unknown, what: string): string {
-  if (typeof value !== 'string' || !OP_ID.test(value)) throw badRequest(`${what} must be 8 to 64 letters, digits, - or _`);
+  if (typeof value !== 'string' || !OP_ID.test(value)) throw badRequest(`${what} debe tener de 8 a 64 letras, dígitos, - o _`);
   return value;
 }
 
@@ -119,11 +119,11 @@ function opId(value: unknown, what: string): string {
 function strokeBody(raw: Record<string, unknown>): Omit<NoteStroke, 'id'> {
   const c = raw.c;
   if (typeof c !== 'string' || !(c === NOTE_ERASER || (NOTE_INKS as readonly string[]).includes(c))) {
-    throw badRequest(`a line's ink is one of ${[...NOTE_INKS, NOTE_ERASER].join(', ')}`);
+    throw badRequest(`la tinta de una línea debe ser una de ${[...NOTE_INKS, NOTE_ERASER].join(', ')}`);
   }
   const w = raw.w;
-  if (typeof w !== 'number' || !(NOTE_WIDTHS as readonly number[]).includes(w)) throw badRequest("a line's width is 1, 2 or 3");
-  if (Array.isArray(raw.p) && raw.p.length > MAX_STROKE_POINTS) throw badRequest(`one line holds at most ${MAX_STROKE_POINTS} points`);
+  if (typeof w !== 'number' || !(NOTE_WIDTHS as readonly number[]).includes(w)) throw badRequest('el ancho de una línea es 1, 2 o 3');
+  if (Array.isArray(raw.p) && raw.p.length > MAX_STROKE_POINTS) throw badRequest(`una línea guarda como máximo ${MAX_STROKE_POINTS} puntos`);
   return { p: inkPoints(raw.p), c: c as NoteInk, w: w as NoteWidth };
 }
 
@@ -219,8 +219,8 @@ export function clearedView(db: DB, at: Date): ClearedView | null {
 
 /** Save one line on the note. False when that line is already saved (a save sent twice). */
 export function addStroke(db: DB, raw: unknown, at: Date): { added: boolean; id: string } {
-  if (!isRecord(raw) || !exactKeys(raw, ['id', 'p', 'c', 'w'])) throw badRequest('a line is exactly id, p, c and w');
-  const id = opId(raw.id, "a line's id");
+  if (!isRecord(raw) || !exactKeys(raw, ['id', 'p', 'c', 'w'])) throw badRequest('una línea es exactamente id, p, c y w');
+  const id = opId(raw.id, 'el id de una línea');
   const body = strokeBody(raw);
   const text = strokeText(body);
   const seen = seenOps(db);
@@ -315,7 +315,7 @@ export function unclearNote(db: DB, clearOp: string, op: string, at: Date): bool
       .get(clearOp);
     if (!cleared?.cleared_at) return false;
     if (at.getTime() - Date.parse(cleared.cleared_at) > WALL_UNCLEAR_MS) {
-      throw badRequest('too late to undo the clear here: a parent can bring the note back from a phone today');
+      throw badRequest('es tarde para deshacer el borrado aquí: un progenitor puede recuperar la pizarra desde un teléfono hoy');
     }
     const current = sheetIn(db, 'current');
     if (current && db.query('SELECT 1 FROM owlery_note_strokes WHERE sheet = ?').get(current.id)) return false;
@@ -329,7 +329,7 @@ export function restoreCleared(db: DB, sheetId: string, at: Date): void {
   db.transaction(() => {
     const cleared = sheetIn(db, 'cleared');
     if (!cleared?.cleared_at || cleared.id !== sheetId || at.getTime() - Date.parse(cleared.cleared_at) > RESTORE_FOR_MS) {
-      throw notFound('there is no cleared note to bring back');
+      throw notFound('no hay pizarra borrada para recuperar');
     }
     bringBack(db, cleared, rid('nrs'), at.toISOString());
   }).immediate();
@@ -337,7 +337,7 @@ export function restoreCleared(db: DB, sheetId: string, at: Date): void {
 
 /** The wall's writes answer only the wall's own networks; unset, they answer nobody. */
 function fromTheWall(ip: string): void {
-  if (!inNets(ip, process.env.BURROW_WALL_NETS)) throw forbidden('the note is written only at the kitchen wall');
+  if (!inNets(ip, process.env.BURROW_WALL_NETS)) throw forbidden('la pizarra solo se escribe en la pantalla de cocina');
 }
 
 /**
@@ -358,22 +358,22 @@ export async function notePanelApi(ctx: PanelApiCtx): Promise<Response | null> {
   if (subPath === '/note/undo') {
     fromTheWall(ctx.ip);
     const body = await ctx.body<{ stroke?: unknown }>();
-    const stroke = opId(isRecord(body) ? body.stroke : undefined, 'the line to take back');
+    const stroke = opId(isRecord(body) ? body.stroke : undefined, 'la línea que se deshace');
     if (undoStroke(db, stroke, new Date())) audit(db, WALL, 'owlery.note.undo', stroke, {});
     return json({ note: noteView(db) });
   }
   if (subPath === '/note/clear') {
     fromTheWall(ctx.ip);
     const body = await ctx.body<{ id?: unknown }>();
-    const op = opId(isRecord(body) ? body.id : undefined, "a clear's id");
+    const op = opId(isRecord(body) ? body.id : undefined, 'el id de un borrado');
     if (clearNote(db, op, new Date())) audit(db, WALL, 'owlery.note.clear', op, {});
     return json({ note: noteView(db) });
   }
   if (subPath === '/note/unclear') {
     fromTheWall(ctx.ip);
     const body = await ctx.body<{ id?: unknown; clear?: unknown }>();
-    const op = opId(isRecord(body) ? body.id : undefined, "an undo's id");
-    const clear = opId(isRecord(body) ? body.clear : undefined, 'the clear to undo');
+    const op = opId(isRecord(body) ? body.id : undefined, 'el id de un deshacer');
+    const clear = opId(isRecord(body) ? body.clear : undefined, 'el borrado que se deshace');
     if (unclearNote(db, clear, op, new Date())) audit(db, WALL, 'owlery.note.unclear', clear, {});
     return json({ note: noteView(db) });
   }
@@ -397,7 +397,7 @@ export const NOTE_ROUTES: Route[] = [
     handler: async (ctx) => {
       const body = await ctx.body<{ sheet?: unknown }>();
       const sheet = isRecord(body) && typeof body.sheet === 'string' ? body.sheet : null;
-      if (!sheet) throw badRequest('name the cleared note to bring back');
+      if (!sheet) throw badRequest('indica la pizarra borrada que quieres recuperar');
       const at = new Date();
       restoreCleared(ctx.db, sheet, at);
       audit(ctx.db, ctx.actor, 'owlery.note.restore', sheet, {});
@@ -433,17 +433,17 @@ const iso = (value: unknown): value is string => value !== null && isoOrNull(val
 export function restoreNote(db: DB, files: readonly ExportFile[]): void {
   if (!files.some((file) => file.path === NOTE_FILE)) return;
   const content = fileText(files, NOTE_FILE);
-  if (content === undefined) throw new Error(`${NOTE_FILE} is not a plain file`);
+  if (content === undefined) throw new Error(`${NOTE_FILE} no es un archivo normal`);
   const parsed: unknown = JSON.parse(content);
   if (!isRecord(parsed) || !exactKeys(parsed, ['sheets']) || !Array.isArray(parsed.sheets)) {
-    throw new Error(`${NOTE_FILE} must hold exactly { sheets: [...] }`);
+    throw new Error(`${NOTE_FILE} debe contener exactamente { sheets: [...] }`);
   }
   const seen = { current: 0, cleared: 0 };
   const strokeIds = new Set<string>();
   for (const [i, value] of parsed.sheets.entries()) {
-    const where = `${NOTE_FILE} sheet ${i}`;
+    const where = `${NOTE_FILE}, hoja ${i},`;
     const keys = ['id', 'state', 'rev', 'started_at', 'updated_at', 'cleared_at', 'clear_op', 'strokes'];
-    if (!isRecord(value) || !exactKeys(value, keys)) throw new Error(`${where} must contain exactly ${keys.join(', ')}`);
+    if (!isRecord(value) || !exactKeys(value, keys)) throw new Error(`${where} debe contener exactamente ${keys.join(', ')}`);
     const sheet = value;
     if (
       typeof sheet.id !== 'string' || !sheet.id ||
@@ -455,21 +455,21 @@ export function restoreNote(db: DB, files: readonly ExportFile[]): void {
       (sheet.cleared_at === null) !== (sheet.clear_op === null) ||
       !Array.isArray(sheet.strokes)
     ) {
-      throw new Error(`${where} is malformed`);
+      throw new Error(`${where} está mal formada`);
     }
-    if (++seen[sheet.state] > 1) throw new Error(`${NOTE_FILE} holds more than one ${sheet.state} sheet`);
+    if (++seen[sheet.state] > 1) throw new Error(`${NOTE_FILE} tiene más de una hoja ${sheet.state}`);
     db.query(
       `INSERT INTO owlery_note_sheets (id, state, rev, started_at, updated_at, cleared_at, clear_op)
        VALUES (?, ?, ?, ?, ?, ?, ?)`,
     ).run(sheet.id, sheet.state, sheet.rev as number, sheet.started_at, sheet.updated_at, sheet.cleared_at, sheet.clear_op);
     const seqs = new Set<number>();
     for (const [j, line] of (sheet.strokes as unknown[]).entries()) {
-      const at = `${where} line ${j}`;
-      if (!isRecord(line) || !exactKeys(line, ['id', 'seq', 'drawn_at', 'stroke'])) throw new Error(`${at} must contain exactly id, seq, drawn_at, stroke`);
-      if (typeof line.id !== 'string' || !OP_ID.test(line.id) || strokeIds.has(line.id)) throw new Error(`${at} has a missing or repeated id`);
-      if (!Number.isInteger(line.seq) || (line.seq as number) < 1 || seqs.has(line.seq as number)) throw new Error(`${at} has a missing or repeated seq`);
-      if (!iso(line.drawn_at)) throw new Error(`${at} is malformed`);
-      if (!isRecord(line.stroke) || !exactKeys(line.stroke, ['p', 'c', 'w'])) throw new Error(`${at} must hold a stroke of exactly p, c, w`);
+      const at = `${where} línea ${j}`;
+      if (!isRecord(line) || !exactKeys(line, ['id', 'seq', 'drawn_at', 'stroke'])) throw new Error(`${at} debe contener exactamente id, seq, drawn_at, stroke`);
+      if (typeof line.id !== 'string' || !OP_ID.test(line.id) || strokeIds.has(line.id)) throw new Error(`${at} tiene un id faltante o repetido`);
+      if (!Number.isInteger(line.seq) || (line.seq as number) < 1 || seqs.has(line.seq as number)) throw new Error(`${at} tiene un seq faltante o repetido`);
+      if (!iso(line.drawn_at)) throw new Error(`${at} está mal formada`);
+      if (!isRecord(line.stroke) || !exactKeys(line.stroke, ['p', 'c', 'w'])) throw new Error(`${at} debe contener un trazo exactamente con p, c, w`);
       let body: Omit<NoteStroke, 'id'>;
       try {
         body = strokeBody(line.stroke);

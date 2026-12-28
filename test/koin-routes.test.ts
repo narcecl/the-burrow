@@ -253,12 +253,12 @@ describe('the phone gate itself', () => {
     const req = (path: string, headers: Record<string, string> = {}) => new Request(`http://burrow.local${path}`, { method: 'POST', headers });
     const gate = (actor: unknown, request = req('/api/m/tasks/koin/hand')) => () => phoneParent({ db: h.db, actor: actor as never, req: request });
     expect(gate({ kind: 'user', user: sam, scopes: [] })()).toBe(sam.id);
-    expect(gate({ kind: 'user', user: sam, scopes: [], via: { id: userId('Alex'), name: 'Alex' } })).toThrow('viewing as someone else');
-    expect(gate({ kind: 'user', user: sam, scopes: [] }, req('/api/panel/m/tasks/koin/hand'))).toThrow('on a phone');
-    expect(gate({ kind: 'user', user: sam, scopes: [] }, req('/api/m/tasks/koin/hand', { 'x-burrow-wall-session': 'x' }))).toThrow('on a phone');
-    expect(gate({ kind: 'agent', id: 'a', name: 'A made-up helper', scopes: ['*'], user_id: sam.id })).toThrow('on a phone');
-    expect(gate({ kind: 'anon', scopes: [] })).toThrow('on a phone');
+    expect(gate({ kind: 'user', user: sam, scopes: [], via: { id: userId('Alex'), name: 'Alex' } })).toThrow('ver como otra persona');
+    expect(gate({ kind: 'user', user: sam, scopes: [] }, req('/api/panel/m/tasks/koin/hand'))).toThrow('en el teléfono');
+    expect(gate({ kind: 'user', user: sam, scopes: [] }, req('/api/m/tasks/koin/hand', { 'x-burrow-wall-session': 'x' }))).toThrow('en el teléfono');
+    expect(gate({ kind: 'agent', id: 'a', name: 'A made-up helper', scopes: ['*'], user_id: sam.id })).toThrow('en el teléfono');
+    expect(gate({ kind: 'anon', scopes: [] })).toThrow('en el teléfono');
     h.db.query("UPDATE users SET role='member' WHERE id=?").run(sam.id);
-    expect(gate({ kind: 'user', user: sam, scopes: [] })).toThrow('grown-ups');
+    expect(gate({ kind: 'user', user: sam, scopes: [] })).toThrow('eso es para mayores');
   });
 });

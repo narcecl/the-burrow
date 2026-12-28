@@ -28,13 +28,13 @@ describe('ISC-18 the desk sidebar, grouped', () => {
     expect(navIcon('/pensieve')).toBe('basin');
     expect(NAV_GROUPS.find((group) => group.id === 'together')!.hrefs).toEqual(['/owlery', '/pensieve', '/family']);
     const door: NavItem = { label: 'Pensieve', glyph: '', href: '/pensieve', order: 0 };
-    const together = groupNavigation([...ADMIN_NAV.filter(({ href }) => href !== '/pensieve'), door]).groups.find((group) => group.title === 'Together')!;
+    const together = groupNavigation([...ADMIN_NAV.filter(({ href }) => href !== '/pensieve'), door]).groups.find((group) => group.title === 'Juntos')!;
     expect(together.items.map(({ href }) => href)).toEqual(['/owlery', '/pensieve', '/family']);
   });
   test('Today on top, then the family groups in order, Keeper apart for admins', () => {
     const { groups, keeper } = groupNavigation(ADMIN_NAV);
-    expect(groups.map((group) => group.title)).toEqual([null, 'The house', 'Together']);
-    expect(groups[0]!.items.map(navLabel)).toEqual(['Today']);
+    expect(groups.map((group) => group.title)).toEqual([null, 'La casa', 'Juntos']);
+    expect(groups[0]!.items.map(navLabel)).toEqual(['Hoy']);
     expect(groups[1]!.items.map(({ href }) => href)).toEqual(['/calendar', '/music', '/tasks', '/grocery', '/wall-settings']);
     expect(groups[2]!.items.map(({ href }) => href)).toEqual(['/owlery', '/pensieve', '/family']);
     expect(keeper?.href).toBe(KEEPER_HREF);
@@ -44,7 +44,7 @@ describe('ISC-18 the desk sidebar, grouped', () => {
   test('a member gets the same groups and no Keeper door at all', () => {
     const { groups, keeper } = groupNavigation(MEMBER_NAV);
     expect(keeper).toBeNull();
-    expect(groups.map((group) => group.title)).toEqual([null, 'The house', 'Together']);
+    expect(groups.map((group) => group.title)).toEqual([null, 'La casa', 'Juntos']);
     expect(MEMBER_NAV.some(({ href }) => href === '/wall-settings')).toBe(false);
     expect(navIcon('/wall-settings')).toBe('tv');
     expect(navHrefIsActive('/wall-settings', '/wall-settings')).toBe(true);
@@ -62,7 +62,7 @@ describe('ISC-18 the desk sidebar, grouped', () => {
       .map((group) => renderToStaticMarkup(createElement(SideGroup, { group, active: (href: string) => href === '/', go: () => undefined })))
       .join('');
     expect(html.length).toBeGreaterThan(0);
-    for (const title of ['The house', 'Together']) {
+    for (const title of ['La casa', 'Juntos']) {
       expect(html).toContain(`<p class="navgroup-title" aria-hidden="true">${title}</p>`);
     }
     const doors = groups.flatMap((group) => group.items);
@@ -82,12 +82,12 @@ describe('ISC-18 the desk sidebar, grouped', () => {
 describe('ISC-19 the phone bar: five slots, short words, the same for everyone', () => {
   test('Today, Groceries, Tasks, Letters and More', () => {
     expect([...MOBILE_PINNED_HREFS]).toEqual(['/', '/grocery', '/tasks', '/owlery']);
-    expect(MOBILE_PINNED_HREFS.map((href) => BAR_LABELS[href])).toEqual(['Today', 'Groceries', 'Tasks', 'Letters']);
+    expect(MOBILE_PINNED_HREFS.map((href) => BAR_LABELS[href])).toEqual(['Hoy', 'Compras', 'Tareas', 'Cartas']);
     const html = renderToStaticMarkup(createElement(MobileNavigation, {
       nav: MEMBER_NAV, path: '/', open: false, onOpenChange: () => undefined, onNavigate: () => undefined,
     }));
     expect(html.match(/class="family-mobile-nav-item/g)).toHaveLength(5);
-    expect([...html.matchAll(/<span class="nm">([^<]*)<\/span>/g)].map((m) => m[1])).toEqual(['Today', 'Groceries', 'Tasks', 'Letters', 'More']);
+    expect([...html.matchAll(/<span class="nm">([^<]*)<\/span>/g)].map((m) => m[1])).toEqual(['Hoy', 'Compras', 'Tareas', 'Cartas', 'Más']);
     expect(html).toContain('href="/" class="family-mobile-nav-item on" aria-current="page"');
     expect(html).not.toMatch(EMOJI);
   });
@@ -110,7 +110,7 @@ describe('ISC-19 the phone bar: five slots, short words, the same for everyone',
     const itemPadX = Number(item.match(/padding:\s*[\d.]+px\s+([\d.]+)px/)?.[1]);
     expect([fontPx, trackEm, barPadX, itemPadX].every(Number.isFinite)).toBe(true);
     const column = (320 - 2 * barPadX) / 5 - 2 * itemPadX;
-    const widest = Math.max(...[...Object.values(BAR_LABELS), 'More'].map((label) => label.length));
+    const widest = Math.max(...[...Object.values(BAR_LABELS), 'Más'].map((label) => label.length));
     expect(widest).toBeLessThanOrEqual(9);
     const widestCaps = 'GROCERIES'.split('').reduce((sum, ch) => sum + (ch === 'W' || ch === 'M' ? 0.9 : 0.72) * fontPx + trackEm * fontPx, 0);
     expect(widestCaps).toBeLessThan(column);

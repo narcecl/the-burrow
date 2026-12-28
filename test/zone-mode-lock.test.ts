@@ -174,7 +174,7 @@ test('C44: a parent unlocks with POST /zone-mode/unlock; a girl, a girl\'s wall 
   expect(body.view.lock).toMatchObject({ state: 'lifted', reason: 'parent', lifted_at: new Date(T0 + 40 * MIN).toISOString(), lifted_by_name: 'Sam', open: [] });
   expect(lockCues(h)).toEqual(['lock', 'unlock']);
   expect(row(h, id)).toMatchObject({ lock_reason: 'parent', lock_lifted_by: userId('Sam'), lock_lifted_label: 'Sam' });
-  expect(await (await unlock(h, 'Alex')).json()).toEqual({ ok: false, result: 'not_locked', message: 'Nothing is locked.' });
+  expect(await (await unlock(h, 'Alex')).json()).toEqual({ ok: false, result: 'not_locked', message: 'No hay nada bloqueado.' });
   expect(lockCues(h)).toEqual(['lock', 'unlock']);
   const audit = h.app.db.query<{ actor: string; meta: string }, []>("SELECT actor,meta FROM audit_log WHERE action='tasks.zone.unlock' ORDER BY id").all();
   expect(audit.map(a => JSON.parse(a.meta))).toEqual([{ via: 'home', label: 'Sam', result: 'ok' }, { via: 'home', label: 'Alex', result: 'not_locked' }]);
@@ -198,8 +198,8 @@ test('C44: a parent wall session and Pat (tasks:keeper) can unlock too, recorded
   const two = (await (await h.bearer(pat, '/api/m/tasks/zone-mode/start', 'POST')).json() as any).view.session.id;
   const lifted = await (await h.bearer(pat, '/api/m/tasks/zone-mode/unlock', 'POST')).json() as any;
   expect(lifted.view.active).toBe(true);
-  expect(lifted.view.lock).toMatchObject({ state: 'lifted', reason: 'parent', lifted_by_name: 'Pat (voice)' });
-  expect(row(h, two)).toMatchObject({ lock_reason: 'parent', lock_lifted_label: 'Pat (voice)', lock_lifted_by: userId('Sam') });
+  expect(lifted.view.lock).toMatchObject({ state: 'lifted', reason: 'parent', lifted_by_name: 'Pat (voz)' });
+  expect(row(h, two)).toMatchObject({ lock_reason: 'parent', lock_lifted_label: 'Pat (voz)', lock_lifted_by: userId('Sam') });
   // ... and its later stop sends no second unlock.
   await h.bearer(pat, '/api/m/tasks/zone-mode/stop', 'POST');
   expect(lockCues(h)).toEqual(['lock', 'unlock', 'lock', 'unlock']);

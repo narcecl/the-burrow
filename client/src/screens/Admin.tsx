@@ -44,12 +44,12 @@ type SecretFlow = {
 export type GuestModuleOption = { id: string; label: string };
 
 const AREAS: { id: AdminView; label: string; note: string }[] = [
-  { id: 'people', label: 'People & secrets', note: 'who lives here' },
-  { id: 'music', label: 'Music', note: 'home speakers' },
-  { id: 'tasks', label: 'Tasks', note: 'family lists and habits' },
-  { id: 'stats', label: 'Family activity', note: 'counts & recent work' },
-  { id: 'history', label: 'Sessions & the log', note: 'devices & changes' },
-  { id: 'keys', label: 'Agent keys', note: 'careful access' },
+  { id: 'people', label: 'Personas y secretos', note: 'quién vive aquí' },
+  { id: 'music', label: 'Música', note: 'altavoces de casa' },
+  { id: 'tasks', label: 'Tareas', note: 'listas y hábitos de la familia' },
+  { id: 'stats', label: 'Actividad de la familia', note: 'conteos y trabajo reciente' },
+  { id: 'history', label: 'Sesiones y el registro', note: 'dispositivos y cambios' },
+  { id: 'keys', label: 'Llaves de agentes', note: 'acceso cuidadoso' },
 ];
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -71,7 +71,7 @@ export function labelsForScopes(
   options: readonly ScopeOption[],
 ): string[] {
   const labels = new Map(options.map((option) => [option.scope, option.label]));
-  return scopes.map((scope) => labels.get(scope) ?? 'retired scope');
+  return scopes.map((scope) => labels.get(scope) ?? 'permiso retirado');
 }
 
 export function guestModuleOptions(options: readonly ScopeOption[]): GuestModuleOption[] {
@@ -100,7 +100,7 @@ export function GuestAccessFields({
   return (
     <>
       <fieldset className="ad-scopes ad-guest-grants">
-        <legend>Rooms this guest can enter</legend>
+        <legend>Salas a las que este invitado puede entrar</legend>
         {modules.map((module) => (
           <label key={module.id}>
             <input
@@ -115,18 +115,18 @@ export function GuestAccessFields({
             />
             <span>
               {module.label}
-              <small>view &amp; control</small>
+              <small>ver y controlar</small>
             </span>
           </label>
         ))}
       </fieldset>
       <div className="ad-guest-standing">
         <div>
-          <strong>{disabled ? 'This guest is disabled' : 'This guest can sign in'}</strong>
+          <strong>{disabled ? 'Este invitado está desactivado' : 'Este invitado puede iniciar sesión'}</strong>
           <small>
             {disabled
-              ? 'Their saved access stays here for whenever you enable them again.'
-              : 'Disabling ends every open session immediately.'}
+              ? 'Su acceso guardado se queda aquí para cuando lo vuelvas a activar.'
+              : 'Desactivarlo cierra de inmediato todas sus sesiones abiertas.'}
           </small>
         </div>
         <button
@@ -135,7 +135,7 @@ export function GuestAccessFields({
           disabled={pending}
           onClick={() => onStandingChange(!disabled)}
         >
-          {disabled ? 'Enable this guest' : 'Disable this guest'}
+          {disabled ? 'Activar este invitado' : 'Desactivar este invitado'}
         </button>
       </div>
     </>
@@ -144,18 +144,18 @@ export function GuestAccessFields({
 
 export function ageSince(value: string, at = Date.now()): string {
   const then = new Date(value).getTime();
-  if (!Number.isFinite(then)) return 'unknown age';
+  if (!Number.isFinite(then)) return 'antigüedad desconocida';
   const seconds = Math.max(0, Math.floor((at - then) / 1000));
-  if (seconds < 60) return 'just now';
+  if (seconds < 60) return 'ahora mismo';
   const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return plural(minutes, 'minute');
+  if (minutes < 60) return plural(minutes, 'minuto');
   const hours = Math.floor(minutes / 60);
-  if (hours < 48) return plural(hours, 'hour');
-  return plural(Math.floor(hours / 24), 'day');
+  if (hours < 48) return plural(hours, 'hora');
+  return plural(Math.floor(hours / 24), 'día');
 }
 
 /** "5 minutes ago", but "just now" stays "just now" (never "just now ago"). */
-const ageAgo = (value: string): string => { const age = ageSince(value); return age === 'just now' ? age : `${age} ago`; };
+const ageAgo = (value: string): string => { const age = ageSince(value); return age === 'ahora mismo' ? age : `hace ${age}`; };
 
 export function createDraftAfterNameChange<T extends { name: string; username: string }>(
   current: T,
@@ -171,17 +171,17 @@ export function createDraftAfterNameChange<T extends { name: string; username: s
 
 export function formatCopyworkDuration(milliseconds: number): string {
   if (!Number.isFinite(milliseconds) || milliseconds <= 0) return '—';
-  if (milliseconds < 1_000) return 'under a second';
+  if (milliseconds < 1_000) return 'menos de un segundo';
   const seconds = Math.round(milliseconds / 1_000);
-  if (seconds < 60) return `${seconds} sec`;
+  if (seconds < 60) return `${seconds} s`;
   const minutes = Math.floor(seconds / 60);
   if (minutes >= 60) {
     const hours = Math.floor(minutes / 60);
     const rest = minutes % 60;
-    return rest === 0 ? plural(hours, 'hour') : `${hours} hr ${rest} min`;
+    return rest === 0 ? plural(hours, 'hora') : `${hours} h ${rest} min`;
   }
   const remainder = seconds % 60;
-  return remainder === 0 ? plural(minutes, 'minute') : `${minutes} min ${remainder} sec`;
+  return remainder === 0 ? plural(minutes, 'minuto') : `${minutes} min ${remainder} s`;
 }
 
 export function copyworkWordsPerMinute(
@@ -193,8 +193,8 @@ export function copyworkWordsPerMinute(
 
 function formatCopyworkMoment(value: string): string {
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return 'unknown time';
-  return date.toLocaleString('en-GB', {
+  if (Number.isNaN(date.getTime())) return 'hora desconocida';
+  return date.toLocaleString('es', {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
@@ -224,11 +224,11 @@ export function Admin() {
 
   return (
     <main className="touch wide ad-page">
-      <Masthead title="The Keeper's Desk" sub="run the family without opening a shell" />
+      <Masthead title="El Escritorio del Guardián" sub="dirige la familia sin abrir una terminal" />
       <p style={{ margin: '0 0 var(--sp-3)' }}>
-        <a className="cta quiet" href="/wall-settings">The kitchen wall</a>
+        <a className="cta quiet" href="/wall-settings">La pared de la cocina</a>
       </p>
-      <nav ref={areasRef} className="ad-areas" aria-label="Keeper's Desk areas">
+      <nav ref={areasRef} className="ad-areas" aria-label="Secciones del Escritorio del Guardián">
         {AREAS.map((area) => (
           <button
             className="ad-area"
@@ -260,7 +260,7 @@ function activityWeekLabel(start: string): string {
   const date = new Date(`${start}T12:00:00.000Z`);
   return Number.isNaN(date.getTime())
     ? start
-    : date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+    : date.toLocaleDateString('es', { day: 'numeric', month: 'short' });
 }
 
 function activityWeekFill(
@@ -315,17 +315,17 @@ function ActivityStatsArea() {
     <section className="ad-section ad-activity" aria-labelledby="ad-activity-heading">
       <div className="ad-section-head">
         <div>
-          <p className="label">Family activity</p>
-          <h1 id="ad-activity-heading">What the house has been doing</h1>
+          <p className="label">Actividad de la familia</p>
+          <h1 id="ad-activity-heading">Lo que ha estado haciendo la casa</h1>
         </div>
       </div>
       <p className="ad-activity-note">
-        Eight weeks of dated work, with each person’s bars scaled only to their own busiest week.
+        Ocho semanas de trabajo registrado; las barras de cada persona se escalan solo según su propia semana más ocupada.
       </p>
       {notice ? <p className="ad-notice" aria-live="polite">{notice}</p> : null}
 
       <div className="ad-activity-people">
-        {overview === null ? <p className="meta">Counting the family’s work…</p> : null}
+        {overview === null ? <p className="meta">Contando el trabajo de la familia…</p> : null}
         {overview?.people.map((person) => (
           <article className="card ad-card ad-activity-person" key={person.user_id}>
             <header>
@@ -334,7 +334,7 @@ function ActivityStatsArea() {
             </header>
             <div
               className="ad-activity-weeks"
-              aria-label={`${person.name}'s last eight weeks`}
+              aria-label={`Últimas ocho semanas de ${person.name}`}
               role="list"
             >
               {person.weeks.map((week) => {
@@ -344,7 +344,7 @@ function ActivityStatsArea() {
                     className="ad-activity-week"
                     key={week.start}
                     role="listitem"
-                    aria-label={`Week of ${activityWeekLabel(week.start)}: ${count} ${count === 1 ? 'activity' : 'activities'}`}
+                    aria-label={`Semana del ${activityWeekLabel(week.start)}: ${count} ${count === 1 ? 'actividad' : 'actividades'}`}
                   >
                     <span>{activityWeekLabel(week.start)}</span>
                     <div className="ad-activity-track" aria-hidden="true">
@@ -358,8 +358,8 @@ function ActivityStatsArea() {
               })}
             </div>
             <ul className="ad-activity-mix">
-              <li><strong>{person.totals.letters}</strong> letters</li>
-              <li><strong>{person.totals.other}</strong> other changes</li>
+              <li><strong>{person.totals.letters}</strong> cartas</li>
+              <li><strong>{person.totals.other}</strong> otros cambios</li>
             </ul>
           </article>
         ))}
@@ -368,12 +368,12 @@ function ActivityStatsArea() {
       <section className="card ad-card ad-activity-log" aria-labelledby="ad-activity-log-heading">
         <div className="ad-card-title">
           <div>
-            <p className="label">Recent work</p>
-            <h2 id="ad-activity-log-heading">Who did what</h2>
+            <p className="label">Trabajo reciente</p>
+            <h2 id="ad-activity-log-heading">Quién hizo qué</h2>
           </div>
         </div>
-        {log === null ? <p className="meta">Opening the recent work…</p> : null}
-        {log?.items.length === 0 ? <p className="meta">Nothing has been recorded yet.</p> : null}
+        {log === null ? <p className="meta">Abriendo el trabajo reciente…</p> : null}
+        {log?.items.length === 0 ? <p className="meta">Aún no se ha registrado nada.</p> : null}
         {log && log.items.length > 0 ? (
           <ol className="ad-activity-feed">
             {log.items.map((item) => (
@@ -392,16 +392,16 @@ function ActivityStatsArea() {
             disabled={page === 1}
             onClick={() => setPage((current) => Math.max(1, current - 1))}
           >
-            Newer
+            Más recientes
           </button>
-          <span className="meta">Page {page}</span>
+          <span className="meta">Página {page}</span>
           <button
             className="ad-button btn btn-quiet"
             type="button"
             disabled={!log?.has_more}
             onClick={() => setPage((current) => current + 1)}
           >
-            Older
+            Más antiguos
           </button>
         </div>
       </section>
@@ -422,14 +422,14 @@ function PeopleRoster({
   empty: string;
   onOpen: (person: AdminPerson) => void;
 }) {
-  if (people === null) return <p className="meta">Opening the people list…</p>;
+  if (people === null) return <p className="meta">Abriendo la lista de personas…</p>;
   if (people.length === 0) return <p className="meta ad-roster-empty">{empty}</p>;
   return people.map((person) => {
     const disabled = person.disabled_at !== null;
-    const state = disabled ? 'disabled' : person.locked ? 'locked' : 'ready';
+    const state = disabled ? 'desactivado' : person.locked ? 'bloqueado' : 'listo';
     const detail = person.role === 'guest'
-      ? `${person.grants.length} ${person.grants.length === 1 ? 'room' : 'rooms'}`
-      : person.role === 'admin' ? 'keeper' : 'member';
+      ? `${person.grants.length} ${person.grants.length === 1 ? 'sala' : 'salas'}`
+      : person.role === 'admin' ? 'guardián' : 'miembro';
     return (
       <button
         className="ad-person"
@@ -444,11 +444,11 @@ function PeopleRoster({
           <strong>{person.name}</strong>
           <small>
             {detail}
-            {' · a password'}
-            {!person.has_secret ? ' · sign-in not set' : ''}
+            {' · con contraseña'}
+            {!person.has_secret ? ' · sin inicio de sesión' : ''}
           </small>
         </span>
-        <span className={`ad-state ${state === 'ready' ? '' : 'ad-state-warn'}`}>
+        <span className={`ad-state ${state === 'listo' ? '' : 'ad-state-warn'}`}>
           {state}
         </span>
       </button>
@@ -528,7 +528,7 @@ function PeopleArea() {
       saveLanded(saves);
       setPeople((current) => current?.map((person) => person.id === saved.id ? saved : person) ?? null);
       if (editGeneration.current === requestGeneration) setEditFields((current) => afterSave(current, sent));
-      setNotice(`${saved.name}'s card is saved.`);
+      setNotice(`La tarjeta de ${saved.name} está guardada.`);
     } catch (error) {
       setNotice(message(error));
     } finally {
@@ -548,7 +548,7 @@ function PeopleArea() {
       setPeople((current) =>
         current?.map((row) => row.id === person.id ? { ...row, locked: false } : row) ?? null,
       );
-      setNotice(`${person.name} can try again. This device's tries were cleared too.`);
+      setNotice(`${person.name} puede intentarlo de nuevo. También se borraron los intentos de este dispositivo.`);
     } catch (error) {
       setNotice(message(error));
     } finally {
@@ -624,7 +624,7 @@ function PeopleArea() {
       setPeople((current) =>
         current?.map((row) => row.id === saved.id ? saved : row) ?? null,
       );
-      setNotice(`${saved.name} can now enter ${saved.grants.length || 'no'} ${saved.grants.length === 1 ? 'room' : 'rooms'}.`);
+      setNotice(`${saved.name} ahora puede entrar a ${saved.grants.length === 0 ? 'ninguna sala' : `${saved.grants.length} ${saved.grants.length === 1 ? 'sala' : 'salas'}`}.`);
     } catch (error) {
       setNotice(message(error));
     } finally {
@@ -662,7 +662,7 @@ function PeopleArea() {
       setPeople((current) =>
         current?.map((row) => row.id === saved.id ? saved : row) ?? null,
       );
-      setNotice(`${saved.name} is ${disabled ? 'disabled' : 'enabled'}.`);
+      setNotice(`${saved.name} está ${disabled ? 'desactivado' : 'activado'}.`);
     } catch (error) {
       setNotice(message(error));
     } finally {
@@ -682,8 +682,8 @@ function PeopleArea() {
       <section className="ad-section" aria-labelledby="ad-people-heading">
         <div className="ad-section-head">
           <div>
-            <p className="label">People & secrets</p>
-            <h1 id="ad-people-heading">Everybody who lives here</h1>
+            <p className="label">Personas y secretos</p>
+            <h1 id="ad-people-heading">Todos los que viven aquí</h1>
           </div>
         </div>
         {notice ? <p className="ad-notice" aria-live="polite">{notice}</p> : null}
@@ -704,8 +704,8 @@ function PeopleArea() {
     <section className="ad-section" aria-labelledby="ad-people-heading">
       <div className="ad-section-head">
         <div>
-          <p className="label">People & secrets</p>
-          <h1 id="ad-people-heading">Everybody who lives here</h1>
+          <p className="label">Personas y secretos</p>
+          <h1 id="ad-people-heading">Todos los que viven aquí</h1>
         </div>
         <button
           className="ad-button ad-button-primary btn"
@@ -722,7 +722,7 @@ function PeopleArea() {
             setAddConfirm(false);
           }}
         >
-          Add a person
+          Agregar una persona
         </button>
       </div>
 
@@ -733,7 +733,7 @@ function PeopleArea() {
           people={familyPeople}
           pending={pending}
           editingId={editingId}
-          empty="Nobody lives here yet."
+          empty="Todavía no vive nadie aquí."
           onOpen={openEdit}
         />
       </div>
@@ -741,9 +741,9 @@ function PeopleArea() {
       <section className="card ad-card ad-guest-section" aria-labelledby="ad-guests-heading">
         <div className="ad-guest-head">
           <div>
-            <p className="label">A key for the door</p>
-            <h2 id="ad-guests-heading">Guests</h2>
-            <p>Guests see Home and only the rooms you choose here.</p>
+            <p className="label">Una llave para la puerta</p>
+            <h2 id="ad-guests-heading">Invitados</h2>
+            <p>Los invitados ven Hoy y solo las salas que elijas aquí.</p>
           </div>
           <button
             className="ad-button ad-button-primary btn"
@@ -760,7 +760,7 @@ function PeopleArea() {
               setAddConfirm(false);
             }}
           >
-            Add a guest
+            Agregar un invitado
           </button>
         </div>
         <div className="ad-roster">
@@ -768,7 +768,7 @@ function PeopleArea() {
             people={guests}
             pending={pending}
             editingId={editingId}
-            empty="No guest keys have been made."
+            empty="No se ha creado ninguna llave de invitado."
             onOpen={openEdit}
           />
         </div>
@@ -778,13 +778,13 @@ function PeopleArea() {
         <form className="card ad-card ad-form" onSubmit={saveEdit}>
           <div className="ad-card-title">
             <div>
-              <p className="label">Edit a person</p>
+              <p className="label">Editar persona</p>
               <h2>{editingPerson.name}</h2>
             </div>
             <button
               className="ad-close"
               type="button"
-              aria-label="Close person editor"
+              aria-label="Cerrar el editor de persona"
               disabled={pending}
               onClick={() => {
                 if (pendingRef.current) return;
@@ -816,7 +816,7 @@ function PeopleArea() {
           ) : null}
           <div className="ad-actions">
             <button className="ad-button ad-button-primary btn" type="submit" disabled={pending}>
-              {pending ? 'Saving…' : 'Save this person'}
+              {pending ? 'Guardando…' : 'Guardar esta persona'}
             </button>
             <button
               className="ad-button btn btn-quiet"
@@ -830,7 +830,7 @@ function PeopleArea() {
                 })
               }
             >
-              Reset password
+              Restablecer contraseña
             </button>
             {editingPerson.role !== 'admin' && !editingPerson.disabled_at ? (
               <button
@@ -840,12 +840,12 @@ function PeopleArea() {
                 disabled={pending}
                 onClick={() => void seeBurrowAs(editingPerson)}
               >
-                See the Burrow as {editingPerson.name}
+                Ver La Madriguera como {editingPerson.name}
               </button>
             ) : null}
             {editingPerson.locked ? (
               <button className="ad-button btn btn-quiet" type="button" onClick={() => unlock(editingPerson)}>
-                Unlock · clears this device's tries too
+                Desbloquear · también borra los intentos de este dispositivo
               </button>
             ) : null}
           </div>
@@ -858,7 +858,7 @@ function PeopleArea() {
           onSubmit={(event) => {
             event.preventDefault();
             if (adding.secret.length < 8) {
-              setNotice('A password needs at least 8 characters.');
+              setNotice('La contraseña necesita al menos 8 caracteres.');
               return;
             }
             setAddConfirm(true);
@@ -866,17 +866,17 @@ function PeopleArea() {
         >
           <div className="ad-card-title">
             <div>
-              <p className="label">{adding.role === 'guest' ? 'Add a guest' : 'Add a person'}</p>
+              <p className="label">{adding.role === 'guest' ? 'Agregar un invitado' : 'Agregar una persona'}</p>
               <h2>
                 {addConfirm
-                  ? `Bring ${adding.name || 'this person'} into The Burrow?`
-                  : adding.role === 'guest' ? 'A key for a guest' : 'A new family card'}
+                  ? `¿Traer a ${adding.name || 'esta persona'} a La Madriguera?`
+                  : adding.role === 'guest' ? 'Una llave para un invitado' : 'Una tarjeta nueva de familia'}
               </h2>
             </div>
             <button
               className="ad-close"
               type="button"
-              aria-label="Close new person form"
+              aria-label="Cerrar el formulario de persona nueva"
               onClick={() => { setAdding(null); setAddConfirm(false); }}
             >
               <Icon name="close" />
@@ -885,8 +885,8 @@ function PeopleArea() {
           {addConfirm ? (
             <>
               <p className="ad-confirm-copy">
-                Create {adding.name} as a {adding.role} who signs in with a password.
-                The password will be shown one time after the card is made.
+                Crear a {adding.name} como {adding.role === 'admin' ? 'guardián' : adding.role === 'guest' ? 'invitado' : 'miembro'} que inicia sesión con contraseña.
+                La contraseña se mostrará una sola vez después de crear la tarjeta.
               </p>
               <div className="ad-actions">
                 <button
@@ -895,10 +895,10 @@ function PeopleArea() {
                   disabled={pending}
                   onClick={createPerson}
                 >
-                  {pending ? 'Making the card…' : `Yes, add ${adding.name}`}
+                  {pending ? 'Creando la tarjeta…' : `Sí, agregar a ${adding.name}`}
                 </button>
                 <button className="ad-button btn btn-quiet" type="button" onClick={() => setAddConfirm(false)}>
-                  Go back
+                  Volver
                 </button>
               </div>
             </>
@@ -911,7 +911,7 @@ function PeopleArea() {
                 guest={adding.role === 'guest'}
               />
               <button className="ad-button ad-button-primary btn" type="submit">
-                Review this person
+                Revisar esta persona
               </button>
             </>
           )}
@@ -925,7 +925,7 @@ function PeopleArea() {
           onChange={(secret) => setSecretFlow((current) => current ? { ...current, secret } : current)}
           onContinue={() => {
             if (secretFlow.secret.length < 8) {
-              setNotice('A password needs at least 8 characters.');
+              setNotice('La contraseña necesita al menos 8 caracteres.');
               return;
             }
             setSecretFlow({ ...secretFlow, step: 'confirm' });
@@ -952,10 +952,10 @@ export function PersonFields({
 }) {
   return (
     <div className="ad-fields">
-      <Field label="Name">
+      <Field label="Nombre">
         <input value={value.name} required onChange={(event) => onChange('name', event.currentTarget.value)} />
       </Field>
-      <Field label="Username">
+      <Field label="Usuario">
         <input
           value={value.username}
           required
@@ -965,44 +965,44 @@ export function PersonFields({
           onChange={(event) => onChange('username', event.currentTarget.value)}
         />
       </Field>
-      <Field label="Glyph">
+      <Field label="Símbolo">
         <input value={value.glyph} required onChange={(event) => onChange('glyph', event.currentTarget.value)} />
       </Field>
       {guest ? null : (
         <>
-          <Field label="Birthday">
+          <Field label="Cumpleaños">
             <input type="date" value={value.birthday} onChange={(event) => onChange('birthday', event.currentTarget.value)} />
           </Field>
-          <Field label="Order">
+          <Field label="Orden">
             <input type="number" value={value.sort} required onChange={(event) => onChange('sort', event.currentTarget.value)} />
           </Field>
-          <Field label="Role">
+          <Field label="Rol">
             <select value={value.role} onChange={(event) => onChange('role', event.currentTarget.value as PersonForm['role'])}>
-              <option value="member">Member</option>
-              <option value="admin">Keeper</option>
+              <option value="member">Miembro</option>
+              <option value="admin">Guardián</option>
             </select>
           </Field>
-          <Field label="Prayed for as">
+          <Field label="En la oración, como">
             <select value={value.pronoun} onChange={(event) => onChange('pronoun', event.currentTarget.value as PersonForm['pronoun'])}>
-              <option value="her">her (she)</option>
-              <option value="him">him (he)</option>
+              <option value="her">ella</option>
+              <option value="him">él</option>
             </select>
           </Field>
-          <Field label="The kids call them">
+          <Field label="Los niños le dicen">
             <input
               value={value.called}
               maxLength={24}
-              placeholder="Daddy, Mommy"
+              placeholder="Papá, Mamá"
               onChange={(event) => onChange('called', event.currentTarget.value)}
             />
           </Field>
-          <Field label="A few words" wide>
+          <Field label="Unas palabras" wide>
             <textarea value={value.blurb} rows={3} onChange={(event) => onChange('blurb', event.currentTarget.value)} />
           </Field>
         </>
       )}
       {includeSecret ? (
-        <Field label="First password · at least 8 characters" wide>
+        <Field label="Primera contraseña · al menos 8 caracteres" wide>
           <input
             type="password"
             minLength={8}
@@ -1037,24 +1037,24 @@ function SecretPanel({
   if (flow.step === 'revealed') {
     return (
       <aside className="card ad-card ad-reveal" role="status">
-        <p className="label">Shown this once</p>
-        <h2>{flow.name}'s new password — shown this once</h2>
+        <p className="label">Se muestra una sola vez</p>
+        <h2>Nueva contraseña de {flow.name} — se muestra una sola vez</h2>
         <output className="ad-secret">{flow.secret}</output>
-        <p className="meta">Once this panel closes, The Burrow cannot show it again.</p>
+        <p className="meta">Cuando se cierre este panel, La Madriguera no podrá mostrarla otra vez.</p>
         <button className="ad-button ad-button-primary btn" type="button" onClick={onDismiss}>
-          I have it · dismiss
+          Ya la tengo · cerrar
         </button>
       </aside>
     );
   }
   return (
     <aside className="card ad-card ad-confirm">
-      <p className="label">Reset password</p>
-      <h2>{flow.step === 'type' ? `A new password for ${flow.name}` : `Change ${flow.name}'s password?`}</h2>
+      <p className="label">Restablecer contraseña</p>
+      <h2>{flow.step === 'type' ? `Una nueva contraseña para ${flow.name}` : `¿Cambiar la contraseña de ${flow.name}?`}</h2>
       {flow.step === 'type' ? (
         <>
           <label className="ad-field">
-            <span>New password · at least 8 characters</span>
+            <span>Nueva contraseña · al menos 8 caracteres</span>
             <input
               type="password"
               minLength={8}
@@ -1065,19 +1065,19 @@ function SecretPanel({
             />
           </label>
           <button className="ad-button ad-button-primary btn" type="button" onClick={onContinue}>
-            Continue
+            Continuar
           </button>
         </>
       ) : (
         <>
           <p className="ad-confirm-copy">
-            The old password stops working immediately. The new one appears once, on this screen.
+            La contraseña anterior deja de funcionar de inmediato. La nueva aparece una sola vez, en esta pantalla.
           </p>
           <div className="ad-actions">
             <button className="ad-button ad-button-primary btn" type="button" disabled={pending} onClick={onConfirm}>
-              {pending ? 'Changing…' : 'Yes, change the password'}
+              {pending ? 'Cambiando…' : 'Sí, cambiar la contraseña'}
             </button>
-            <button className="ad-button btn btn-quiet" type="button" onClick={onBack}>Go back</button>
+            <button className="ad-button btn btn-quiet" type="button" onClick={onBack}>Volver</button>
           </div>
         </>
       )}
@@ -1125,7 +1125,7 @@ function SessionsLogArea() {
     try {
       await api.adminEndSession(row.id);
       setSessions((current) => current?.filter((session) => session.id !== row.id) ?? null);
-      setNotice(`${row.name}'s device is signed out.`);
+      setNotice(`El dispositivo de ${row.name} cerró sesión.`);
       loadAudit();
     } catch (error) {
       setNotice(message(error));
@@ -1139,22 +1139,22 @@ function SessionsLogArea() {
     <section className="ad-section" aria-labelledby="ad-history-heading">
       <div className="ad-section-head">
         <div>
-          <p className="label">Sessions & the log</p>
-          <h1 id="ad-history-heading">Open doors and changed things</h1>
+          <p className="label">Sesiones y el registro</p>
+          <h1 id="ad-history-heading">Puertas abiertas y cambios</h1>
         </div>
       </div>
       {notice ? <p className="ad-notice" aria-live="polite">{notice}</p> : null}
 
 
       <div className="card ad-card">
-        <p className="label">Live sessions</p>
+        <p className="label">Sesiones abiertas</p>
         <div className="ad-session-list">
           {sessions?.map((session) => (
             <article className="ad-session" key={session.id}>
               <div className="ad-session-copy">
                 <h2>{session.name}</h2>
                 <p>{deviceName(session.user_agent)}</p>
-                <small>opened {ageAgo(session.created_at)} · expires {formatDate(session.expires_at)}</small>
+                <small>abierta {ageAgo(session.created_at)} · vence {formatDate(session.expires_at)}</small>
               </div>
               <button
                 className="ad-button btn btn-quiet btn-danger"
@@ -1162,28 +1162,28 @@ function SessionsLogArea() {
                 disabled={pending === session.id}
                 onClick={() => endSession(session)}
               >
-                {pending === session.id ? 'Signing out…' : 'Sign this device out'}
+                {pending === session.id ? 'Cerrando sesión…' : 'Cerrar la sesión en este dispositivo'}
               </button>
             </article>
           ))}
-          {sessions?.length === 0 ? <p className="meta ad-empty">No live sessions.</p> : null}
-          {sessions === null ? <p className="meta">Opening the session list…</p> : null}
+          {sessions?.length === 0 ? <p className="meta ad-empty">No hay sesiones abiertas.</p> : null}
+          {sessions === null ? <p className="meta">Abriendo la lista de sesiones…</p> : null}
         </div>
       </div>
 
       <div className="card ad-card">
-        <p className="label">Audit log</p>
+        <p className="label">Registro de auditoría</p>
         <form className="ad-filters" onSubmit={loadAudit}>
-          <Field label="Action starts with">
+          <Field label="La acción empieza con">
             <input value={action} placeholder="tasks." onChange={(event) => setAction(event.currentTarget.value)} />
           </Field>
-          <Field label="Actor">
+          <Field label="Autor">
             <input value={actor} placeholder="user:…" onChange={(event) => setActor(event.currentTarget.value)} />
           </Field>
-          <Field label="Limit">
+          <Field label="Límite">
             <input type="number" min={1} max={500} value={limit} onChange={(event) => setLimit(event.currentTarget.value)} />
           </Field>
-          <button className="ad-button btn btn-quiet" type="submit">Read the log</button>
+          <button className="ad-button btn btn-quiet" type="submit">Leer el registro</button>
         </form>
         <div className="ad-log">
           {rows?.map((row) => (
@@ -1196,8 +1196,8 @@ function SessionsLogArea() {
               {row.meta ? <code>{row.meta}</code> : null}
             </article>
           ))}
-          {rows?.length === 0 ? <p className="meta">Nothing matches those filters.</p> : null}
-          {rows === null ? <p className="meta">Opening the log…</p> : null}
+          {rows?.length === 0 ? <p className="meta">Nada coincide con esos filtros.</p> : null}
+          {rows === null ? <p className="meta">Abriendo el registro…</p> : null}
         </div>
       </div>
     </section>
@@ -1226,18 +1226,18 @@ export function AgentTokenPersonPicker({
   );
   return (
     <label className="ad-field ad-field-wide">
-      Bind this key to a person
+      Vincular esta llave a una persona
       <select
         value={value}
         disabled={disabled}
         onChange={(event) => onChange(event.currentTarget.value)}
       >
-        <option value="">Not bound to a person</option>
+        <option value="">Sin vincular a una persona</option>
         {available.map((person) => (
           <option value={person.id} key={person.id}>{person.name}</option>
         ))}
       </select>
-      <small>A bound key acts on behalf of that person.</small>
+      <small>Una llave vinculada actúa en nombre de esa persona.</small>
     </label>
   );
 }
@@ -1246,8 +1246,8 @@ export function AgentTokenBindingDisplay({ token }: { token: AgentToken }) {
   return (
     <p className="ad-token-binding">
       {token.user_id && token.user_name
-        ? `Bound to ${token.user_name}`
-        : 'Unbound — house key'}
+        ? `Vinculada a ${token.user_name}`
+        : 'Sin vincular — llave de la casa'}
     </p>
   );
 }
@@ -1296,7 +1296,7 @@ function AgentKeysArea() {
     event.preventDefault();
     if (pendingRef.current) return;
     if (!chosen.length) {
-      setNotice('Choose at least one named permission.');
+      setNotice('Elige al menos un permiso con nombre.');
       return;
     }
     pendingRef.current = true;
@@ -1326,7 +1326,7 @@ function AgentKeysArea() {
       await api.adminRevokeToken(revoke.id);
       setRevoke(null);
       setTokens(await api.adminTokens());
-      setNotice('That key no longer opens The Burrow.');
+      setNotice('Esa llave ya no abre La Madriguera.');
     } catch (error) {
       setNotice(message(error));
     } finally {
@@ -1339,9 +1339,9 @@ function AgentKeysArea() {
     if (!revealed) return;
     try {
       await navigator.clipboard.writeText(revealed);
-      setNotice('Copied. Keep it somewhere made for secrets.');
+      setNotice('Copiada. Guárdala en un lugar hecho para secretos.');
     } catch {
-      setNotice('Copy did not work here. The key is still visible above.');
+      setNotice('No se pudo copiar aquí. La llave sigue visible arriba.');
     }
   }
 
@@ -1350,18 +1350,18 @@ function AgentKeysArea() {
       <section className="ad-section" aria-labelledby="ad-keys-heading">
         <div className="ad-section-head">
           <div>
-            <p className="label">Agent keys</p>
-            <h1 id="ad-keys-heading">Small doors with names on them</h1>
+            <p className="label">Llaves de agentes</p>
+            <h1 id="ad-keys-heading">Puertas pequeñas con nombre</h1>
           </div>
         </div>
         {notice ? <p className="ad-notice" aria-live="polite">{notice}</p> : null}
         <aside className="card ad-card ad-reveal" role="status">
-          <p className="label">Shown this once</p>
-          <h2>Copy it now — The Burrow keeps only its fingerprint</h2>
+          <p className="label">Se muestra una sola vez</p>
+          <h2>Cópiala ahora — La Madriguera solo guarda su huella</h2>
           <output className="ad-secret ad-token">{revealed}</output>
           <div className="ad-actions">
-            <button className="ad-button ad-button-primary btn" type="button" onClick={copyToken}>Copy the key</button>
-            <button className="ad-button btn btn-quiet" type="button" onClick={() => setRevealed(null)}>Dismiss forever</button>
+            <button className="ad-button ad-button-primary btn" type="button" onClick={copyToken}>Copiar la llave</button>
+            <button className="ad-button btn btn-quiet" type="button" onClick={() => setRevealed(null)}>Cerrar para siempre</button>
           </div>
         </aside>
       </section>
@@ -1372,16 +1372,16 @@ function AgentKeysArea() {
     <section className="ad-section" aria-labelledby="ad-keys-heading">
       <div className="ad-section-head">
         <div>
-          <p className="label">Agent keys</p>
-          <h1 id="ad-keys-heading">Small doors with names on them</h1>
+          <p className="label">Llaves de agentes</p>
+          <h1 id="ad-keys-heading">Puertas pequeñas con nombre</h1>
         </div>
       </div>
       {notice ? <p className="ad-notice" aria-live="polite">{notice}</p> : null}
 
       <form className="card ad-card ad-form" onSubmit={mint}>
-        <p className="label">Mint a key</p>
-        <Field label="Key name" wide>
-          <input value={name} required placeholder="Kitchen display" onChange={(event) => setName(event.currentTarget.value)} />
+        <p className="label">Crear una llave</p>
+        <Field label="Nombre de la llave" wide>
+          <input value={name} required placeholder="Pantalla de la cocina" onChange={(event) => setName(event.currentTarget.value)} />
         </Field>
         <AgentTokenPersonPicker
           people={people}
@@ -1390,7 +1390,7 @@ function AgentKeysArea() {
           onChange={setBoundUserId}
         />
         <fieldset className="ad-scopes">
-          <legend>What this key may do</legend>
+          <legend>Qué puede hacer esta llave</legend>
           {scopes.map((option) => (
             <label key={option.scope}>
               <input
@@ -1403,12 +1403,12 @@ function AgentKeysArea() {
           ))}
         </fieldset>
         <button className="ad-button ad-button-primary btn" type="submit" disabled={pending}>
-          {pending ? 'Minting…' : 'Mint this key'}
+          {pending ? 'Creando…' : 'Crear esta llave'}
         </button>
       </form>
 
       <div className="card ad-card">
-        <p className="label">Existing keys</p>
+        <p className="label">Llaves existentes</p>
         <div className="ad-token-list">
           {tokens?.map((token) => (
             <article className="ad-token-row" key={token.id}>
@@ -1419,33 +1419,33 @@ function AgentKeysArea() {
                 </ul>
                 <AgentTokenBindingDisplay token={token} />
                 <p>
-                  created {formatDate(token.created_at)}
+                  creada el {formatDate(token.created_at)}
                   {' · '}
-                  {token.last_used_at ? `last used ${ageAgo(token.last_used_at)}` : 'never used'}
+                  {token.last_used_at ? `último uso ${ageAgo(token.last_used_at)}` : 'nunca usada'}
                 </p>
               </div>
               {token.revoked_at ? (
-                <span className="ad-state">revoked</span>
+                <span className="ad-state">revocada</span>
               ) : (
-                <button className="ad-button btn btn-quiet btn-danger" type="button" onClick={() => setRevoke(token)}>Revoke</button>
+                <button className="ad-button btn btn-quiet btn-danger" type="button" onClick={() => setRevoke(token)}>Revocar</button>
               )}
             </article>
           ))}
-          {tokens?.length === 0 ? <p className="meta ad-empty">No agent keys yet.</p> : null}
-          {tokens === null ? <p className="meta">Opening the key list…</p> : null}
+          {tokens?.length === 0 ? <p className="meta ad-empty">Aún no hay llaves de agentes.</p> : null}
+          {tokens === null ? <p className="meta">Abriendo la lista de llaves…</p> : null}
         </div>
       </div>
 
       {revoke ? (
         <aside className="card ad-card ad-confirm">
-          <p className="label">Confirm revoke</p>
-          <h2>Close {revoke.name}'s door?</h2>
-          <p className="ad-confirm-copy">Anything using this key is refused immediately.</p>
+          <p className="label">Confirmar revocación</p>
+          <h2>¿Cerrar la puerta de {revoke.name}?</h2>
+          <p className="ad-confirm-copy">Todo lo que use esta llave será rechazado de inmediato.</p>
           <div className="ad-actions">
             <button className="ad-button btn btn-quiet btn-danger" type="button" disabled={pending} onClick={revokeToken}>
-              {pending ? 'Revoking…' : 'Yes, revoke it'}
+              {pending ? 'Revocando…' : 'Sí, revocarla'}
             </button>
-            <button className="ad-button btn btn-quiet" type="button" onClick={() => setRevoke(null)}>Keep it</button>
+            <button className="ad-button btn btn-quiet" type="button" onClick={() => setRevoke(null)}>Conservarla</button>
           </div>
         </aside>
       ) : null}
@@ -1540,25 +1540,25 @@ function suggestedUsername(name: string): string {
 
 function formatDate(value: string): string {
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return 'unknown date';
-  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  if (Number.isNaN(date.getTime())) return 'fecha desconocida';
+  return date.toLocaleDateString('es', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 function deviceName(userAgent: string | null): string {
-  if (!userAgent) return 'Unknown device';
+  if (!userAgent) return 'Dispositivo desconocido';
   const device =
     /iPad/i.test(userAgent) ? 'iPad' :
       /iPhone/i.test(userAgent) ? 'iPhone' :
         /Macintosh/i.test(userAgent) ? 'Mac' :
-          /Android/i.test(userAgent) ? 'Android device' : 'device';
+          /Android/i.test(userAgent) ? 'dispositivo Android' : 'dispositivo';
   const browser =
     /Edg\//i.test(userAgent) ? 'Edge' :
       /Chrome\//i.test(userAgent) ? 'Chrome' :
         /Safari\//i.test(userAgent) ? 'Safari' :
-          /Firefox\//i.test(userAgent) ? 'Firefox' : 'browser';
-  return `${browser} on ${device}`;
+          /Firefox\//i.test(userAgent) ? 'Firefox' : 'navegador';
+  return `${browser} en ${device}`;
 }
 
 function message(error: unknown): string {
-  return error instanceof Error ? error.message : 'The Keeper\'s Desk did not answer.';
+  return error instanceof Error ? error.message : 'El Escritorio del Guardián no respondió.';
 }

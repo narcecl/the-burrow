@@ -142,8 +142,8 @@ export function demoCalendarEventRecords(at = Date.now(), zone = tz()): DemoCale
     {
       id: 'demo-cal-taco',
       feed_id: 'family',
-      title: 'Family Taco Night',
-      location: 'The Burrow Kitchen',
+      title: 'Noche de tacos en familia',
+      location: 'Cocina de La Madriguera',
       all_day: 1,
       start_at: null,
       end_at: null,
@@ -153,8 +153,8 @@ export function demoCalendarEventRecords(at = Date.now(), zone = tz()): DemoCale
     {
       id: 'demo-cal-work-review',
       feed_id: 'work',
-      title: 'Architecture Review',
-      location: 'Study',
+      title: 'Revisión de arquitectura',
+      location: 'Estudio',
       all_day: 0,
       start_at: atTime(today, 9, 0),
       end_at: atTime(today, 10, 0),
@@ -164,8 +164,8 @@ export function demoCalendarEventRecords(at = Date.now(), zone = tz()): DemoCale
     {
       id: 'demo-cal-piano',
       feed_id: 'family',
-      title: "Maya's Piano Lesson",
-      location: 'Oak Street Music Studio',
+      title: 'Clase de piano de Maya',
+      location: 'Estudio de música Oak Street',
       all_day: 0,
       start_at: atTime(today, 15, 30),
       end_at: atTime(today, 16, 30),
@@ -175,8 +175,8 @@ export function demoCalendarEventRecords(at = Date.now(), zone = tz()): DemoCale
     {
       id: 'demo-cal-soccer',
       feed_id: 'family',
-      title: "Leo's Soccer Practice",
-      location: 'Meadow Park Field 3',
+      title: 'Entrenamiento de fútbol de Leo',
+      location: 'Cancha 3 del Parque Meadow',
       all_day: 0,
       start_at: atTime(today, 17, 0),
       end_at: atTime(today, 18, 15),
@@ -186,8 +186,8 @@ export function demoCalendarEventRecords(at = Date.now(), zone = tz()): DemoCale
     {
       id: 'demo-cal-dentist',
       feed_id: 'family',
-      title: "Sam's Dentist Appointment",
-      location: 'Valley Dental',
+      title: 'Cita del dentista de Sam',
+      location: 'Consultorio dental Valley',
       all_day: 0,
       start_at: atTime(tomorrow, 10, 30),
       end_at: atTime(tomorrow, 11, 30),
@@ -197,8 +197,8 @@ export function demoCalendarEventRecords(at = Date.now(), zone = tz()): DemoCale
     {
       id: 'demo-cal-art',
       feed_id: 'family',
-      title: "Nora's Art Club",
-      location: 'Community Studio',
+      title: 'Club de arte de Nora',
+      location: 'Estudio comunitario',
       all_day: 0,
       start_at: atTime(tomorrow, 16, 0),
       end_at: atTime(tomorrow, 17, 0),
@@ -208,8 +208,8 @@ export function demoCalendarEventRecords(at = Date.now(), zone = tz()): DemoCale
     {
       id: 'demo-cal-library',
       feed_id: 'family',
-      title: "Eli's Library Story Time",
-      location: 'Town Library',
+      title: 'Hora del cuento de Eli',
+      location: 'Biblioteca municipal',
       all_day: 0,
       start_at: atTime(day2, 10, 0),
       end_at: atTime(day2, 11, 0),
@@ -219,8 +219,8 @@ export function demoCalendarEventRecords(at = Date.now(), zone = tz()): DemoCale
     {
       id: 'demo-cal-games',
       feed_id: 'family',
-      title: 'Family Board Game Night',
-      location: 'Living Room',
+      title: 'Noche de juegos de mesa en familia',
+      location: 'Sala de estar',
       all_day: 0,
       start_at: atTime(day3, 18, 30),
       end_at: atTime(day3, 20, 0),
@@ -230,8 +230,8 @@ export function demoCalendarEventRecords(at = Date.now(), zone = tz()): DemoCale
     {
       id: 'demo-cal-camping',
       feed_id: 'family',
-      title: 'Weekend Camping Trip',
-      location: 'Pine Ridge State Park',
+      title: 'Campamento de fin de semana',
+      location: 'Parque estatal Pine Ridge',
       all_day: 1,
       start_at: null,
       end_at: null,
@@ -241,8 +241,8 @@ export function demoCalendarEventRecords(at = Date.now(), zone = tz()): DemoCale
     {
       id: 'demo-cal-pancakes',
       feed_id: 'family',
-      title: 'Sunday Pancake Breakfast',
-      location: 'The Burrow Kitchen',
+      title: 'Desayuno de panqueques del domingo',
+      location: 'Cocina de La Madriguera',
       all_day: 0,
       start_at: atTime(day5, 9, 0),
       end_at: atTime(day5, 10, 30),
@@ -252,8 +252,8 @@ export function demoCalendarEventRecords(at = Date.now(), zone = tz()): DemoCale
     {
       id: 'demo-cal-bday-maya',
       feed_id: 'family',
-      title: "Maya's Birthday",
-      location: 'The Burrow',
+      title: 'Cumpleaños de Maya',
+      location: 'La Madriguera',
       all_day: 1,
       start_at: null,
       end_at: null,
@@ -263,12 +263,12 @@ export function demoCalendarEventRecords(at = Date.now(), zone = tz()): DemoCale
   ];
 }
 
-export function demoCalendarFeeds(at: number, workLabel = 'Dad'): CalendarFeed[] {
+export function demoCalendarFeeds(at: number, workLabel = 'Papi'): CalendarFeed[] {
   const iso = new Date(at).toISOString();
   return [
     {
       id: 'family',
-      label: 'Family',
+      label: 'Familia',
       person: null,
       state: 'connected',
       account_email: 'family@example.com',
@@ -278,7 +278,7 @@ export function demoCalendarFeeds(at: number, workLabel = 'Dad'): CalendarFeed[]
     },
     {
       id: 'work',
-      label: `${workLabel} · work`,
+      label: `${workLabel} · trabajo`,
       person: { id: 'alex', name: workLabel },
       state: 'connected',
       account_email: 'work@example.com',
@@ -327,7 +327,7 @@ export function demoPensieveStoredView(at = Date.now()): {
     w: 960,
     h: 720,
     durationSec: null,
-    place: 'Oak Creek Trail',
+    place: 'Sendero Oak Creek',
     people: [
       { id: DEMO_PERSON_IDS.maya, name: 'Maya' },
       { id: DEMO_PERSON_IDS.leo, name: 'Leo' },
@@ -342,7 +342,7 @@ export function demoPensieveStoredView(at = Date.now()): {
     w: 960,
     h: 720,
     durationSec: null,
-    place: 'The Burrow Backyard',
+    place: 'Patio de La Madriguera',
     people: [
       { id: DEMO_PERSON_IDS.leo, name: 'Leo' },
       { id: DEMO_PERSON_IDS.nora, name: 'Nora' },
@@ -358,7 +358,7 @@ export function demoPensieveStoredView(at = Date.now()): {
     w: 960,
     h: 720,
     durationSec: null,
-    place: 'The Burrow Kitchen',
+    place: 'Cocina de La Madriguera',
     people: [
       { id: DEMO_PERSON_IDS.maya, name: 'Maya' },
       { id: DEMO_PERSON_IDS.eli, name: 'Eli' },
@@ -372,7 +372,7 @@ export function demoPensieveStoredView(at = Date.now()): {
     w: 960,
     h: 720,
     durationSec: null,
-    place: 'Living Room',
+    place: 'Sala de estar',
     people: [
       { id: DEMO_PERSON_IDS.maya, name: 'Maya' },
       { id: DEMO_PERSON_IDS.leo, name: 'Leo' },
@@ -482,32 +482,32 @@ export function demoImageResponse(path: string): Response {
 // ---------------------------------------------------------------------------
 
 const DEMO_TRACKS = [
-  { id: 'spotify:track:1111111111111111111111', title: 'Sunday Morning Jazz', artist: 'Warm Hearth Trio', album: 'Coffee & Sunlight', duration: 214 },
-  { id: 'spotify:track:2222222222222222222222', title: 'Fireside Waltz', artist: 'Warm Hearth Trio', album: 'Coffee & Sunlight', duration: 198 },
-  { id: 'spotify:track:3333333333333333333333', title: 'Maple Leaf Stroll', artist: 'Acoustic Pines', album: 'Autumn Trails', duration: 185 },
-  { id: 'spotify:track:4444444444444444444444', title: 'Starlight Lullaby', artist: 'Evening Strings', album: 'Quiet Harbor', duration: 240 },
+  { id: 'spotify:track:1111111111111111111111', title: 'Jazz de domingo en la mañana', artist: 'Trío Hogar Cálido', album: 'Café y luz de sol', duration: 214 },
+  { id: 'spotify:track:2222222222222222222222', title: 'Vals junto al fuego', artist: 'Trío Hogar Cálido', album: 'Café y luz de sol', duration: 198 },
+  { id: 'spotify:track:3333333333333333333333', title: 'Paseo por hojas de arce', artist: 'Pinos Acústicos', album: 'Senderos de otoño', duration: 185 },
+  { id: 'spotify:track:4444444444444444444444', title: 'Nana a la luz de las estrellas', artist: 'Cuerdas Nocturnas', album: 'Puerto tranquilo', duration: 240 },
 ] as const;
 
 export const DEMO_MUSIC_PLAYLISTS: readonly MusicItem[] = [
   {
     id: 'spotify:playlist:1111111111111111111111',
     type: 'playlist',
-    title: 'Saturday Pancake Morning',
-    subtitle: 'Warm Hearth Trio',
+    title: 'Sábado de panqueques por la mañana',
+    subtitle: 'Trío Hogar Cálido',
     art: null,
   },
   {
     id: 'spotify:playlist:2222222222222222222222',
     type: 'playlist',
-    title: 'Evening Acoustic',
-    subtitle: 'Acoustic Pines',
+    title: 'Acústico de la noche',
+    subtitle: 'Pinos Acústicos',
     art: null,
   },
   {
     id: 'spotify:playlist:3333333333333333333333',
     type: 'playlist',
-    title: 'Road Trip Singalong',
-    subtitle: 'The Burrow Family',
+    title: 'Cantando en el viaje',
+    subtitle: 'Familia de La Madriguera',
     art: null,
   },
 ];
@@ -695,7 +695,7 @@ class InMemoryDemoHomeAssistant {
         entity_id: entityId,
         state: 'idle',
         attributes: {
-          friendly_name: MUSIC_ROOM_NAMES[entityId] ?? 'Speaker',
+          friendly_name: MUSIC_ROOM_NAMES[entityId] ?? 'Altavoz',
           volume_level: 0.35,
           is_volume_muted: false,
           group_members: [entityId],
@@ -991,7 +991,7 @@ class InMemoryDemoHomeAssistant {
           {
             uri: 'spotify:artist:1111111111111111111111',
             media_type: 'artist',
-            name: 'Warm Hearth Trio',
+            name: 'Trío Hogar Cálido',
             image: null,
           },
         ],
@@ -999,9 +999,9 @@ class InMemoryDemoHomeAssistant {
           {
             uri: 'spotify:album:1111111111111111111111',
             media_type: 'album',
-            name: 'Coffee & Sunlight',
+            name: 'Café y luz de sol',
             image: null,
-            artists: [{ name: 'Warm Hearth Trio', uri: 'spotify:artist:1111111111111111111111' }],
+            artists: [{ name: 'Trío Hogar Cálido', uri: 'spotify:artist:1111111111111111111111' }],
           },
         ],
         playlists,

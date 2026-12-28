@@ -29,7 +29,7 @@ describe('scriptorium is gone from the house', () => {
 
   test('the phone bar is Today, Groceries, Tasks, Letters; navigation has no Remembrall', () => {
     expect(MOBILE_PINNED_HREFS).toEqual(['/', '/grocery', '/tasks', '/owlery']);
-    expect(BAR_LABELS['/grocery']).toBe('Groceries');
+    expect(BAR_LABELS['/grocery']).toBe('Compras');
     expect(navigation().some((entry) => entry.href === '/remembrall')).toBe(false);
   });
 });

@@ -103,16 +103,16 @@ export const ZONE_EXTEND_MS = 5 * 60_000;
 /** A moment found more than this late (a restart mid-session) is skipped, never replayed. */
 export const ZONE_OVERDUE_MS = 60_000;
 export const DEFAULT_ZONE_LINES: ZoneLines = {
-  start: 'Zone mode is starting. Kids, get your zones done. {minutes} minutes.',
-  finished: '{name} finished their zones!',
-  fifteen: '{minutes} minutes left. {open}',
-  five: 'Five minutes left. {open}',
-  one: 'Last call! One minute left. {open}',
-  sweep: 'Every zone is done. Zone mode is over!',
-  buzzer: "Time's up! Zone mode is over. {open}",
-  extend: 'Five more minutes!',
-  stop: 'Zone mode is off.',
-  restart: 'Zone mode is starting over. Kids, get your zones done. {minutes} minutes.',
+  start: 'Empieza el modo zona. Niños, terminen sus zonas. {minutes} minutos.',
+  finished: '¡{name} terminó sus zonas!',
+  fifteen: 'Quedan {minutes} minutos. {open}',
+  five: 'Quedan cinco minutos. {open}',
+  one: '¡Última llamada! Queda un minuto. {open}',
+  sweep: 'Todas las zonas están listas. ¡El modo zona terminó!',
+  buzzer: '¡Se acabó el tiempo! El modo zona terminó. {open}',
+  extend: '¡Cinco minutos más!',
+  stop: 'El modo zona está apagado.',
+  restart: 'El modo zona empieza de nuevo. Niños, terminen sus zonas. {minutes} minutos.',
 };
 
 /** Read on each call, so configuring the house does not require a restart. */
@@ -326,25 +326,25 @@ function validLine(value: unknown): value is string {
 /** Parents edit minutes, music and the ten lines; an empty music runs voice and lights only (C25). */
 export function saveZoneSettings(db: DB, body: Record<string, unknown>, at: number): ZoneSettings {
   if (!Object.keys(body).length || Object.keys(body).some(k => !['minutes', 'music', 'lines'].includes(k)))
-    throw badRequest('change minutes, music or lines');
+    throw badRequest('cambia los minutos, la música o las frases');
   const next = zoneSettings(db);
   if (body.minutes !== undefined) {
     if (!Number.isInteger(body.minutes) || Number(body.minutes) < 5 || Number(body.minutes) > 120)
-      throw badRequest('minutes must be a whole number from 5 to 120');
+      throw badRequest('los minutos deben ser un número entero de 5 a 120');
     next.minutes = Number(body.minutes);
   }
   if (body.music !== undefined) {
     if (body.music !== null && (typeof body.music !== 'string' || body.music.length > 500))
-      throw badRequest('music is a playlist name or link, or empty');
+      throw badRequest('la música es el nombre de una lista, un enlace o vacío');
     next.music = typeof body.music === 'string' && body.music.trim() ? body.music.trim() : null;
   }
   if (body.lines !== undefined) {
     const lines = body.lines;
     if (!lines || typeof lines !== 'object' || Array.isArray(lines))
-      throw badRequest('lines are the ten spoken lines');
+      throw badRequest('las frases son las diez líneas habladas');
     for (const [key, value] of Object.entries(lines)) {
-      if (!(ZONE_CUES as readonly string[]).includes(key)) throw badRequest(`there is no ${key} line`);
-      if (!validLine(value)) throw badRequest(`the ${key} line needs words (up to 400 characters) and only {name}, {minutes} or {open}`);
+      if (!(ZONE_CUES as readonly string[]).includes(key)) throw badRequest(`no existe la frase ${key}`);
+      if (!validLine(value)) throw badRequest(`la frase ${key} necesita texto (hasta 400 caracteres) y solo {name}, {minutes} u {open}`);
       next.lines[key as ZoneCue] = value.trim();
     }
   }
@@ -361,10 +361,10 @@ export function sessionPart(at: number): ZonePart {
   return currentPart(at) === 'morning' ? 'morning' : 'evening';
 }
 
-const zoneName = (name: string) => name.replace(/\s+zone$/i, '').trim();
+const zoneName = (name: string) => name.replace(/\s+(?:zone|zona)$/i, '').trim();
 
 function zoneItems(db: DB, user: string, day: string, part: ZonePart, at: number) {
-  return listFor(db, user, day, at).filter(item => / zone$/i.test(item.name) && (item.part === part || item.part === 'anytime'));
+  return listFor(db, user, day, at).filter(item => /(?:zone|zona)$/i.test(item.name) && (item.part === part || item.part === 'anytime'));
 }
 
 function names(db: DB): Map<string, { name: string; glyph: string }> {
@@ -374,7 +374,7 @@ function names(db: DB): Map<string, { name: string; glyph: string }> {
 
 function andList(items: string[]): string {
   if (items.length <= 1) return items.join('');
-  return `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
+  return `${items.slice(0, -1).join(', ')} y ${items.at(-1)}`;
 }
 
 function render(line: string, values: { name?: string; minutes?: number; open?: string }): string {
@@ -390,15 +390,15 @@ function openText(db: DB, s: ZoneSessionRow, at: number): string {
   const who = names(db);
   return girlsOf(db, s.id).filter(g => !g.finished_at).map(g => {
     const open = [...new Set(zoneItems(db, g.user_id, s.day, s.part, at).filter(i => !i.done).map(i => zoneName(i.name)))];
-    return open.length ? `${who.get(g.user_id)?.name ?? 'Someone'} still has ${andList(open)}.` : '';
+    return open.length ? `${who.get(g.user_id)?.name ?? 'Alguien'} aún tiene ${andList(open)}.` : '';
   }).filter(Boolean).join(' ');
 }
 
 /** The buzzer's roll call: who finished, then who still has what. */
 function rollCall(db: DB, s: ZoneSessionRow, at: number): string {
   const who = names(db);
-  const done = girlsOf(db, s.id).filter(g => g.finished_at).map(g => who.get(g.user_id)?.name ?? 'Someone');
-  return [done.length ? `${andList(done)} finished.` : '', openText(db, s, at)].filter(Boolean).join(' ');
+  const done = girlsOf(db, s.id).filter(g => g.finished_at).map(g => who.get(g.user_id)?.name ?? 'Alguien');
+  return [done.length ? `${andList(done)} terminaron.` : '', openText(db, s, at)].filter(Boolean).join(' ');
 }
 
 // ── moments ──────────────────────────────────────────────────────────────────
@@ -507,7 +507,7 @@ function settle(db: DB, s: ZoneSessionRow, at: number, settings: ZoneSettings, l
     if (!done && g.finished_at) db.query('UPDATE tasks_zone_girls SET finished_at=NULL WHERE session_id=? AND user_id=?').run(s.id, g.user_id);
   }
   const allDone = girlsOf(db, s.id).every(g => g.finished_at);
-  const finishedLine = (user: string) => render(settings.lines.finished, { name: who.get(user)?.name ?? 'Someone' });
+  const finishedLine = (user: string) => render(settings.lines.finished, { name: who.get(user)?.name ?? 'Alguien' });
   const cues: Cue[] = [];
   if (!allDone) {
     for (const user of fresh) {
@@ -707,13 +707,13 @@ export type ZoneCaller = { person: string | null; label: string; via: ZoneVia };
 export function zoneCaller(actor: Actor, person: string, label: string, asked: unknown, wall = false): ZoneCaller {
   if (wall) return { person, label, via: 'wall' };
   if (actor.kind === 'agent') {
-    if (asked !== undefined && asked !== 'voice' && asked !== 'agent') throw badRequest('an agent is recorded as voice or agent');
-    const name = actor.name.trim() || 'Agent';
+    if (asked !== undefined && asked !== 'voice' && asked !== 'agent') throw badRequest('un agente se registra como voice o agent');
+    const name = actor.name.trim() || 'Agente';
     return asked === 'agent'
       ? { person, label: name, via: 'agent' }
-      : { person, label: /\(voice\)$/i.test(name) ? name : `${name} (voice)`, via: 'voice' };
+      : { person, label: /\((?:voice|voz)\)$/i.test(name) ? name : `${name} (voz)`, via: 'voice' };
   }
-  if (asked !== undefined && asked !== 'home') throw badRequest('a signed-in grown-up starts zone mode from home');
+    if (asked !== undefined && asked !== 'home') throw badRequest('un mayor con sesión iniciada inicia el modo zona desde casa');
   return { person, label, via: 'home' };
 }
 
@@ -722,11 +722,11 @@ export type ZoneControlResult = { ok: true; session_id: string } | { ok: false; 
 export type ZoneControlResponse = { ok: true; view: ZoneModeView } | { ok: false; result: ZoneRefusal; message: string };
 
 const REFUSALS: Record<ZoneRefusal, string> = {
-  already_running: 'Zone mode is already running.',
-  not_running: 'Zone mode is not running.',
-  no_zones: 'Nobody has a zone open right now.',
-  not_allowed: 'That one is for grown-ups.',
-  not_locked: 'Nothing is locked.',
+  already_running: 'El modo zona ya está en marcha.',
+  not_running: 'El modo zona no está en marcha.',
+  no_zones: 'Nadie tiene una zona abierta ahora.',
+  not_allowed: 'Eso es para mayores.',
+  not_locked: 'No hay nada bloqueado.',
 };
 const refuse = (result: ZoneRefusal): ZoneControlResult => ({ ok: false, result, message: REFUSALS[result] });
 
@@ -822,7 +822,7 @@ export function zoneGirlOpen(db: DB, user: string): ZoneGirlOpen {
     .filter((s): s is ZoneSessionRow => !!s);
   if (!sessions.length) return { ok: false, result: 'not_running', message: REFUSALS.not_running };
   const s = sessions.find(s => girlsOf(db, s.id).some(g => g.user_id === user));
-  if (!s) throw badRequest('she is not in this zone mode');
+  if (!s) throw badRequest('ella no está en este modo zona');
   const open = zoneItems(db, user, s.day, s.part, at).filter(i => !i.done).map(i => ({ task_id: i.id, part: i.part }));
   return { ok: true, session_id: s.id, day: s.day, open };
 }
@@ -949,7 +949,7 @@ export function exportZone(db: DB, name: (id: string) => string): { path: string
 
 /** The reader of `exportZone`. Throws naming the file on anything malformed. */
 export function restoreZone(db: DB, content: string, person: (value: unknown) => string | null | undefined, hasId: (id: string) => boolean): void {
-  const fail = (): never => { throw new Error(`${ZONE_EXPORT_PATH}: malformed row`); };
+  const fail = (): never => { throw new Error(`${ZONE_EXPORT_PATH}: fila mal formada`); };
   const obj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
   const keys = (v: Record<string, unknown>, want: string[]) => Object.keys(v).sort().join() === [...want].sort().join();
   const isoish = (v: unknown): v is string => typeof v === 'string' && !Number.isNaN(Date.parse(v));
@@ -962,7 +962,7 @@ export function restoreZone(db: DB, content: string, person: (value: unknown) =>
     return id!;
   };
   let data: unknown;
-  try { data = JSON.parse(content); } catch { throw new Error(`${ZONE_EXPORT_PATH} must contain valid JSON`); }
+  try { data = JSON.parse(content); } catch { throw new Error(`${ZONE_EXPORT_PATH} debe contener JSON válido`); }
   if (!obj(data) || !keys(data, ['settings', 'sessions']) || !Array.isArray(data.sessions)) fail();
   const root = data as { settings: unknown; sessions: unknown[] };
   if (root.settings !== null) {

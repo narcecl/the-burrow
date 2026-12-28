@@ -92,26 +92,27 @@ const INVISIBLE = /[\p{Cc}\p{Cf}]/u;
  * empty box; so is anything invisible.
  */
 export function dishText(value: unknown): string {
-  if (typeof value !== 'string') throw badRequest('dinner needs a line of words');
+  if (typeof value !== 'string') throw badRequest('la cena necesita una línea de palabras');
   const dish = value.replace(/\s+/g, ' ').trim();
-  if (!dish) throw badRequest('dinner needs a line of words');
-  if (PICTURE.test(dish)) throw badRequest('dinner is words only: the kitchen wall cannot draw emoji');
-  if (INVISIBLE.test(dish)) throw badRequest('dinner is words only');
+  if (!dish) throw badRequest('la cena necesita una línea de palabras');
+  if (PICTURE.test(dish)) throw badRequest('la cena es solo palabras: la pared de la cocina no puede dibujar emoji');
+  if (INVISIBLE.test(dish)) throw badRequest('la cena es solo palabras');
   // The export writes a dish on its own line beside its `<!-- grocery-dinner:… -->` marker, so a dish may never open a comment.
-  if (dish.includes('<!--')) throw badRequest('dinner is words only');
-  if ([...dish].length > DISH_MAX) throw badRequest(`dinner is one short line: ${DISH_MAX} letters at most`);
+  if (dish.includes('<!--')) throw badRequest('la cena es solo palabras');
+  if ([...dish].length > DISH_MAX) throw badRequest(`la cena es una línea corta: ${DISH_MAX} letras como máximo`);
   return dish;
 }
 
 /** A day a dinner may be set for, against today's house day; refused in words otherwise. */
 export function dinnerDay(value: unknown, today: string): string {
-  if (!validDay(value)) throw badRequest('a dinner day is written YYYY-MM-DD');
-  if (value < today) throw badRequest('that day has gone by');
-  if (value > addDays(today, DINNER_DAYS_AHEAD)) throw badRequest(`dinner can be set ${DINNER_DAYS_AHEAD} days ahead at most`);
+  if (!validDay(value)) throw badRequest('un día de cena se escribe YYYY-MM-DD');
+  if (value < today) throw badRequest('ese día ya pasó');
+  if (value > addDays(today, DINNER_DAYS_AHEAD)) throw badRequest(`la cena se puede fijar hasta ${DINNER_DAYS_AHEAD} días adelante como máximo`);
   return value;
 }
 
 const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'] as const;
+const WEEKDAYS_ES = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'] as const;
 const weekdayOf = (day: string) => new Date(`${day}T00:00:00.000Z`).getUTCDay();
 
 /**
@@ -121,24 +122,26 @@ const weekdayOf = (day: string) => new Date(`${day}T00:00:00.000Z`).getUTCDay();
  */
 export function spokenDay(value: unknown, today: string): string {
   if (value === undefined || value === null || value === '') return today;
-  if (typeof value !== 'string') throw badRequest('a dinner day is a word or YYYY-MM-DD');
+  if (typeof value !== 'string') throw badRequest('un día de cena es una palabra o YYYY-MM-DD');
   const word = value.trim().toLowerCase();
-  if (word === 'today' || word === 'tonight') return today;
-  if (word === 'tomorrow') return addDays(today, 1);
+  if (word === 'today' || word === 'tonight' || word === 'hoy' || word === 'esta noche') return today;
+  if (word === 'tomorrow' || word === 'mañana') return addDays(today, 1);
   const weekday = WEEKDAYS.indexOf(word as (typeof WEEKDAYS)[number]);
   if (weekday !== -1) return addDays(today, (weekday - weekdayOf(today) + 7) % 7);
+  const weekdayEs = WEEKDAYS_ES.indexOf(word as (typeof WEEKDAYS_ES)[number]);
+  if (weekdayEs !== -1) return addDays(today, (weekdayEs - weekdayOf(today) + 7) % 7);
   return dinnerDay(word, today);
 }
 
-/** What Pat says back: "Dinner tonight is tacos." */
+/** What Pat says back: "La cena de hoy es tacos." */
 export function saidBack(day: string, today: string, dish: string): string {
   const ahead = Math.round((Date.parse(`${day}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000);
-  const name = WEEKDAYS[weekdayOf(day)]!;
-  const when = ahead === 0 ? 'tonight'
-    : ahead === 1 ? 'tomorrow'
-      : ahead === 7 ? `next ${name[0]!.toUpperCase()}${name.slice(1)}`
-        : `on ${name[0]!.toUpperCase()}${name.slice(1)}`;
-  return `Dinner ${when} is ${dish}.`;
+  const name = WEEKDAYS_ES[weekdayOf(day)]!;
+  const when = ahead === 0 ? 'de hoy'
+    : ahead === 1 ? 'de mañana'
+      : ahead === 7 ? `del próximo ${name}`
+        : `del ${name}`;
+  return `La cena ${when} es ${dish}.`;
 }
 
 // ---------------------------------------------------------------- the store
@@ -156,9 +159,9 @@ export function dinnersAhead(db: DB, today: string): GroceryDinner[] {
     const anyRow = db.query<{ one: number }, []>('SELECT 1 AS one FROM grocery_dinners LIMIT 1').get();
     if (!anyRow) {
       return [
-        { day: today, dish: 'Crispy beef tacos with cilantro lime rice' },
-        { day: addDays(today, 1), dish: 'Wood-fired margherita pizza night' },
-        { day: addDays(today, 2), dish: 'Lemon herb roast chicken and potatoes' },
+        { day: today, dish: 'Tacos crujientes de res con arroz al limón y cilantro' },
+        { day: addDays(today, 1), dish: 'Noche de pizza margarita al horno de leña' },
+        { day: addDays(today, 2), dish: 'Pollo asado con hierbas y limón con papas' },
       ];
     }
   }
@@ -228,7 +231,7 @@ export type DinnerState = ReturnType<typeof dinnerState>;
 
 async function objectBody(ctx: Ctx): Promise<Record<string, unknown>> {
   const body = await ctx.body<unknown>();
-  if (!body || typeof body !== 'object' || Array.isArray(body)) throw badRequest('dinner needs a line of words');
+  if (!body || typeof body !== 'object' || Array.isArray(body)) throw badRequest('la cena necesita una línea de palabras');
   return body as Record<string, unknown>;
 }
 
@@ -308,19 +311,19 @@ export function exportDinners(db: DB): ExportFile[] {
   const inline = (value: string) => value.replace(/\s+/g, ' ').trim();
   const body = rows.map((row) =>
     `## ${row.day}\n\n${inline(row.dish)}\n\n` +
-    `- Set by: ${inline(row.set_by)}, ${row.via === 'voice' ? 'said to Pat' : 'typed on a phone'}\n` +
-    `- Set: ${row.set_at}\n\n` +
+    `- Puesto por: ${inline(row.set_by)}, ${row.via === 'voice' ? 'dicho a Pat' : 'escrito en un teléfono'}\n` +
+    `- Fijado: ${row.set_at}\n\n` +
     `<!-- grocery-dinner:${encodeMarker(row)} -->`,
   ).join('\n\n');
-  return [{ path: DINNER_FILE, content: `# Dinner\n\nOne line a day, the family's own record of what was for dinner.\n\n${body}\n` }];
+  return [{ path: DINNER_FILE, content: `# Cena\n\nUna línea al día, el registro propio de la familia de lo que hubo para la cena.\n\n${body}\n` }];
 }
 
 /** The reader of `exportDinners`: every row checked as a write would check it, before any is written. */
 export function readDinners(content: string, people: RestorePeople): DinnerRow[] {
-  const rows = markerRowsByLine(content, 'grocery-dinner', (index) => `grocery dinner marker ${index} is malformed`);
+  const rows = markerRowsByLine(content, 'grocery-dinner', (index) => `el marcador de cena de grocery ${index} está mal formado`);
   const days = new Set<string>();
   return rows.map((row, index) => {
-    const malformed = `grocery dinner marker ${index} is malformed`;
+    const malformed = `el marcador de cena de grocery ${index} está mal formado`;
     if (!exactKeys(row, DINNER_KEYS) || !validDay(row.day) || typeof row.dish !== 'string'
       || (row.via !== 'phone' && row.via !== 'voice') || !validIso(row.set_at)) {
       throw new Error(malformed);

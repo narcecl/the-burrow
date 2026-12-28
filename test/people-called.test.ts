@@ -90,8 +90,8 @@ test('ISC-28: the called word is seeded, set at the Keeper desk, exported as its
   const { app, call, as } = household();
   const desk = await call(as(ALEX), 'GET', '/admin/people');
   const words = Object.fromEntries(desk.map((p: any) => [p.id, [p.pronoun, p.called]]));
-  expect(words[ALEX]).toEqual(['him', 'Daddy']);
-  expect(words[SAM]).toEqual(['her', 'Mommy']);
+  expect(words[ALEX]).toEqual(['him', 'Papi']);
+  expect(words[SAM]).toEqual(['her', 'Mami']);
   for (const girl of ['Maya', 'Nora']) expect(words[userId(girl)]).toEqual(['her', null]);
   for (const boy of ['Leo', 'Eli']) expect(words[userId(boy)]).toEqual(['him', null]);
 
@@ -112,7 +112,7 @@ test('ISC-28: the called word is seeded, set at the Keeper desk, exported as its
   const people = collectExport(app.db).find((file) => file.path === 'people.md')!.content!;
   expect(people).toContain('## Alex\n');
   expect(people).toContain('## Sam\n');
-  expect(people).toContain('<!-- called: "Daddy" -->');
+  expect(people).toContain('<!-- called: "Papi" -->');
   expect(people).toContain('<!-- called: "Mommy" -->');
   const out = scratch('people-called-export-');
   writeExport(app.db, out);
@@ -121,7 +121,7 @@ test('ISC-28: the called word is seeded, set at the Keeper desk, exported as its
   const restored = openDb(target, allMigrations());
   try {
     const back = restored.query<{ name: string; called: string | null }, []>('SELECT name, called FROM users ORDER BY sort').all();
-    expect(back.filter((p) => p.called)).toEqual([{ name: 'Alex', called: 'Daddy' }, { name: 'Sam', called: 'Mommy' }]);
+    expect(back.filter((p) => p.called)).toEqual([{ name: 'Alex', called: 'Papi' }, { name: 'Sam', called: 'Mommy' }]);
     expect(back.length).toBeGreaterThanOrEqual(7);
   } finally {
     restored.close();
@@ -137,9 +137,9 @@ test('ISC-28 desk: the Keeper desk edits a person\'s pronoun and called word; a 
   const form = formFrom(alex);
   expect([form.pronoun, form.called]).toEqual(['him', 'Daddy']);
   const html = renderToStaticMarkup(createElement(PersonFields, { value: form, onChange: () => {}, includeSecret: false, guest: false }));
-  expect(html).toContain('Prayed for as');
-  expect(html).toContain('<option value="him" selected="">him (he)</option>');
-  expect(html).toContain('The kids call them');
+  expect(html).toContain('En la oración, como');
+  expect(html).toContain('<option value="him" selected="">él</option>');
+  expect(html).toContain('Los niños le dicen');
   expect(html).toContain('value="Daddy"');
   const guestHtml = renderToStaticMarkup(createElement(PersonFields, { value: form, onChange: () => {}, includeSecret: false, guest: true }));
   expect(guestHtml).not.toContain('Prayed for as');
@@ -227,7 +227,7 @@ test('ISC-30 viewers: parents and guests read Alex and Sam, a girl reads Daddy a
   for (const names of [forAlex, forSam, forGuest]) {
     expect([names[ALEX], names[SAM]]).toEqual(['Alex', 'Sam']);
   }
-  expect([forNora[ALEX], forNora[SAM]]).toEqual(['Daddy', 'Mommy']);
+  expect([forNora[ALEX], forNora[SAM]]).toEqual(['Papi', 'Mami']);
   for (const names of [forAlex, forSam, forGuest, forNora]) {
     expect([names[MAYA], names[NORA], names[userId('Eli')]]).toEqual(['Maya', 'Nora', 'Eli']);
   }
@@ -288,14 +288,14 @@ test('ISC-48 matrix: the called word is render-only and composes with the guest 
   let cells = 0;
   for (const [label, who, kind] of viewers) {
     const names = rosterNames(await call(who, 'GET', '/people'));
-    const parents = kind === 'girl' ? ['Daddy', 'Mommy'] : ['Alex', 'Sam'];
+    const parents = kind === 'girl' ? ['Papi', 'Mami'] : ['Alex', 'Sam'];
     expect([names[ALEX], names[SAM]], label).toEqual(parents);
     expect([names[MAYA], names[NORA]], label).toEqual(['Maya', 'Nora']);
     expect(names[guest.id], label).toBeUndefined();
     const shared = adders(await call(who, 'GET', '/m/grocery/state'));
     expect(shared['Fixture __matrix_eggs__'], label).toBe(parents[0]);
     // The guest mask still applies first: only the guest reads her own name.
-    expect(shared['Fixture __matrix_tea__'], label).toBe(kind === 'guest' ? 'Visiting Nana' : 'the house');
+    expect(shared['Fixture __matrix_tea__'], label).toBe(kind === 'guest' ? 'Visiting Nana' : 'la casa');
     cells += 6;
   }
 
@@ -311,13 +311,13 @@ test('ISC-48 matrix: the called word is render-only and composes with the guest 
   const wallViewer = wall.actor.kind === 'user' ? wall.actor.user.id : null;
   expect(wallViewer).toBe(NORA);
   expect(namePeople(app.db, [{ id: ALEX, name: 'Alex' }, { id: SAM, name: 'Sam' }, { id: MAYA, name: 'Maya' }, { id: guest.id, name: guest.name }], wallViewer)
-    .map((p) => p.name)).toEqual(['Daddy', 'Mommy', 'Maya']);
-  expect(maskGuest(app.db, { id: guest.id, name: guest.name }, wallViewer).name).toBe('Someone');
+    .map((p) => p.name)).toEqual(['Papi', 'Mami', 'Maya']);
+  expect(maskGuest(app.db, { id: guest.id, name: guest.name }, wallViewer).name).toBe('Alguien');
   cells += 4;
   expect(cells).toBe(46);
 
   // Render-only: nothing written carries the word. Rows hold ids and real names.
-  expect(app.db.query<{ name: string }, []>("SELECT name FROM users WHERE name IN ('Daddy','Mommy')").all()).toEqual([]);
+  expect(app.db.query<{ name: string }, []>("SELECT name FROM users WHERE name IN ('Papi','Mami')").all()).toEqual([]);
   const written = app.db.query<{ meta: string; target: string | null }, []>("SELECT meta, target FROM audit_log WHERE action LIKE 'grocery.%'").all();
   expect(written.length).toBeGreaterThan(0);
   for (const row of written) expect(JSON.stringify(row)).not.toMatch(/\b(Daddy|Mommy)\b/);

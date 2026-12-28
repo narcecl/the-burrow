@@ -81,7 +81,7 @@ describe('guest exclusion from every family-facing surface', () => {
     const keeper = sessionFor(app, userId('Alex'));
     claimOwl(app.db, userId('Alex'), 1, 'Hedwig');
     expect(() => claimOwl(app.db, guest.id, 2, 'Guest owl')).toThrow(
-      'choose somebody who lives here',
+      'elige a alguien que viva aquí',
     );
     // Simulate an owl retained when an existing member becomes a guest.
     app.db.query(
@@ -101,7 +101,7 @@ describe('guest exclusion from every family-facing surface', () => {
       body: { audience: guest.id, body_text: 'Welcome.' },
     }));
     expect(addressGuest.status).toBe(400);
-    expect(await addressGuest.text()).toContain('choose somebody who lives here');
+    expect(await addressGuest.text()).toContain('elige a alguien que viva aquí');
 
     const peopleResponse = await app.fetch(request('/api/people', { cookie: keeper }));
     expect(peopleResponse.status).toBe(200);

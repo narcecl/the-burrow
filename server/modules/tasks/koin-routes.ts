@@ -31,22 +31,22 @@ export const KOIN_MOST_BY_HAND = 1000;
 
 /** The parents' read: a signed-in parent, or a parent's agent holding tasks:keeper. Never the wall. */
 function koinReader(ctx: Ctx): string {
-  if (koinVia(ctx) === 'wall') throw forbidden('the wall does not read the parents\' Koin page');
-  if (ctx.actor.kind === 'agent' && !ctx.actor.scopes.includes('tasks:keeper')) throw forbidden('this needs the tasks:keeper scope');
+  if (koinVia(ctx) === 'wall') throw forbidden('la pared no lee la página de Koin de los progenitores');
+  if (ctx.actor.kind === 'agent' && !ctx.actor.scopes.includes('tasks:keeper')) throw forbidden('necesita el permiso tasks:keeper');
   const id = keeperPerson(ctx.db, ctx.actor), live = getUser(ctx.db, id);
-  if (!live || live.disabled_at || live.role !== 'admin') throw forbidden('that one is for grown-ups');
+  if (!live || live.disabled_at || live.role !== 'admin') throw forbidden('eso es para mayores');
   return id;
 }
 
 /** A household member, read live: only the kids have Koin (never a parent or a guest). */
 function girl(db: DB, id: unknown): string {
   const user = person(db, id), live = getUser(db, user);
-  if (!live || live.disabled_at || live.role !== 'member') throw badRequest('only the kids earn Burrow Koin');
+  if (!live || live.disabled_at || live.role !== 'member') throw badRequest('solo los niños ganan Koin de la Madriguera');
   return user;
 }
 
 function exactly(b: Record<string, unknown>, keys: readonly string[]): void {
-  if (Object.keys(b).some((k) => !keys.includes(k)) || keys.some((k) => !(k in b))) throw badRequest(`send exactly ${keys.join(', ')}`);
+  if (Object.keys(b).some((k) => !keys.includes(k)) || keys.some((k) => !(k in b))) throw badRequest(`envía exactamente ${keys.join(', ')}`);
 }
 
 /** The parents' page: each girl in family order (never sorted by amount), and what each task pays. */
@@ -67,7 +67,7 @@ export function koinFamily(db: DB) {
 
 /** A request's row number from the address. */
 function requestSeq(raw: string | undefined): number {
-  if (!raw || !/^[1-9][0-9]{0,15}$/.test(raw)) throw badRequest('a request is named by its number');
+  if (!raw || !/^[1-9][0-9]{0,15}$/.test(raw)) throw badRequest('una solicitud se identifica por su número');
   return Number(raw);
 }
 
@@ -77,7 +77,7 @@ function answerRoute(yes: boolean): BurrowModule['routes'][number] {
     phoneParent(ctx);
     const seq = requestSeq(ctx.params.seq);
     const b = objectBody(await ctx.body({ optional: true }));
-    if (Object.keys(b).length) throw badRequest('a yes or a no takes nothing else');
+    if (Object.keys(b).length) throw badRequest('un sí o un no no necesita nada más');
     return ctx.db.transaction(() => {
       const by = phoneParent(ctx);
       const result = answerRequest(ctx.db, seq, yes, { by, actor: actorRef(ctx.actor) });
@@ -93,9 +93,9 @@ function handOf(b: Record<string, unknown>): Omit<Hand, 'user'> & { user_id: unk
   exactly(b, HAND_KEYS);
   const { amount, reason, request_key } = b;
   if (typeof amount !== 'number' || !Number.isInteger(amount) || amount === 0 || Math.abs(amount) > KOIN_MOST_BY_HAND)
-    throw badRequest(`give or take a whole number of Koin, 1 to ${KOIN_MOST_BY_HAND}`);
-  if (typeof reason !== 'string' || !reason.trim() || reason.trim().length > 140) throw badRequest('say why, in up to 140 characters');
-  if (typeof request_key !== 'string' || !/^[A-Za-z0-9_-]{8,80}$/.test(request_key)) throw badRequest('a hand entry carries its own key');
+    throw badRequest(`regala o quita un número entero de Koin, de 1 a ${KOIN_MOST_BY_HAND}`);
+  if (typeof reason !== 'string' || !reason.trim() || reason.trim().length > 140) throw badRequest('di por qué, hasta 140 caracteres');
+  if (typeof request_key !== 'string' || !/^[A-Za-z0-9_-]{8,80}$/.test(request_key)) throw badRequest('una entrada manual lleva su propia clave');
   return { user_id: b.user_id, amount, reason: reason.trim(), key: request_key };
 }
 
@@ -108,11 +108,11 @@ export const koinRoutes: BurrowModule['routes'] = [
     phoneParent(ctx);
     const b = objectBody(await ctx.body());
     exactly(b, ['koin']);
-    if (!validPay(b.koin)) throw badRequest('what a task pays is a whole number of Koin from 0 to 500');
+    if (!validPay(b.koin)) throw badRequest('lo que paga una tarea es un número entero de Koin de 0 a 500');
     return ctx.db.transaction(() => {
       phoneParent(ctx);
       const task = taskById(ctx.db, ctx.params.task_id!);
-      if (task.archived_at) throw badRequest('that task is archived');
+      if (task.archived_at) throw badRequest('esa tarea está archivada');
       const worth = b.koin === 0 ? null : (b.koin as number | null), changed = task.worth !== worth;
       if (changed) saveTask(ctx.db, { ...task, worth });
       audit(ctx.db, ctx.actor, 'tasks.koin.pay', task.id, { koin: payOf(worth), changed });
@@ -125,7 +125,7 @@ export const koinRoutes: BurrowModule['routes'] = [
     phoneParent(ctx);
     const b = objectBody(await ctx.body());
     exactly(b, ['earns']);
-    if (typeof b.earns !== 'boolean') throw badRequest('earns is true or false');
+    if (typeof b.earns !== 'boolean') throw badRequest('earns es true o false');
     return ctx.db.transaction(() => {
       const by = phoneParent(ctx), user = girl(ctx.db, ctx.params.id);
       ctx.db.query('INSERT INTO tasks_koin_people(user_id,earns,set_by,set_at) VALUES (?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET earns=excluded.earns,set_by=excluded.set_by,set_at=excluded.set_at')
@@ -146,10 +146,10 @@ export const koinRoutes: BurrowModule['routes'] = [
         'SELECT seq,user_id,kind,amount,reason FROM tasks_koin WHERE request_key=?').get(hand.key);
       if (earlier) {
         if (earlier.user_id !== user || earlier.kind !== kind || earlier.amount !== hand.amount || earlier.reason !== hand.reason)
-          throw new HttpError(409, 'that entry was already sent with different words', 'key_reused');
+          throw new HttpError(409, 'esa entrada ya se envió con otras palabras', 'key_reused');
         return { state: 'already' as const, seq: earlier.seq, balance: balanceOf(ctx.db, user) };
       }
-      if (kind === 'give' && !earnsKoin(ctx.db, user)) throw badRequest('switch them on to earn Koin first');
+      if (kind === 'give' && !earnsKoin(ctx.db, user)) throw badRequest('primero actívalos para ganar Koin');
       let seq: number;
       try {
         seq = addKoinRow(ctx.db, { user_id: user, kind, amount: hand.amount, reason: hand.reason, request_key: hand.key, by_person: by, actor: actorRef(ctx.actor), via: 'phone' });
@@ -187,7 +187,7 @@ export const koinRoutes: BurrowModule['routes'] = [
   { method: 'POST', path: '/koin/items/:id/archive', scope: 'tasks:write', admin: true, handler: async (ctx) => {
     phoneParent(ctx);
     const b = objectBody(await ctx.body({ optional: true }));
-    if (Object.keys(b).length) throw badRequest('taking a thing out of the shop takes nothing else');
+      if (Object.keys(b).length) throw badRequest('quitar un artículo de la tienda no necesita nada más');
     return ctx.db.transaction(() => {
       phoneParent(ctx);
       takeOutItem(ctx.db, ctx.params.id!);
@@ -217,9 +217,9 @@ const paying = (task: Task): boolean => task.worth !== null && task.worth > 0;
  */
 export function refuseAgentKoinEdit(ctx: Ctx, b: Record<string, unknown>, old: Task | null, next: Task): void {
   if (ctx.actor.kind !== 'agent') return;
-  if ('worth' in b) throw forbidden('what a task pays is set by a parent signed in on a phone');
+  if ('worth' in b) throw forbidden('lo que paga una tarea lo pone un progenitor con sesión en el teléfono');
   if (old && paying(old) && shapeOf(old) !== shapeOf(next))
-    throw forbidden('a task that pays Burrow Koin is changed by a parent, not an agent');
+    throw forbidden('una tarea que paga Koin de la Madriguera la cambia un progenitor, no un agente');
 }
 
 /**
@@ -228,10 +228,10 @@ export function refuseAgentKoinEdit(ctx: Ctx, b: Record<string, unknown>, old: T
  * parent's PIN at the wall, still archive it (ISC-134). Called inside the archive's transaction.
  */
 export function refuseAgentKoinArchive(ctx: Ctx, task: Task): void {
-  if (ctx.actor.kind === 'agent' && paying(task)) throw forbidden('a task that pays Burrow Koin is archived by a parent, not an agent');
+  if (ctx.actor.kind === 'agent' && paying(task)) throw forbidden('una tarea que paga Koin de la Madriguera la archiva un progenitor, no un agente');
 }
 
 /** No agent token sets anyone's PIN (ISC-147). */
 export function refuseAgentPin(ctx: Ctx): void {
-  if (ctx.actor.kind === 'agent') throw forbidden('a PIN is set by a parent, not an agent');
+  if (ctx.actor.kind === 'agent') throw forbidden('un PIN lo pone un progenitor, no un agente');
 }

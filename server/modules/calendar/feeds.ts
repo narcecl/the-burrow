@@ -93,8 +93,8 @@ export function oauthClientFor(id: CalendarFeedId): OAuthClient | null {
 export function missingClientMessage(id: CalendarFeedId): string {
   const { own, shared } = clientEnvNames(id);
   return (
-    `this feed has no Google OAuth client: set ${own[0]} and ${own[1]}, ` +
-    `or the shared ${shared[0]} and ${shared[1]}`
+    `este calendario no tiene cliente de Google OAuth: define ${own[0]} y ${own[1]}, ` +
+    `o los compartidos ${shared[0]} y ${shared[1]}`
   );
 }
 
@@ -258,7 +258,7 @@ export function workLabel(db: DB): string {
   const config = feedConfig('work');
   if (config.labelOverride) return config.labelOverride;
   const person = boundPerson(db, config);
-  return person?.name ?? 'Work';
+  return person?.name ?? 'Trabajo';
 }
 
 export function boundPerson(
@@ -276,7 +276,7 @@ export function boundPerson(
 }
 
 function labelFor(db: DB, config: FeedConfig): string {
-  return config.id === 'family' ? 'Family' : `${workLabel(db)} · work`;
+  return config.id === 'family' ? 'Familia' : `${workLabel(db)} · trabajo`;
 }
 
 function personOf(db: DB, row: FeedRow): { id: string; name: string } | null {
@@ -363,12 +363,12 @@ export function forFamily(db: DB, feeds: CalendarFeed[], viewerId: string | null
   // reads "Daddy · work"); a label the environment sets is left as written.
   const derived = !feedConfig('work').labelOverride;
   return feeds.map((feed) => {
-    const name = feed.person ? maskGuest(db, feed.person, viewerId, 'Work').name : null;
+    const name = feed.person ? maskGuest(db, feed.person, viewerId, 'Trabajo').name : null;
     return {
       ...feed,
       label: feed.person && !guestVisible(db, feed.person.id, viewerId)
-        ? 'Work · work'
-        : feed.id === 'work' && name && derived ? `${name} · work` : feed.label,
+        ? 'Trabajo · trabajo'
+        : feed.id === 'work' && name && derived ? `${name} · trabajo` : feed.label,
       person: feed.person ? { id: '', name: name! } : null,
       account_email: null,
       last_error: null,
@@ -378,7 +378,7 @@ export function forFamily(db: DB, feeds: CalendarFeed[], viewerId: string | null
 
 export function familyWorkLabel(db: DB, viewerId: string | null): string {
   const person = boundPerson(db, feedConfig('work'));
-  if (person && !guestVisible(db, person.id, viewerId)) return 'Work';
+  if (person && !guestVisible(db, person.id, viewerId)) return 'Trabajo';
   return person && !feedConfig('work').labelOverride ? nameFor(db, person.id, person.name, viewerId) : workLabel(db);
 }
 
@@ -441,7 +441,7 @@ export function seedFeeds(db: DB, at: number): void {
       // same value arriving by another door. The env var is what the operator
       // has to go and edit anyway; its value is in their own drop-in.
       const nextError = unknownPerson
-        ? 'BURROW_CAL_WORK_PERSON names a person who is not in the house'
+        ? 'BURROW_CAL_WORK_PERSON nombra a una persona que no está en la casa'
         : missingClient
           ? missingClientMessage(config.id)
           : null;

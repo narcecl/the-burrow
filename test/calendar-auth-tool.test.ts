@@ -146,11 +146,11 @@ describe("Google's answer is read, not assumed", () => {
   test('a write-capable grant is refused by the same check the server uses', () => {
     for (const writable of WRITE_SCOPES) {
       expect(() => readTokenResponse({ ...ok, scope: `${READONLY_SCOPE} ${writable}` })).toThrow(
-        /can WRITE to Google Calendar/,
+        /puede ESCRIBIR en Google Calendar/,
       );
     }
     expect(() => readTokenResponse({ ...ok, scope: undefined })).toThrow(
-      /cannot be proven read-only/,
+      /no se puede comprobar que sea de solo lectura/,
     );
   });
 
@@ -426,7 +426,7 @@ describe('wall mode: exactly calendar.events, a role that writes, and nothing re
     expect(urls).toEqual(['https://oauth2.googleapis.com/token', 'https://www.googleapis.com/calendar/v3/calendars/primary', CALENDAR_LIST_URL]);
     expect(text).toContain(CANARY);
     const refused = await run(args, { scope: `${READONLY_SCOPE} ${WALL}` });
-    expect((refused.error as Error).message).toMatch(/can WRITE/);
+    expect((refused.error as Error).message).toMatch(/puede ESCRIBIR/);
     expect(refused.text).not.toContain(CANARY);
   });
 });

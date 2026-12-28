@@ -99,9 +99,9 @@ export type AddAnswer = {
 
 /** The Add sheet's body, checked whole before anything else happens. These limits are the wall's own. */
 export function readAddBody(raw: unknown, at: number, opts?: { db?: DB; allowCappedEnd?: boolean }): AddFields {
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw badRequest('an add is an object');
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw badRequest('un alta debe ser un objeto');
   const { key, ...rest } = raw as Record<string, unknown>;
-  if (typeof key !== 'string' || !WALL_KEY.test(key)) throw badRequest('the Add sheet sends its own key');
+  if (typeof key !== 'string' || !WALL_KEY.test(key)) throw badRequest('la hoja de Agregar envía su propia clave');
   // Look up an existing key before rejecting a past day so a just-before-midnight retry replays cleanly.
   const existing = opts?.db ? wallRow(opts.db, wallIdFor(key)) : null;
   return { key, ...readEventFields(rest, at, { allowPastDay: existing !== null, allowCappedEnd: opts?.allowCappedEnd }) };
@@ -111,52 +111,52 @@ export type EventFields = Omit<AddFields, 'key'>;
 
 /** The title, the day and the time, as an add or a change sends them, checked whole. */
 export function readEventFields(raw: unknown, at: number, opts?: { allowPastDay?: boolean; allowCappedEnd?: boolean }): EventFields {
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw badRequest('an event is an object');
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw badRequest('un evento debe ser un objeto');
   const body = raw as Record<string, unknown>;
   const extra = Object.keys(body).filter((k) => !['title', 'day', 'all_day', 'start', 'end', 'days'].includes(k));
-  if (extra.length) throw badRequest(`an event has no ${extra.join(', ')}`);
+  if (extra.length) throw badRequest(`un evento no tiene ${extra.join(', ')}`);
   const title = typeof body.title === 'string' ? body.title.trim() : '';
   if (title === '' || [...title].length > TITLE_MAX || /[\u0000-\u001f\u007f\u2028\u2029]/.test(title)) {
-    throw badRequest(`a title is one line of 1 to ${TITLE_MAX} letters`);
+    throw badRequest(`el título es una línea de 1 a ${TITLE_MAX} letras`);
   }
   const day = validDay(body.day, 'day');
   const today = dayOf(at, tz());
-  if ((!opts?.allowPastDay && day < today) || day > shiftDay(today, ADD_DAYS_AHEAD)) throw badRequest(`the day is today or up to ${ADD_DAYS_AHEAD} days ahead`);
-  if (typeof body.all_day !== 'boolean') throw badRequest('all_day is true or false');
+  if ((!opts?.allowPastDay && day < today) || day > shiftDay(today, ADD_DAYS_AHEAD)) throw badRequest(`el día es hoy o hasta ${ADD_DAYS_AHEAD} días adelante`);
+  if (typeof body.all_day !== 'boolean') throw badRequest('all_day es true o false');
   if (body.all_day) {
-    if (body.start !== undefined || body.end !== undefined) throw badRequest('an all-day event has no start or end time');
+    if (body.start !== undefined || body.end !== undefined) throw badRequest('un evento de todo el día no tiene hora de inicio ni fin');
     const days = body.days ?? 1;
-    if (typeof days !== 'number' || !Number.isInteger(days) || days < 1 || days > 14) throw badRequest('an all-day event lasts 1 to 14 days');
+    if (typeof days !== 'number' || !Number.isInteger(days) || days < 1 || days > 14) throw badRequest('un evento de todo el día dura de 1 a 14 días');
     return { title, day, allDay: true, start: null, end: null, days };
   }
-  if (body.days !== undefined) throw badRequest('a timed event has a start and an end, not days');
+  if (body.days !== undefined) throw badRequest('un evento con hora tiene inicio y fin, no días');
   if (typeof body.start !== 'string' || typeof body.end !== 'string' || !CLOCK.test(body.start) || !CLOCK.test(body.end)) {
-    throw badRequest('start and end look like 09:30');
+    throw badRequest('inicio y fin se ven como 09:30');
   }
   const cappedEnd = opts?.allowCappedEnd === true && body.start === '23:59' && body.end === '23:59';
-  if (!cappedEnd && body.start >= body.end) throw badRequest('the end comes after the start, on the same day');
+  if (!cappedEnd && body.start >= body.end) throw badRequest('el fin va después del inicio, el mismo día');
   return { title, day, allDay: false, start: body.start, end: body.end, days: 1 };
 }
 
 /** Why the wall may not add now, in words, or null (ISC-126, ISC-144). */
 export function whyNot(db: DB, at: number): { status: 409 | 429; outcome: string; words: string; reopensAt: number | null } | null {
   if (!isStandaloneCalendar(db)) {
-    if (!addsAllowed(db)) return { status: 409, outcome: 'switched_off', words: 'A parent has not turned on adding events at the wall.', reopensAt: null };
-    if (familyState(db) !== 'connected') return { status: 409, outcome: 'feed_down', words: 'The family calendar is not connected right now.', reopensAt: null };
+    if (!addsAllowed(db)) return { status: 409, outcome: 'switched_off', words: 'Un progenitor no ha activado agregar eventos en la pared.', reopensAt: null };
+    if (familyState(db) !== 'connected') return { status: 409, outcome: 'feed_down', words: 'El calendario familiar no está conectado ahora mismo.', reopensAt: null };
     const writer = writerStatus(db);
-    if (writer.state === 'not_set_up') return { status: 409, outcome: 'not_set_up', words: "The wall's Google account is not set up.", reopensAt: null };
-    if (writer.state === 'refused') return { status: 409, outcome: 'refused', words: "Google will not let the wall's account add events. A parent can check it.", reopensAt: null };
+    if (writer.state === 'not_set_up') return { status: 409, outcome: 'not_set_up', words: 'La cuenta de Google de la pared no está configurada.', reopensAt: null };
+    if (writer.state === 'refused') return { status: 409, outcome: 'refused', words: 'Google no deja que la cuenta de la pared agregue eventos. Un progenitor puede revisarlo.', reopensAt: null };
   }
   const cap = capUse(db, at);
   if (cap.used >= ADDS_PER_HOUR) {
-    const when = cap.reopensAt === null ? 'soon' : `at ${clockLabel(cap.reopensAt, tz())}`;
+    const when = cap.reopensAt === null ? 'pronto' : `a las ${clockLabel(cap.reopensAt, tz())}`;
     const added = cap.used - cap.unsure;
     // Said as it is: adds still being checked are not events the wall has added (review finding 3).
     const words = cap.unsure === 0
-      ? `The wall has added ${ADDS_PER_HOUR} events this hour. It can add more ${when}.`
+      ? `La pared ha agregado ${ADDS_PER_HOUR} eventos esta hora. Puede agregar más ${when}.`
       : added === 0
-        ? `${cap.unsure} adds are still being checked with Google. The wall can add more ${when}.`
-        : `The wall has added ${added} events this hour and ${cap.unsure} adds are still being checked. It can add more ${when}.`;
+        ? `${cap.unsure} altas aún se están revisando con Google. La pared puede agregar más ${when}.`
+        : `La pared ha agregado ${added} eventos esta hora y ${cap.unsure} altas aún se están revisando. Puede agregar más ${when}.`;
     return { status: 429, outcome: 'cap', words, reopensAt: cap.reopensAt };
   }
   return null;
@@ -209,8 +209,8 @@ const answer = (status: number, state: AddState, id: string, words: string, extr
 /** The one log line an add prints: its outcome kind, never a title, a day or an id. */
 const logOutcome = (outcome: 'saved' | 'not_saved' | 'not_sure') => console.log(`The Calendar · wall add: ${outcome}`);
 
-const SAVED_WORDS = 'Saved on the family calendar.';
-const NOT_SURE_WORDS = 'Not sure yet. The wall is checking with Google.';
+const SAVED_WORDS = 'Guardado en el calendario familiar.';
+const NOT_SURE_WORDS = 'Aún no estoy seguro. La pared está revisando con Google.';
 
 function saved(db: DB, id: string, row: EventRow, input: AddInput): AddAnswer {
   db.transaction(() => {
@@ -231,7 +231,7 @@ function notSaved(db: DB, id: string, input: AddInput, words: string): AddAnswer
     recordAdd(db, input, id, 'not_saved');
   }).immediate();
   logOutcome('not_saved');
-  return answer(200, 'not_saved', id, `Not saved. ${words}`);
+  return answer(200, 'not_saved', id, `No guardado. ${words}`);
 }
 
 function notSure(db: DB, id: string, input: AddInput): AddAnswer {
@@ -263,8 +263,8 @@ async function replay(db: DB, id: string): Promise<AddAnswer> {
     const row = db.query<EventRow, [string]>('SELECT * FROM calendar_events WHERE id = ?').get(`family:${id}`);
     return answer(200, 'saved', id, SAVED_WORDS, row ? { event: wallEventOf(db, row) } : {});
   }
-  if (state === 'removed') return answer(200, 'removed', id, 'This event was removed.');
-  if (state === 'abandoned') return answer(200, 'not_saved', id, 'This did not save.');
+  if (state === 'removed') return answer(200, 'removed', id, 'Este evento fue eliminado.');
+  if (state === 'abandoned') return answer(200, 'not_saved', id, 'Esto no se guardó.');
   return answer(202, 'not_sure', id, NOT_SURE_WORDS);
 }
 
@@ -286,13 +286,13 @@ function replayMatch(db: DB, id: string, fp: string, input: AddInput): ReplayMat
   return sameAsAsked(mirror, askedRow(input)) ? 'same' : 'other';
 }
 
-const STILL_CHECKING = 'This save is still being checked. Open a new Add sheet.';
+const STILL_CHECKING = 'Este guardado aún se está revisando. Abre una nueva hoja de Agregar.';
 
 async function runAdd(db: DB, id: string, fp: string, input: AddInput): Promise<AddAnswer> {
   const at = Date.now();
   const existing = wallRow(db, id);
   if (existing && (existing.added_by !== input.adder || existing.via !== input.via)) {
-    return answer(409, 'not_saved', id, 'This save belongs to someone else.');
+    return answer(409, 'not_saved', id, 'Este guardado pertenece a otra persona.');
   }
   if (existing?.state === 'pending') {
     const last = newestWrite(db, id);
@@ -319,7 +319,7 @@ async function runAdd(db: DB, id: string, fp: string, input: AddInput): Promise<
   const no = refused as ReturnType<typeof whyNot>;
   if (no) {
     const reopens = no.reopensAt === null ? {} : { reopens_at: new Date(no.reopensAt).toISOString() };
-    return answer(no.status, 'not_saved', id, `Not saved. ${no.words}`, reopens);
+    return answer(no.status, 'not_saved', id, `No guardado. ${no.words}`, reopens);
   }
 
   if (isStandaloneCalendar(db)) {
@@ -328,8 +328,8 @@ async function runAdd(db: DB, id: string, fp: string, input: AddInput): Promise<
     db.query(
       `INSERT OR IGNORE INTO calendar_feeds
          (id, person_id, label, account_email, state, last_synced_at, last_error, paused_at, attempts, next_attempt_at, updated_at)
-       VALUES ('family', NULL, 'Family', NULL, 'not_connected', NULL, NULL, NULL, 0, NULL, ?),
-              ('work', NULL, 'Work', NULL, 'not_connected', NULL, NULL, NULL, 0, NULL, ?)`,
+       VALUES ('family', NULL, 'Familia', NULL, 'not_connected', NULL, NULL, NULL, 0, NULL, ?),
+              ('work', NULL, 'Trabajo', NULL, 'not_connected', NULL, NULL, NULL, 0, NULL, ?)`,
     ).run(stamp, stamp);
     const localRow: EventRow = {
       id: `family:${id}`,
@@ -350,14 +350,14 @@ async function runAdd(db: DB, id: string, fp: string, input: AddInput): Promise<
   try {
     token = await wallToken(db);
   } catch (error) {
-    if (error instanceof WallRefusal) return notSaved(db, id, input, error.state === 'busy' ? 'Google is busy; try again in a minute.' : "Google will not let the wall's account add events.");
+    if (error instanceof WallRefusal) return notSaved(db, id, input, error.state === 'busy' ? 'Google está ocupado; inténtalo de nuevo en un minuto.' : 'Google no deja que la cuenta de la pared agregue eventos.');
     throw error;
   }
   // Checked again with no await before the fetch: the switch, the feed, the writer.
   const gate = () => {
     const why = whyNot(db, Date.now());
     if (why && why.outcome !== 'cap') throw new WallRefusal('refused', why.words, true);
-    if (writerStatus(db).state !== 'ready') throw new WallRefusal('refused', "the wall's account is not ready", true);
+    if (writerStatus(db).state !== 'ready') throw new WallRefusal('refused', 'la cuenta de la pared no está lista', true);
   };
   let reply: Reply;
   try {
@@ -377,15 +377,15 @@ async function runAdd(db: DB, id: string, fp: string, input: AddInput): Promise<
       if (error instanceof LostAnswer || error instanceof WallRefusal) return notSure(db, id, input);
       throw error;
     }
-    return notSaved(db, id, input, 'Another event already has this id; try again.');
+    return notSaved(db, id, input, 'Otro evento ya tiene este id; inténtalo de nuevo.');
   }
   // A 429 or a rate-limit 403 from the insert itself is a definite no too (the lead's call on review finding 3).
-  if (reply.status === 429) return notSaved(db, id, input, 'Google is busy; try again in a minute.');
+  if (reply.status === 429) return notSaved(db, id, input, 'Google está ocupado; inténtalo de nuevo en un minuto.');
   if ([400, 401, 403, 404].includes(reply.status)) {
-    if (reply.status === 404) markRefused('Google could not find the family calendar for the wall account');
+    if (reply.status === 404) markRefused('Google no encontró el calendario familiar para la cuenta de la pared');
     // The grant may be gone at Google: the next add runs the grant check again (review finding 6).
     if (reply.status === 401) dropToken();
-    return notSaved(db, id, input, 'Google said no.');
+    return notSaved(db, id, input, 'Google dijo que no.');
   }
   return check(db, id, token, input);
 }

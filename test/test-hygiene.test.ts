@@ -15,7 +15,7 @@ test.each([
   const root = mkdtempSync(join(tmpdir(), 'burrow-test-hygiene-'));
   try {
     const result = Bun.spawnSync([
-      process.execPath, 'test', ...args,
+      process.execPath, '--no-env-file', 'test', ...args,
     ], {
       cwd: join(import.meta.dir, '..'),
       env: { ...process.env, TMPDIR: root },

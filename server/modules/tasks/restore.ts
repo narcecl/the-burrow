@@ -24,7 +24,7 @@ function exportTasksAtOnce(db: DB, text: TextNormalization): ExportFile[] {
   }, [
   ]>('SELECT id,name FROM users').all().map(p => [p.id, text.line(p.name, `users:${p.id}:name`)]));
   const name = (id: string) => { const n = people.get(id); if (!n)
-    throw new Error(`tasks: missing person ${id}`); return n; };
+    throw new Error(`tasks: falta la persona ${id}`); return n; };
   // Assignments can outlive a deleted account even when it never made a mark.
   // Keep that roster slot explicitly; never discard it or invent a person.
   const task = (t: Task) => ({ ...t, who: t.who.map(id => people.has(id) ? name(id) : { former_id: id }) });
@@ -59,7 +59,7 @@ function exportTasksAtOnce(db: DB, text: TextNormalization): ExportFile[] {
   // Burrow Koin (wall beats F9): present once anything Koin exists. No balance is written in list.md.
   const koin = exportKoin(db, name);
   if (koin) files.push(koin);
-  files.push({ path: 'tasks/list.md', content: '# Tasks\n\nThe JSON files hold the complete dated record, including corrections. PINs and wall logins are deliberately absent.\n\n' + rows.map(t => `- ${text.line(t.name, `tasks:${t.id}:name`)} · ${ruleWords(t.rule)} · ${t.who.map(id=>people.get(id)??`Former family member (${id})`).join(', ') || 'unassigned'}${t.archived_at ? ' · archived' : ''}\n`).join('') });
+  files.push({ path: 'tasks/list.md', content: '# Tareas\n\nLos archivos JSON contienen el registro completo con fechas, incluyendo correcciones. Los PIN y los inicios de sesión en la pared están deliberadamente ausentes.\n\n' + rows.map(t => `- ${text.line(t.name, `tasks:${t.id}:name`)} · ${ruleWords(t.rule)} · ${t.who.map(id=>people.get(id)??`Antiguo miembro de la familia (${id})`).join(', ') || 'sin asignar'}${t.archived_at ? ' · archivado' : ''}\n`).join('') });
   return files;
 }
 export function restoreTasks(db: DB, files: readonly ExportFile[], people: RestorePeople, _text: TextNormalization): void {
@@ -70,18 +70,18 @@ export function restoreTasks(db: DB, files: readonly ExportFile[], people: Resto
   // The Zone Mode file is optional: exports from before Phase 48, or from a house that never ran it, have none.
   const zoneFile = files.find(f => f.path === ZONE_EXPORT_PATH);
   if (zoneFile && typeof zoneFile.content !== 'string')
-    throw new Error(`${ZONE_EXPORT_PATH}: not a plain file`);
+    throw new Error(`${ZONE_EXPORT_PATH}: no es un archivo normal`);
   // Burrow Koin's file is optional too: exports from before it, or from a house that never used it, have none.
   const koinFile = files.find(f => f.path === KOIN_EXPORT_PATH);
   if (koinFile && typeof koinFile.content !== 'string')
-    throw new Error(`${KOIN_EXPORT_PATH}: not a plain file`);
+    throw new Error(`${KOIN_EXPORT_PATH}: no es un archivo normal`);
   if (files.length !== FILES.length + (zoneFile ? 1 : 0) + (koinFile ? 1 : 0) || FILES.some(p => !files.some(f => f.path === p && typeof f.content === 'string')) || new Set(files.map(f => f.path)).size !== files.length)
-    throw new Error('tasks/: incomplete or unknown export files');
+    throw new Error('tasks/: archivos de exportación incompletos o desconocidos');
   // A Burrow Koin row is never deleted, so a restore starts from a Burrow that holds none.
   if (anyKoin(db))
-    throw new Error('tasks/: this Burrow already holds Burrow Koin rows, which are kept forever; restore into an empty Burrow');
-  const read = (path: string) => jsonRows(files.find(f => f.path === `tasks/${path}.json`)!.content!, `tasks/${path}.json must hold rows`);
-  const fail = (path: string): never => { throw new Error(`tasks/${path}.json: malformed row`); };
+    throw new Error('tasks/: esta Madriguera ya tiene filas de Koin de la Madriguera, que se conservan para siempre; restaura en una Madriguera vacía');
+  const read = (path: string) => jsonRows(files.find(f => f.path === `tasks/${path}.json`)!.content!, `tasks/${path}.json debe contener filas`);
+  const fail = (path: string): never => { throw new Error(`tasks/${path}.json: fila malformada`); };
   const user = (value: unknown, path: string): string => { const id = people.byName(value); if (!id)
     fail(path); return id!; };
   const str = (x: unknown, max = 1000): x is string => typeof x === 'string' && x.length > 0 && x.length <= max;

@@ -81,7 +81,7 @@ export function completeFolder(
     ? fileSets.find((wanted) =>
       actual.length === wanted.length && actual.every((name, index) => name === wanted[index]))
     : undefined;
-  if (!matched) throw new Error(`${id} export is incomplete: found ${actual.join(', ') || 'nothing'}`);
+  if (!matched) throw new Error(`${id}: la exportación está incompleta; se encontró ${actual.join(', ') || 'nada'}`);
   return matched;
 }
 
@@ -100,12 +100,12 @@ export function jsonRows(content: string | undefined, path: string): Record<stri
   try {
     parsed = JSON.parse(content!);
   } catch {
-    throw new Error(`${path} must contain valid JSON`);
+    throw new Error(`${path} debe contener JSON válido`);
   }
-  if (!Array.isArray(parsed)) throw new Error(`${path} must contain an array`);
+  if (!Array.isArray(parsed)) throw new Error(`${path} debe contener una lista`);
   return parsed.map((row, index) => {
     if (!row || typeof row !== 'object' || Array.isArray(row)) {
-      throw new Error(`${path} row ${index} is malformed`);
+      throw new Error(`${path}, fila ${index}, está mal formada`);
     }
     return row as Record<string, unknown>;
   });
@@ -118,7 +118,7 @@ export function jsonRows(content: string | undefined, path: string): Record<stri
  */
 export function jsonArray(content: string, path: string): unknown[] {
   const parsed: unknown = JSON.parse(content);
-  if (!Array.isArray(parsed)) throw new Error(`${path} must contain an array`);
+  if (!Array.isArray(parsed)) throw new Error(`${path} debe contener una lista`);
   return parsed;
 }
 
@@ -216,7 +216,7 @@ export function remapUser(people: RestorePeople, value: unknown, malformed: stri
 /** Refuses `values` holding any value twice, as "<id> has duplicate <label>". */
 export function unique(id: string, values: readonly string[], label: string): void {
   if (new Set(values).size !== values.length) {
-    throw new Error(`${id} has duplicate ${label}`);
+    throw new Error(`${id} tiene ${label} duplicado`);
   }
 }
 

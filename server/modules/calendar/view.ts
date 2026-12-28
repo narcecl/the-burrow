@@ -107,11 +107,11 @@ export function sortEvents(events: CalendarEvent[]): CalendarEvent[] {
  */
 export function validDay(value: unknown, field: string): string {
   if (typeof value !== 'string' || !DAY_KEY.test(value)) {
-    throw badRequest(`${field} must be a date like 2026-08-29`);
+    throw badRequest(`${field} debe ser una fecha como 2026-08-29`);
   }
   const parsed = Date.parse(`${value}T00:00:00Z`);
   if (Number.isNaN(parsed) || new Date(parsed).toISOString().slice(0, 10) !== value) {
-    throw badRequest(`${field} must be a real date`);
+    throw badRequest(`${field} debe ser una fecha real`);
   }
   return value;
 }

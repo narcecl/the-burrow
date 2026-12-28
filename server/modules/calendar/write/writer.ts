@@ -65,11 +65,11 @@ export type Reply = { status: number; body: Record<string, unknown> };
 /** Exactly `{calendar.events}`: an allowlist, compared as whole tokens. */
 export function assertWallScope(scope: unknown): string {
   if (typeof scope !== 'string' || scope.trim() === '') {
-    throw new WallRefusal('refused', "Google did not say what the wall's key may do, so it is not used");
+    throw new WallRefusal('refused', 'Google no dijo qué puede hacer la clave de la pared, así que no se usa');
   }
   const granted = [...new Set(scope.split(/\s+/).filter(Boolean))];
   if (granted.length !== 1 || granted[0] !== WALL_SCOPE) {
-    throw new WallRefusal('refused', `the wall's key must hold exactly ${WALL_SCOPE}; it holds ${granted.join(' ')}`);
+    throw new WallRefusal('refused', `la clave de la pared debe tener exactamente ${WALL_SCOPE}; tiene ${granted.join(' ')}`);
   }
   return scope;
 }
@@ -81,19 +81,19 @@ const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 /** Where the wall may write, or why it may not; worked out fresh from the configuration. */
 export function wallDestination(db: DB): Destination {
   const config = wallConfig();
-  if (!config.refreshToken) throw new WallRefusal('not_set_up', "the wall's Google account is not set up", true);
+  if (!config.refreshToken) throw new WallRefusal('not_set_up', 'la cuenta de Google de la pared no está configurada', true);
   if (!config.client) {
-    throw new WallRefusal('refused', 'the wall has no OAuth client: set BURROW_CAL_WALL_CLIENT_ID and BURROW_CAL_WALL_CLIENT_SECRET, or the family or shared pair', true);
+    throw new WallRefusal('refused', 'la pared no tiene cliente de OAuth: define BURROW_CAL_WALL_CLIENT_ID y BURROW_CAL_WALL_CLIENT_SECRET, o el par familiar o compartido', true);
   }
   const family = config.familyCalendarId;
-  if (!family) throw new WallRefusal('refused', 'BURROW_CAL_FAMILY_CALENDAR_ID is not set', true);
-  if (same(family, 'primary')) throw new WallRefusal('refused', 'the family calendar must be named by its id, never "primary"', true);
+  if (!family) throw new WallRefusal('refused', 'BURROW_CAL_FAMILY_CALENDAR_ID no está definido', true);
+  if (same(family, 'primary')) throw new WallRefusal('refused', 'el calendario familiar debe nombrarse por su id, nunca "primary"', true);
   if (config.account && same(family, config.account)) {
-    throw new WallRefusal('refused', "the family calendar id names the wall account's own calendar", true);
+    throw new WallRefusal('refused', 'el id del calendario familiar nombra el calendario de la propia cuenta de la pared', true);
   }
   const work = resolvedWorkId(db);
-  if (work.unresolved) throw new WallRefusal('refused', 'cannot yet tell the work calendar apart; wait for its first sync', true);
-  if (work.id && same(family, work.id)) throw new WallRefusal('refused', 'the family calendar id names the work calendar', true);
+  if (work.unresolved) throw new WallRefusal('refused', 'aún no se puede distinguir el calendario de trabajo; espera a su primera sincronización', true);
+  if (work.id && same(family, work.id)) throw new WallRefusal('refused', 'el id del calendario familiar nombra el calendario de trabajo', true);
   const events = `${CALENDAR_API}/calendars/${encodeURIComponent(family)}/events`;
   return { events, proof: `${events}?maxResults=1&fields=accessRole` };
 }
@@ -128,14 +128,14 @@ async function send(
   gate?: () => void,
 ): Promise<Reply> {
   const dest = wallDestination(db);
-  if (!allowed(dest, method, url)) throw new WallRefusal('refused', 'that request is outside what the wall may send', true);
+  if (!allowed(dest, method, url)) throw new WallRefusal('refused', 'esa solicitud está fuera de lo que la pared puede enviar', true);
   gate?.();
   const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
   const deadline = new Promise<never>((_, reject) => {
     timer = setTimeout(() => {
       controller.abort();
-      reject(new LostAnswer('Google did not answer in time'));
+      reject(new LostAnswer('Google no respondió a tiempo'));
     }, timeoutMs);
   });
   try {
@@ -143,7 +143,7 @@ async function send(
     const body = await Promise.race([readJson(response), deadline]);
     return { status: response.status, body };
   } catch (error) {
-    throw error instanceof LostAnswer ? error : new LostAnswer('could not reach Google');
+    throw error instanceof LostAnswer ? error : new LostAnswer('no se pudo contactar a Google');
   } finally {
     clearTimeout(timer);
   }
@@ -191,10 +191,10 @@ async function proveAccess(db: DB, token: string): Promise<string> {
   if (reply.status === 200) {
     const role = reply.body.accessRole;
     if (typeof role === 'string' && WALL_ROLES.includes(role)) return role;
-    throw new WallRefusal('refused', `the wall account's role on the family calendar is ${typeof role === 'string' ? role : 'unknown'}; share it with "Make changes", never "Make changes and manage sharing"`);
+    throw new WallRefusal('refused', `el rol de la cuenta de la pared en el calendario familiar es ${typeof role === 'string' ? role : 'desconocido'}; compártelo con "Hacer cambios", nunca con "Hacer cambios y administrar el uso compartido"`);
   }
-  if (busy(reply.status, reply.body)) throw new WallRefusal('busy', 'Google is busy; try again in a minute');
-  throw new WallRefusal('refused', `Google refused the wall account on the family calendar (${reply.status}); check the share`);
+  if (busy(reply.status, reply.body)) throw new WallRefusal('busy', 'Google está ocupado; inténtalo de nuevo en un minuto');
+  throw new WallRefusal('refused', `Google rechazó la cuenta de la pared en el calendario familiar (${reply.status}); revisa el uso compartido`);
 }
 
 async function refresh(db: DB, h: Held): Promise<string> {
@@ -211,14 +211,14 @@ async function refresh(db: DB, h: Held): Promise<string> {
       }).toString(),
     });
     if (reply.status !== 200) {
-      if (busy(reply.status, reply.body)) throw new WallRefusal('busy', 'Google is busy; try again in a minute');
+      if (busy(reply.status, reply.body)) throw new WallRefusal('busy', 'Google está ocupado; inténtalo de nuevo en un minuto');
       const code = typeof reply.body.error === 'string' ? reply.body.error : `http ${reply.status}`;
       throw new WallRefusal('refused', ['invalid_client', 'unauthorized_client'].includes(code)
-        ? "the wall's key was made with a different OAuth client"
-        : `Google refused the wall's key (${code}); make a new one with tools/calendar-auth.ts --wall`);
+        ? 'la clave de la pared se creó con otro cliente de OAuth'
+        : `Google rechazó la clave de la pared (${code}); crea una nueva con tools/calendar-auth.ts --wall`);
     }
     const token = reply.body.access_token;
-    if (typeof token !== 'string' || token === '') throw new WallRefusal('busy', 'Google returned no access token; try again in a minute');
+    if (typeof token !== 'string' || token === '') throw new WallRefusal('busy', 'Google no devolvió token de acceso; inténtalo de nuevo en un minuto');
     assertWallScope(reply.body.scope);
     const role = await proveAccess(db, token);
     const seconds = Number(reply.body.expires_in);
@@ -227,7 +227,7 @@ async function refresh(db: DB, h: Held): Promise<string> {
     h.status = { state: 'ready', reason: null, role };
     return token;
   } catch (error) {
-    const refusal = error instanceof LostAnswer ? new WallRefusal('busy', 'Google did not answer; try again in a minute') : error;
+    const refusal = error instanceof LostAnswer ? new WallRefusal('busy', 'Google no respondió; inténtalo de nuevo en un minuto') : error;
     if (refusal instanceof WallRefusal && !refusal.live && held === h) h.status = { state: refusal.state, reason: refusal.message, role: null };
     throw refusal;
   }

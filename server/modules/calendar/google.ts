@@ -179,8 +179,8 @@ async function request(url: string, init: RequestInit): Promise<GoogleReply> {
     throw new GoogleError(
       'retry',
       error instanceof Error && error.name === 'AbortError'
-        ? 'Google did not answer in time'
-        : 'could not reach Google',
+        ? 'Google no respondió a tiempo'
+        : 'no se pudo contactar a Google',
     );
   }
 }
@@ -222,7 +222,7 @@ export function assertReadOnlyScope(scope: unknown): string {
   if (typeof scope !== 'string' || scope.trim() === '') {
     throw new GoogleError(
       'scope',
-      'Google did not say which scopes this token holds, so it cannot be proven read-only',
+      'Google no dijo qué permisos tiene este token, así que no se puede comprobar que sea de solo lectura',
     );
   }
   const granted = new Set(scope.split(/\s+/).filter(Boolean));
@@ -230,20 +230,20 @@ export function assertReadOnlyScope(scope: unknown): string {
   if (writable.length > 0) {
     throw new GoogleError(
       'scope',
-      `this token can WRITE to Google Calendar (${writable.join(', ')}) — The Calendar is a read-only mirror; re-mint it with ${READONLY_SCOPE} alone`,
+      `este token puede ESCRIBIR en Google Calendar (${writable.join(', ')}) — El Calendario es un espejo de solo lectura; vuelve a generarlo solo con ${READONLY_SCOPE}`,
     );
   }
   if (!granted.has(READONLY_SCOPE)) {
     throw new GoogleError(
       'scope',
-      `this token does not hold ${READONLY_SCOPE}`,
+      `este token no tiene ${READONLY_SCOPE}`,
     );
   }
   const extra = [...granted].filter((s) => s !== READONLY_SCOPE);
   if (extra.length > 0) {
     throw new GoogleError(
       'scope',
-      `this token holds more than The Calendar asked for (${extra.join(', ')}) — it mints ${READONLY_SCOPE} alone; re-mint it with tools/calendar-auth.ts`,
+      `este token tiene más de lo que pidió El Calendario (${extra.join(', ')}) — solo se genera con ${READONLY_SCOPE}; vuelve a generarlo con tools/calendar-auth.ts`,
     );
   }
   return scope;
@@ -272,19 +272,19 @@ export async function accessToken(
 
   if (!ok) {
     if (retryable(status)) {
-      throw new GoogleError('retry', `Google is busy (${status})`, status);
+      throw new GoogleError('retry', `Google está ocupado (${status})`, status);
     }
     const detail = typeof body.error === 'string' ? body.error : `http ${status}`;
     throw new GoogleError(
       'auth',
-      `Google refused this refresh token (${detail}) — mint a new one with tools/calendar-auth.ts`,
+      `Google rechazó este token de actualización (${detail}) — genera uno nuevo con tools/calendar-auth.ts`,
       status,
     );
   }
 
   const token = body.access_token;
   if (typeof token !== 'string' || token === '') {
-    throw new GoogleError('other', 'Google returned no access token');
+    throw new GoogleError('other', 'Google no devolvió token de acceso');
   }
   return { token, scope: assertReadOnlyScope(body.scope) };
 }
@@ -297,10 +297,10 @@ export async function accountEmail(token: string): Promise<string | null> {
   });
   if (!ok) {
     if (retryable(status)) {
-      throw new GoogleError('retry', `Google is busy (${status})`, status);
+      throw new GoogleError('retry', `Google está ocupado (${status})`, status);
     }
     if (status === 401 || status === 403) {
-      throw new GoogleError('auth', `Google refused this token (${status})`, status);
+      throw new GoogleError('auth', `Google rechazó este token (${status})`, status);
     }
     return null;
   }
@@ -361,19 +361,19 @@ export async function listEvents(
     });
     if (!ok) {
       if (retryable(status)) {
-        throw new GoogleError('retry', `Google is busy (${status})`, status);
+        throw new GoogleError('retry', `Google está ocupado (${status})`, status);
       }
       if (status === 401 || status === 403) {
         throw new GoogleError(
           'auth',
-          `Google refused this token for that calendar (${status})`,
+          `Google rechazó este token para ese calendario (${status})`,
           status,
         );
       }
       if (status === 404) {
-        throw new GoogleError('auth', 'no such calendar on this account', 404);
+        throw new GoogleError('auth', 'no existe ese calendario en esta cuenta', 404);
       }
-      throw new GoogleError('other', `Google answered ${status}`, status);
+      throw new GoogleError('other', `Google respondió ${status}`, status);
     }
 
     const items = Array.isArray(body.items) ? (body.items as GoogleEvent[]) : [];
@@ -383,5 +383,5 @@ export async function listEvents(
     pageToken = next;
   }
 
-  throw new GoogleError('other', 'Google kept paging past the page ceiling');
+  throw new GoogleError('other', 'Google siguió paginando más allá del límite de páginas');
 }

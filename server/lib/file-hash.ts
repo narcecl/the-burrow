@@ -12,7 +12,7 @@ export type FileDigest = { size: number; sha256: string };
  */
 export function hashFile(path: string): FileDigest {
   const before = fs.lstatSync(path);
-  if (!before.isFile()) throw new Error(`not a regular file: ${path}`);
+  if (!before.isFile()) throw new Error(`no es un archivo normal: ${path}`);
   const fd = fs.openSync(path, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW);
   const digest = createHash('sha256');
   const buffer = Buffer.alloc(1024 * 1024);
@@ -20,7 +20,7 @@ export function hashFile(path: string): FileDigest {
   try {
     const opened = fs.fstatSync(fd);
     if (opened.dev !== before.dev || opened.ino !== before.ino || opened.size !== before.size) {
-      throw new Error(`file changed while it was opened: ${path}`);
+      throw new Error(`el archivo cambió mientras se abría: ${path}`);
     }
     for (;;) {
       const n = fs.readSync(fd, buffer, 0, buffer.length, null);
@@ -30,7 +30,7 @@ export function hashFile(path: string): FileDigest {
     }
     const after = fs.fstatSync(fd);
     if (after.size !== opened.size || size !== opened.size || after.mtimeMs !== opened.mtimeMs) {
-      throw new Error(`file changed while it was read: ${path}`);
+      throw new Error(`el archivo cambió mientras se leía: ${path}`);
     }
   } finally {
     fs.closeSync(fd);

@@ -94,7 +94,7 @@ export function zoneHouse(opts: { script?: string | null; reply?: Reply; houseTi
   /** The morning zone task ids on a girl's list today. */
   const zones = async (name: string): Promise<string[]> => {
     const today = await (await call(name, '/api/m/tasks/today')).json() as { items: { id: string; name: string; part: string }[] };
-    return [...new Set(today.items.filter(i => / zone$/i.test(i.name) && i.part === 'morning').map(i => i.id))];
+    return [...new Set(today.items.filter(i => /(?:zone|zona)$/i.test(i.name) && i.part === 'morning').map(i => i.id))];
   };
   const check = async (name: string, task_id: string, done = true) => {
     const res = await call(name, '/api/m/tasks/marks', 'POST', { task_id, part: 'morning', done });

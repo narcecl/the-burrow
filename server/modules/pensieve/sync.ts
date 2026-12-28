@@ -109,7 +109,7 @@ function recordFailure(db: DB, kind: SyncRow['kind'], message: string, at: numbe
 }
 
 function failureText(error: unknown): string {
-  return error instanceof ImmichError ? error.message : 'Pensieve could not read Immich';
+  return error instanceof ImmichError ? error.message : 'El Pensadero no pudo leer Immich';
 }
 
 /** `2016-02-29` exists; `2017-02-29` does not, and that year simply has no such day. */

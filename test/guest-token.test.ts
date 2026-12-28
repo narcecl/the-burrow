@@ -77,7 +77,7 @@ describe('guest-bound agent tokens', () => {
       const refused = await mint(`bad ${label}`, [...PAT_SCOPES, scope]);
       expect(`${label} → ${refused.status}`).toBe(`${label} → 400`);
       expect(((await refused.json()) as { message: string }).message).toBe(
-        `a guest's token carries only that guest's own rooms, and ${scope} is not one`,
+        `el token de un invitado solo puede llevar sus propias salas, y ${scope} no es una`,
       );
     }
     expect(

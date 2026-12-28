@@ -38,7 +38,7 @@ describe('the grant must be exactly calendar.events (ISC-67)', () => {
       expect(() => assertWallScope(bad), String(bad)).toThrow(WallRefusal);
     }
     // The two read keys keep their own exact check, which refuses the wall's scope.
-    expect(() => assertReadOnlyScope(WALL_SCOPE)).toThrow(/can WRITE/);
+    expect(() => assertReadOnlyScope(WALL_SCOPE)).toThrow(/puede ESCRIBIR/);
   });
 
   test('a wider grant on the wall key switches adding off before the access proof, and leaves reading alone', async () => {
@@ -98,15 +98,15 @@ describe('the access proof (plan v3 section 3, with the lead\'s correction)', ()
 
 describe('where the wall may send (ISC-66, ISC-143)', () => {
   const destinationCases: [string, () => void, RegExp][] = [
-    ['the alias primary', () => { process.env.BURROW_CAL_FAMILY_CALENDAR_ID = 'Primary'; }, /never "primary"/],
-    ['the wall account\'s own calendar', () => { process.env.BURROW_CAL_FAMILY_CALENDAR_ID = WALL_ACCOUNT.toUpperCase(); }, /wall account's own/],
+    ['the alias primary', () => { process.env.BURROW_CAL_FAMILY_CALENDAR_ID = 'Primary'; }, /nunca "primary"/],
+    ['the wall account\'s own calendar', () => { process.env.BURROW_CAL_FAMILY_CALENDAR_ID = WALL_ACCOUNT.toUpperCase(); }, /propia cuenta de la pared/],
     ['the explicit work id, in other case', () => {
       process.env.BURROW_CAL_WORK_CALENDAR_ID = 'FAMILY-CAL@group.calendar.google.com';
-    }, /work calendar/],
+    }, /calendario de trabajo/],
     ['a work feed not yet resolved', () => {
       process.env.BURROW_CAL_WORK_REFRESH_TOKEN = 'work-refresh';
-    }, /cannot yet tell/],
-    ['no family id', () => { delete process.env.BURROW_CAL_FAMILY_CALENDAR_ID; }, /not set/],
+    }, /aún no se puede distinguir/],
+    ['no family id', () => { delete process.env.BURROW_CAL_FAMILY_CALENDAR_ID; }, /no está definido/],
   ];
   for (const [name, set, words] of destinationCases) {
     test(`refused before any request: ${name}`, async () => {
@@ -125,7 +125,7 @@ describe('where the wall may send (ISC-66, ISC-143)', () => {
     configureWall();
     process.env.BURROW_CAL_WORK_REFRESH_TOKEN = 'work-refresh';
     h.app.db.query("UPDATE calendar_feeds SET account_email = ? WHERE id = 'work'").run('Family-Cal@Group.Calendar.Google.com');
-    expect((await refusal(wallToken(h.app.db))).message).toMatch(/work calendar/);
+    expect((await refusal(wallToken(h.app.db))).message).toMatch(/calendario de trabajo/);
     expect(h.google.calls).toEqual([]);
     // A learned work address that is another calendar lets the wall through.
     h.app.db.query("UPDATE calendar_feeds SET account_email = ? WHERE id = 'work'").run(WORK_ACCOUNT);
@@ -139,10 +139,10 @@ describe('where the wall may send (ISC-66, ISC-143)', () => {
     const token = await wallToken(h.app.db);
     const before = h.google.calls.length;
     for (const id of ['phoneevent123', `${wallIdFor('sheet-key-00000001')}/../x`, `${wallIdFor('sheet-key-00000001')}?alt=x`]) {
-      expect((await refusal(getWallEvent(h.app.db, token, id))).message).toMatch(/outside what the wall may send/);
+      expect((await refusal(getWallEvent(h.app.db, token, id))).message).toMatch(/fuera de lo que la pared puede enviar/);
       // H2: a change or a removal of another shape of id is refused the same way, before any request.
-      expect((await refusal(patchWallEvent(h.app.db, token, id, {}, '"1"', () => {}))).message).toMatch(/outside what the wall may send/);
-      expect((await refusal(deleteWallEvent(h.app.db, token, id, '"1"', () => {}))).message).toMatch(/outside what the wall may send/);
+      expect((await refusal(patchWallEvent(h.app.db, token, id, {}, '"1"', () => {}))).message).toMatch(/fuera de lo que la pared puede enviar/);
+      expect((await refusal(deleteWallEvent(h.app.db, token, id, '"1"', () => {}))).message).toMatch(/fuera de lo que la pared puede enviar/);
     }
     expect(h.google.calls.length).toBe(before);
   });

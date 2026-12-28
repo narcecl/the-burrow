@@ -42,7 +42,7 @@ describe('zone', () => {
     expect(rule('.tasks-wall-hosted .zw-end > .zw-roll')).toContain('grid-area: 1 / 2 / -1 / 3;');
   });
 
-  test('zone: on the wall\'s 740 px track only the first and last marks carry words, so "5" never runs into "1 · last call"', () => {
+  test('zone: on the wall\'s 740 px track only the first and last marks carry words, so "5" never runs into "1 · último aviso"', () => {
     // A middle mark is a flag between two flags; its tick stays, its words go.
     expect(rule('.tasks-wall-hosted .zw-flag + .zw-flag:has(+ .zw-flag) > span')).toContain('display: none;');
     // The selector leans on the track's order: the rail, then every flag in time order, then the two times.
@@ -52,8 +52,8 @@ describe('zone', () => {
       expect(html).toMatch(/^<div class="zw-track"[^>]*><div class="zw-rail">.*?<\/div><\/div>(<div class="zw-flag[^"]*"[^>]*><i><\/i><span>[^<]*<\/span><\/div>)+<span class="zw-starts">/);
       return [...html.matchAll(/<div class="zw-flag[^"]*"[^>]*><i><\/i><span>([^<]*)<\/span><\/div>/g)].map(m => m[1]);
     };
-    expect(flags(30)).toEqual(['15 left · halftime', '5', '1 · last call']);
-    expect(flags(120)).toEqual(['60 left · halftime', '15 left', '5', '1 · last call']);
+    expect(flags(30)).toEqual(['15 restantes · mitad', '5', '1 · último aviso']);
+    expect(flags(120)).toEqual(['60 restantes · mitad', '15 restantes', '5', '1 · último aviso']);
   });
 });
 
@@ -114,15 +114,15 @@ describe('zone without tasks', () => {
 
   test('zone without tasks: a running session the wall\'s reader holds shows its countdown and scoreboard with no tasks block', () => {
     const html = familyWith(RUNNING);
-    expect(html).toContain('aria-label="Zone mode"');
-    expect(html).not.toContain('No task lists are on the wall today.');
+    expect(html).toContain('aria-label="Modo Zona"');
+    expect(html).not.toContain('No hay listas de tareas en la pared hoy.');
     // A parent's PIN opens on a girl's list, which needs the board: the foot says it is waiting.
-    expect(html).toContain('Parent PINs open once the Tasks board answers.');
+    expect(html).toContain('Los PIN de progenitores se abren cuando responda el tablero de tareas.');
   });
 
   test('zone without tasks: with no session, FAMILY still says no task lists are on the wall', () => {
     const html = familyWith(IDLE);
-    expect(html).toContain('No task lists are on the wall today.');
+    expect(html).toContain('No hay listas de tareas en la pared hoy.');
     expect(html).not.toContain('aria-label="Zone mode"');
   });
 });
@@ -133,7 +133,7 @@ describe('empty', () => {
   test('empty: FAMILY\'s Tasks page with no task lists says so in words', () => {
     const panel = { today: '2026-11-22T15:00:00.000Z', season: { name: 'base' }, blocks: { tasks: EMPTY } } as unknown as WallPanel;
     const html = renderToStaticMarkup(createElement(WallViewHost, { view: 'family', panel, reload: async () => {}, onHome: () => {}, focusPerson: null }));
-    expect(html).toContain('No task lists today.');
+    expect(html).toContain('Sin listas de tareas hoy.');
   });
 
   test('empty: a board with lists draws no empty line', () => {
@@ -169,9 +169,9 @@ describe('streak', () => {
 
   test('streak: one day reads "1 day", more read "days"', () => {
     const one = renderToStaticMarkup(createElement(TaskStreak, { item: habit(1) }));
-    expect(one).toContain('<b>1</b><span>day</span>');
+    expect(one).toContain('<b>1</b><span>día</span>');
     expect(one).not.toContain('days');
-    expect(renderToStaticMarkup(createElement(TaskStreak, { item: habit(3) }))).toContain('<b>3</b><span>days</span>');
+    expect(renderToStaticMarkup(createElement(TaskStreak, { item: habit(3) }))).toContain('<b>3</b><span>días</span>');
   });
 });
 
@@ -189,8 +189,8 @@ describe('ISC-4 behind FAMILY: every control in the hosted Tasks board is a fing
       session: { token: 'wall-1', parent: true, user: 'u-sam' }, person: { id: 'u-alma', name: 'Alma', glyph: '🦊' },
       request: (async () => ({})) as never, left: 60, onClose: () => {}, onEdit: () => {}, onZoneStart: () => {}, paged: true,
     }));
-    expect(html).toContain('>Change family lists</button>');
-    expect(html).toContain('>Start zone mode</button>');
+    expect(html).toContain('>Cambiar listas de la familia</button>');
+    expect(html).toContain('>Iniciar modo zona</button>');
   });
 
   test('controls: her two weeks, a finger\'s width a day, widen the editor\'s column so no day is drawn off its card', () => {

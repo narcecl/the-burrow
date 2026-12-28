@@ -295,7 +295,7 @@ describe('the wall panel and the home screen gain a block, and nothing else move
       const body = await app
         .fetch(new Request('http://burrow.local/api/home', { headers: { cookie } }))
         .then((res) => res.json());
-      assertFamilyShape(body.widgets.calendar.feeds as Feed[], alex, 'Daddy');
+      assertFamilyShape(body.widgets.calendar.feeds as Feed[], alex, 'Papi');
 
       app.db.close();
     });
@@ -315,7 +315,7 @@ describe('the wall panel and the home screen gain a block, and nothing else move
           .fetch(new Request(`http://burrow.local${path}`, { headers: { cookie } }))
           .then((res) => res.json());
         expect({ path, feeds: (body.feeds as Feed[]).length }).toEqual({ path, feeds: 2 });
-        assertFamilyShape(body.feeds as Feed[], alex, 'Daddy');
+        assertFamilyShape(body.feeds as Feed[], alex, 'Papi');
       }
 
       app.db.close();

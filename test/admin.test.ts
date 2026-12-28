@@ -199,7 +199,7 @@ describe("the Keeper's Desk — people and lockouts", () => {
     });
     expect(short.status).toBe(400);
     expect((await json<{ message: string }>(short)).message).toBe(
-      'a password needs at least 8 characters',
+      'la contraseña necesita al menos 8 caracteres',
     );
 
     const reset = await adminCall(app, alex, `/people/${userId('Nora')}/secret`, {
@@ -643,7 +643,7 @@ describe("the Keeper's Desk — people and lockouts", () => {
     });
     expect(last.status).toBe(400);
     expect((await json<{ message: string }>(last)).message).toBe(
-      'that would leave nobody holding the keys — make someone else a keeper first',
+      'eso dejaría sin Guardián — primero haz a alguien más Guardián',
     );
     expect(
       app.db.query<{ role: string }, [string]>('SELECT role FROM users WHERE id = ?').get(
@@ -828,11 +828,11 @@ describe("the Keeper's Desk — sessions, audit, and agent keys", () => {
     // by itself open a lane through a grown-up gate. It is added here from that
     // exported const rather than restated, so the two can never drift apart.
     const derived = [
-      { scope: 'core:read', label: 'The Burrow (core) — read' },
-      { scope: 'core:write', label: 'The Burrow (core) — write' },
+      { scope: 'core:read', label: 'La Madriguera (núcleo) — leer' },
+      { scope: 'core:write', label: 'La Madriguera (núcleo) — escribir' },
       ...MODULES.flatMap((module) => [
-        { scope: `${module.id}:read`, label: `${module.title} — read` },
-        { scope: `${module.id}:write`, label: `${module.title} — write` },
+        { scope: `${module.id}:read`, label: `${module.title} — lectura` },
+        { scope: `${module.id}:write`, label: `${module.title} — escritura` },
       ]),
     ];
     const expected = [
@@ -866,7 +866,7 @@ describe("the Keeper's Desk — sessions, audit, and agent keys", () => {
     }
     expect(scopes.some(({ scope }) => scope === '*' || scope === 'admin')).toBe(false);
     expect(scopes.find(({ scope }) => scope === 'owlery:read')?.label).toBe(
-      'The Owlery — read',
+      'El Búho — lectura',
     );
     expect(scopes.find(({ scope }) => scope === 'owlery:read')?.label).not.toContain(
       'owlery',
@@ -929,7 +929,7 @@ describe("the Keeper's Desk — sessions, audit, and agent keys", () => {
         });
         expect(response.status).toBe(403);
         expect((await json<{ message: string }>(response)).message).toBe(
-          "the keeper's desk is for grown-ups",
+          "el escritorio del guardián es para mayores",
         );
       }
     }

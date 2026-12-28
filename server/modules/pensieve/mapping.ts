@@ -66,9 +66,9 @@ export function setMapping(db: DB, personId: string, userId: string | null, immi
  */
 export function requireParent(ctx: Ctx): string {
   const id = keeperPerson(ctx.db, ctx.actor);
-  if (ctx.actor.kind === 'agent' && !ctx.actor.scopes.includes('pensieve:keeper')) throw forbidden('that one is for grown-ups');
+  if (ctx.actor.kind === 'agent' && !ctx.actor.scopes.includes('pensieve:keeper')) throw forbidden('eso es para adultos');
   const person = getUser(ctx.db, id);
-  if (!person || person.disabled_at || person.role !== 'admin') throw forbidden('that one is for grown-ups');
+  if (!person || person.disabled_at || person.role !== 'admin') throw forbidden('eso es para adultos');
   return id;
 }
 
@@ -76,12 +76,12 @@ export function requireParent(ctx: Ctx): string {
 
 const PATH = 'pensieve/people.md';
 const HEAD = [
-  '# Pensieve: who is who in the photos',
+  '# El Pensadero: quién es quién en las fotos',
   '',
-  'Every photo and video lives in the house Immich. The Burrow keeps only this',
-  'list, which says which person Immich recognises is which person in the family.',
+  'Cada foto y video vive en el Immich de la casa. La Madriguera solo guarda esta',
+  'lista, que dice qué persona reconoce Immich es qué persona en la familia.',
   '',
-  '| Immich person | Name in Immich | Burrow person |',
+  '| Persona Immich | Nombre en Immich | Persona de la Madriguera |',
   '| --- | --- | --- |',
 ];
 
@@ -129,23 +129,23 @@ export function restoreMapping(db: DB, files: readonly ExportFile[], people: Res
   completeFolder('pensieve', folderEntries(files, 'pensieve'), ['people.md']);
   const text = fileText(files, PATH)!;
   const lines = text.split('\n');
-  if (lines.at(-1) !== '') throw new Error(`${PATH} must end with a newline`);
+  if (lines.at(-1) !== '') throw new Error(`${PATH} debe terminar con un salto de línea`);
   lines.pop();
-  if (lines.length < HEAD.length || HEAD.some((line, i) => lines[i] !== line)) throw new Error(`${PATH} is not a Pensieve people list`);
+  if (lines.length < HEAD.length || HEAD.some((line, i) => lines[i] !== line)) throw new Error(`${PATH} no es una lista de personas del Pensadero`);
   const seen = new Set<string>();
   const rows: MappingRow[] = [];
   for (const [index, line] of lines.slice(HEAD.length).entries()) {
     const row = cells(line);
-    const where = `${PATH} row ${index + 1}`;
-    if (!row || row.length !== 3) throw new Error(`${where} is malformed`);
+    const where = `${PATH}, fila ${index + 1},`;
+    if (!row || row.length !== 3) throw new Error(`${where} está mal formada`);
     const [rawId, name, who] = row as [string, string, string];
     const personId = uuid(rawId);
-    if (!personId || personId !== rawId) throw new Error(`${where} names no Immich person`);
-    if (seen.has(personId)) throw new Error(`${where} repeats an Immich person`);
+    if (!personId || personId !== rawId) throw new Error(`${where} no nombra a ninguna persona de Immich`);
+    if (seen.has(personId)) throw new Error(`${where} repite a una persona de Immich`);
     seen.add(personId);
-    if (!name.trim()) throw new Error(`${where} has no Immich name`);
+    if (!name.trim()) throw new Error(`${where} no tiene nombre de Immich`);
     const userId = people.byUsername(who) ?? people.byName(who) ?? undefined;
-    if (!userId) throw new Error(`${where} names an unknown person`);
+    if (!userId) throw new Error(`${where} nombra a una persona desconocida`);
     rows.push({ person_id: personId, user_id: userId, immich_name: name });
   }
   db.transaction(() => {

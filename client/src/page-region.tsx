@@ -501,9 +501,9 @@ export function PageMark(props: { readonly visit: VisitId }): null {
 
 function sinceWords(since: number): string {
   try {
-    return new Date(since).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    return new Date(since).toLocaleTimeString('es', { hour: 'numeric', minute: '2-digit' });
   } catch {
-    return 'a little while ago';
+    return 'hace un momento';
   }
 }
 
@@ -516,8 +516,8 @@ export function EarlierCopyLine(): JSX.Element | null {
   return (
     <p className="earlier-copy" role="status">
       {copy.why === 'failed'
-        ? `The Burrow can't be reached right now. This is an earlier copy from ${when}.`
-        : `Still checking with the Burrow. This is an earlier copy from ${when}.`}
+        ? `La Madriguera no se puede contactar ahora. Esta es una copia anterior de ${when}.`
+        : `Todavía consultando con La Madriguera. Esta es una copia anterior de ${when}.`}
     </p>
   );
 }

@@ -21,7 +21,7 @@ import '../calendar-today.css';
  */
 
 /** A clock the family reads: 9:40 AM, in the browser's own timezone. */
-const CLOCK = new Intl.DateTimeFormat('en-US', {
+const CLOCK = new Intl.DateTimeFormat('es', {
   hour: 'numeric',
   minute: '2-digit',
 });
@@ -60,16 +60,16 @@ export function calendarSyncLine(
   view: { synced_at: string | null; stale: boolean },
   now: Date = new Date(),
 ): string {
-  if (!view.synced_at) return 'never synced';
+  if (!view.synced_at) return 'nunca se ha sincronizado';
   const at = new Date(view.synced_at);
-  if (Number.isNaN(at.getTime())) return 'never synced';
-  if (view.stale) return `last checked ${CLOCK.format(at)}`;
+  if (Number.isNaN(at.getTime())) return 'nunca se ha sincronizado';
+  if (view.stale) return `última revisión ${CLOCK.format(at)}`;
   const minutes = Math.max(
     0,
     Math.floor((now.getTime() - at.getTime()) / 60_000),
   );
-  if (minutes < 1) return 'synced just now';
-  return `synced ${minutes} min ago`;
+  if (minutes < 1) return 'sincronizado ahora mismo';
+  return `sincronizado hace ${minutes} min`;
 }
 
 /** The work feed's label, verbatim from the server, or nothing at all. */
@@ -113,7 +113,7 @@ function CalendarEventLine({
 }) {
   // A timed event that arrived without a clock label gets no clock: calling it
   // "all day" would be a claim about the day nobody made.
-  const when = event.all_day ? 'all day' : event.start_label;
+  const when = event.all_day ? 'todo el día' : event.start_label;
   const label = event.feed === 'work' ? calendarFeedLabel(feeds, 'work') : null;
   return (
     <span
@@ -146,7 +146,7 @@ export function CalendarDayBody({
   if (!calendarIsConnected(view.feeds)) {
     return (
       <span className={`cal-quiet cal-quiet-${surface}`} data-cal-state="not_connected">
-        The Calendar isn&apos;t connected yet
+        El Calendario aún no está conectado
       </span>
     );
   }
@@ -167,7 +167,7 @@ export function CalendarDayBody({
         </span>
       ) : (
         <span className={`cal-empty cal-empty-${surface}`}>
-          Nothing on the calendar today
+          No hay nada en el calendario hoy
         </span>
       )}
       <span className={`cal-sync cal-sync-${surface}`} data-cal-stale={view.stale ? 'true' : 'false'}>
@@ -191,8 +191,8 @@ export function CalendarPanelSection({
 }) {
   if (!block) return null;
   return (
-    <section className="cal-panel" aria-label="The Calendar">
-      <p className="label">Today</p>
+    <section className="cal-panel" aria-label="El Calendario">
+      <p className="label">Hoy</p>
       <CalendarDayBody view={block} surface="ground" now={now} />
     </section>
   );

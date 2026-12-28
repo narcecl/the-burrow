@@ -196,7 +196,7 @@ describe('grocery kitchen panel lane', () => {
     expect(familyState.items).toEqual([
       expect.objectContaining({
         id: first.id,
-        added_by_name: 'the house',
+        added_by_name: 'la casa',
         requesters: [],
       }),
     ]);
@@ -309,7 +309,7 @@ describe('grocery kitchen panel lane', () => {
       onSubmit: () => undefined,
     }));
     expect(html.length).toBeGreaterThan(0);
-    expect(html).toContain('Groceries · 2 needed');
+    expect(html).toContain('Compras · 2 por comprar');
     expect(html).toContain('Tea');
     expect(html).toContain('Milk');
     expect(html).toContain('2 gallons');
@@ -318,7 +318,7 @@ describe('grocery kitchen panel lane', () => {
     expect(html).not.toContain('<button');
     expect(html).not.toContain('grocery-check');
     expect(html).not.toContain('data-grocery-done');
-    expect(html).toContain('press Enter');
+    expect(html).toContain('presiona Enter');
 
     const empty = renderToStaticMarkup(createElement(GroceryPanelSection, {
       block: { needs: 0 },
@@ -330,7 +330,7 @@ describe('grocery kitchen panel lane', () => {
       onDraftChange: () => undefined,
       onSubmit: () => undefined,
     }));
-    expect(empty).toContain('Nothing is needed right now.');
+    expect(empty).toContain('No hace falta nada ahora mismo.');
   });
 
   test('an initial grocery load failure replaces the pending copy with one truthful error', () => {
@@ -476,7 +476,7 @@ describe('grocery kitchen panel lane', () => {
     await flush();
     reads[2]!.reject(new Error('offline'));
     await second;
-    expect(problem).toBe('The item was added, but refreshing the grocery list failed.');
+    expect(problem).toBe('El artículo se agregó, pero falló la actualización de la lista de compras.');
   });
 
   test('THE DAY: the kiosk shows the list with no field; another screen gets the old add box', () => {
@@ -514,7 +514,7 @@ describe('grocery kitchen panel lane', () => {
 
     expect(events).toEqual(['add:Lemons', 'clear', 'focus', 'refresh']);
     expect(problems).toEqual([
-      'The item was added, but refreshing the grocery list failed.',
+      'El artículo se agregó, pero falló la actualización de la lista de compras.',
     ]);
 
     const html = renderToStaticMarkup(createElement(GroceryPanelSection, {
@@ -527,8 +527,8 @@ describe('grocery kitchen panel lane', () => {
       onDraftChange: () => undefined,
       onSubmit: () => undefined,
     }));
-    expect(html).toContain('The item was added');
-    expect(html).toContain('refreshing the grocery list failed');
+    expect(html).toContain('El artículo se agregó');
+    expect(html).toContain('falló la actualización de la lista de compras');
     expect(html).not.toContain('Looking at the grocery list…');
 
     const panelSource = readFileSync(

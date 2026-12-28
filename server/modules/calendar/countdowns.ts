@@ -66,9 +66,9 @@ export const NAME_MAX = 40;
 
 /** The time left in words (ISC-37). */
 export function countdownWords(daysLeft: number): string {
-  if (daysLeft <= 0) return 'Today!';
-  if (daysLeft === 1) return 'Tomorrow';
-  return `${daysLeft} days`;
+  if (daysLeft <= 0) return '¡Hoy!';
+  if (daysLeft === 1) return 'Mañana';
+  return `${daysLeft} días`;
 }
 
 /** Whole house days from `today` to `date`, both YYYY-MM-DD: 0 is today (ISC-39). */
@@ -91,7 +91,7 @@ export function isBirthdayTitle(title: string): boolean {
   return BIRTHDAY_WORD.test(title);
 }
 
-const birthdayOf = (name: string) => `${name}'s birthday`;
+const birthdayOf = (name: string) => `Cumpleaños de ${name}`;
 
 const NUMBER_WORDS = [
   'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen',
@@ -116,7 +116,7 @@ const AGE_TOKEN = new RegExp(
  */
 export function withoutAge(title: string): string {
   const out = squash(title.replace(AGE_TOKEN, ' ').replace(/\(\s*\)/g, ' ').replace(/\s+([,.!?:;'’])/g, '$1'));
-  return out.replace(/^[\s,.:;!?-]+|[\s,:;-]+$/g, '') || 'A birthday';
+  return out.replace(/^[\s,.:;!?-]+|[\s,:;-]+$/g, '') || 'Un cumpleaños';
 }
 
 /** No emoji on the wall: the Pi has no font to draw one. */
@@ -124,12 +124,12 @@ const PICTOGRAPH = /\p{Extended_Pictographic}/u;
 
 /** A name a parent typed or Pat heard: one line, trimmed, 1 to 40 letters, no emoji. Throws a 400 saying which rule it broke. */
 export function cleanName(raw: unknown): string {
-  if (typeof raw !== 'string') throw badRequest('Send a name for the countdown.');
-  if (hasLineBreak(raw)) throw badRequest('A countdown name is one line.');
+  if (typeof raw !== 'string') throw badRequest('Envía un nombre para la cuenta regresiva.');
+  if (hasLineBreak(raw)) throw badRequest('El nombre de una cuenta regresiva es una sola línea.');
   const name = squash(raw);
-  if (!name) throw badRequest('Send a name for the countdown.');
-  if (name.length > NAME_MAX) throw badRequest(`A countdown name is at most ${NAME_MAX} letters.`);
-  if (PICTOGRAPH.test(name)) throw badRequest('A countdown name is words only: the wall cannot draw pictures in it.');
+  if (!name) throw badRequest('Envía un nombre para la cuenta regresiva.');
+  if (name.length > NAME_MAX) throw badRequest(`El nombre de una cuenta regresiva tiene como máximo ${NAME_MAX} letras.`);
+  if (PICTOGRAPH.test(name)) throw badRequest('El nombre de una cuenta regresiva es solo palabras: la pared no puede dibujar imágenes.');
   return name;
 }
 
@@ -207,7 +207,7 @@ function autoItems(db: DB, today: string, people: readonly Member[]): Item[] {
     out.push({ id, label, date, source, person, added_by: null, via: null, event: null });
   };
   const christmas = nextYearly(today, '12-25');
-  auto('christmas', christmasId(christmas), 'Christmas', christmas, null);
+  auto('christmas', christmasId(christmas), 'Navidad', christmas, null);
   for (const member of people) {
     if (!member.birthday || !isDay(member.birthday)) continue;
     const date = nextYearly(today, member.birthday.slice(5));
@@ -245,7 +245,7 @@ function eventById(db: DB, id: string) {
 
 /** How an event reads on a countdown: a family member's birthday by their name, any other birthday with no age, else its title. */
 function eventLabel(title: string, people: readonly Member[]): string {
-  if (!isBirthdayTitle(title)) return squash(title) || 'An event';
+  if (!isBirthdayTitle(title)) return squash(title) || 'Un evento';
   const named = peopleInTitle(title, people)[0];
   const member = named ? people.find((entry) => entry.id === named) : undefined;
   return member ? birthdayOf(member.name) : withoutAge(title);
@@ -258,7 +258,7 @@ function addedItems(db: DB, today: string, people: readonly Member[]): Item[] {
     return [
       {
         id: 'demo-cd-roadtrip',
-        label: 'Summer Road Trip',
+        label: 'Viaje de verano',
         date: shiftDay(today, 14),
         source: 'date',
         person: null,
@@ -392,8 +392,8 @@ function prune(db: DB, today: string): void {
 /** A day a countdown may count to: today up to MAX_DAYS_AHEAD days ahead. */
 function comingDay(raw: unknown, today: string, field = 'day'): string {
   const day = validDay(raw, field);
-  if (day < today) throw badRequest('That day has gone by.');
-  if (daysLeft(today, day) > MAX_DAYS_AHEAD) throw badRequest(`Pick a day within ${MAX_DAYS_AHEAD} days.`);
+  if (day < today) throw badRequest('Ese día ya pasó.');
+  if (daysLeft(today, day) > MAX_DAYS_AHEAD) throw badRequest(`Elige un día dentro de ${MAX_DAYS_AHEAD} días.`);
   return day;
 }
 
@@ -428,11 +428,11 @@ function objectBody(raw: unknown, keys: string[][], message: string): Record<str
 
 /** A coming event in the mirror, by its id, and the first of its days still to come. */
 function comingEvent(db: DB, raw: unknown, today: string): { id: string; day: string } {
-  if (typeof raw !== 'string') throw badRequest('Send the event to count down to.');
+  if (typeof raw !== 'string') throw badRequest('Envía el evento al que hacer la cuenta regresiva.');
   const event = eventById(db, raw);
   const day = event?.days.find((d) => d >= today);
-  if (!event || !day) throw notFound('That event is not coming on the calendar.');
-  if (daysLeft(today, day) > MAX_DAYS_AHEAD) throw badRequest(`Pick an event within ${MAX_DAYS_AHEAD} days.`);
+  if (!event || !day) throw notFound('Ese evento no está próximo en el calendario.');
+  if (daysLeft(today, day) > MAX_DAYS_AHEAD) throw badRequest(`Elige un evento dentro de ${MAX_DAYS_AHEAD} días.`);
   return { id: event.id, day };
 }
 
@@ -440,7 +440,7 @@ function comingEvent(db: DB, raw: unknown, today: string): { id: string; day: st
 function autoTarget(db: DB, id: string, at: number): Item {
   const today = houseDay(at);
   const item = autoItems(db, today, family(db, at)).find((entry) => entry.id === id);
-  if (!item) throw notFound('No countdown that comes by itself has that id.');
+  if (!item) throw notFound('Ninguna cuenta regresiva automática tiene ese id.');
   return item;
 }
 
@@ -464,8 +464,8 @@ function means(said: string, title: string): boolean {
 
 /** What Pat says back: what she counts down to and the time left. Never stored. */
 export function saidBack(label: string, left: number, added: boolean): string {
-  const when = left <= 0 ? "it's today!" : left === 1 ? "it's tomorrow." : `${left} days to go.`;
-  return `${added ? 'Counting down to' : 'Already counting down to'} ${label}, ${when}`;
+  const when = left <= 0 ? '¡es hoy!' : left === 1 ? 'es mañana.' : `faltan ${left} días.`;
+  return `${added ? 'Cuenta regresiva para' : 'Ya hay cuenta regresiva para'} ${label}, ${when}`;
 }
 
 function exact(said: string, title: string): boolean {
@@ -498,15 +498,16 @@ function voicePlan(db: DB, name: string, day: unknown, at: number): { write: Wha
   const partialEvent = upcoming.find(({ event }) => means(name, event.title));
   if (partialEvent) return { write: { event: partialEvent.event.id, day: partialEvent.first } };
 
-  if (plain(name) === 'christmas' || plain(name) === 'christmas day') return { write: { name: 'Christmas', day: nextYearly(today, '12-25') } };
-  throw new HttpError(404, `I couldn't find ${name} on the calendar. Say the day too, or add it on a phone.`, 'not_found');
+  const said = plain(name);
+  if (said === 'christmas' || said === 'christmas day' || said === 'navidad') return { write: { name: 'Navidad', day: nextYearly(today, '12-25') } };
+  throw new HttpError(404, `No encontré ${name} en el calendario. Di también el día o agrégalo en un teléfono.`, 'not_found');
 }
 
 /** Pat's answer: look up by exact id before label+date deduplication, and build the words she says back. */
 function voiceAnswer(db: DB, id: string, added: boolean, name: string, at: number) {
   const { today, items } = rawItems(db, at);
   const found = items.find((item) => item.id === id);
-  if (!found) throw notFound(`I couldn't find ${name} coming up.`);
+  if (!found) throw notFound(`No encontré ${name} en lo que viene.`);
   const countdown = toCountdown(found, today);
   return { countdown, added, said: saidBack(countdown.label, countdown.days_left, added) };
 }
@@ -521,7 +522,7 @@ export const ROUTES: Route[] = [
     handler: async (ctx) => {
       const parent = keeperPerson(ctx.db, ctx.actor);
       const today = houseDay(Date.now());
-      const body = objectBody(await ctx.body<unknown>(), [['event'], ['name', 'day']], 'Send { event } for something on the calendar, or { name, day }.');
+      const body = objectBody(await ctx.body<unknown>(), [['event'], ['name', 'day']], 'Envía { event } para algo del calendario, o { name, day }.');
       const what = body.event !== undefined
         ? (({ id, day }) => ({ event: id, day }))(comingEvent(ctx.db, body.event, today))
         : { name: cleanName(body.name), day: comingDay(body.day, today) };
@@ -538,7 +539,7 @@ export const ROUTES: Route[] = [
       const parent = keeperPerson(ctx.db, ctx.actor);
       ctx.db.transaction(() => {
         const gone = ctx.db.query('DELETE FROM calendar_countdowns WHERE id = ?').run(ctx.params.id ?? '').changes;
-        if (!gone) throw notFound('No countdown a parent or Pat added has that id.');
+        if (!gone) throw notFound('Ninguna cuenta regresiva agregada por un progenitor o Pat tiene ese id.');
         audit(ctx.db, ctx.actor, 'calendar.countdown.remove', ctx.params.id ?? null, {});
       }).immediate();
       return countdownsPage(ctx.db, parent);
@@ -580,7 +581,7 @@ export const ROUTES: Route[] = [
     handler: async (ctx) => {
       const by = patDoor(ctx);
       const at = Date.now();
-      const body = objectBody(await ctx.body<unknown>(), [['name'], ['name', 'day']], 'Send { name } and, when a day was said, { day }.');
+      const body = objectBody(await ctx.body<unknown>(), [['name'], ['name', 'day']], 'Envía { name } y, cuando se dijo un día, { day }.');
       const name = cleanName(body.name);
       const plan = voicePlan(ctx.db, name, body.day, at);
       if (!('write' in plan)) return voiceAnswer(ctx.db, plan.id, false, name, at);
@@ -636,61 +637,61 @@ export function restoreCountdowns(db: DB, files: readonly ExportFile[], people: 
   try {
     parsed = JSON.parse(content);
   } catch {
-    throw new Error(`${FILE} must contain valid JSON`);
+    throw new Error(`${FILE} debe contener JSON válido`);
   }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || !exactKeys(parsed as Record<string, unknown>, ['countdowns', 'hidden'])) {
-    throw new Error(`${FILE} must hold { countdowns, hidden }`);
+    throw new Error(`${FILE} debe contener { countdowns, hidden }`);
   }
   const { countdowns, hidden } = parsed as { countdowns: unknown; hidden: unknown };
-  if (!Array.isArray(countdowns) || !Array.isArray(hidden)) throw new Error(`${FILE} must hold two lists`);
+  if (!Array.isArray(countdowns) || !Array.isArray(hidden)) throw new Error(`${FILE} debe contener dos listas`);
   // Who added, hid or has a birthday is checked only to be someone: a parent may change a role later, and the row stays as written.
   const ids = new Set<string>();
   const events = new Set<string>();
   const rows = countdowns.map((raw, index) => {
     const where = `${FILE} countdown ${index}`;
-    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error(`${where} is malformed`);
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error(`${where} está mal formado`);
     const row = raw as Record<string, unknown>;
-    if (!exactKeys(row, ['id', 'kind', 'event', 'name', 'day', 'added_by', 'via'])) throw new Error(`${where} is malformed`);
-    if (typeof row.id !== 'string' || !/^cd_[0-9a-f]{20}$/.test(row.id) || ids.has(row.id)) throw new Error(`${where} has no id of its own`);
+    if (!exactKeys(row, ['id', 'kind', 'event', 'name', 'day', 'added_by', 'via'])) throw new Error(`${where} está mal formado`);
+    if (typeof row.id !== 'string' || !/^cd_[0-9a-f]{20}$/.test(row.id) || ids.has(row.id)) throw new Error(`${where} no tiene un id propio`);
     ids.add(row.id);
-    if (!isDay(row.day)) throw new Error(`${where} has no day`);
-    if (row.via !== 'phone' && row.via !== 'voice') throw new Error(`${where} says neither phone nor voice`);
+    if (!isDay(row.day)) throw new Error(`${where} no tiene día`);
+    if (row.via !== 'phone' && row.via !== 'voice') throw new Error(`${where} no dice ni teléfono ni voz`);
     const by = personOf(people, row.added_by);
-    if (!by) throw new Error(`${where} names no one who could have added it`);
+    if (!by) throw new Error(`${where} no nombra a nadie que pudiera haberlo agregado`);
     if (row.kind === 'event') {
-      if (row.name !== null || typeof row.event !== 'string' || !/^(?:family|work):\S+$/.test(row.event) || events.has(row.event)) throw new Error(`${where} names no event`);
+      if (row.name !== null || typeof row.event !== 'string' || !/^(?:family|work):\S+$/.test(row.event) || events.has(row.event)) throw new Error(`${where} no nombra ningún evento`);
       events.add(row.event);
     } else if (row.kind === 'date') {
       let name: string;
       try {
         name = cleanName(row.name);
       } catch {
-        throw new Error(`${where} has a name no one could have typed`);
+        throw new Error(`${where} tiene un nombre que nadie pudo haber escrito`);
       }
-      if (row.event !== null || name !== row.name) throw new Error(`${where} has a name no one could have typed`);
+      if (row.event !== null || name !== row.name) throw new Error(`${where} tiene un nombre que nadie pudo haber escrito`);
     } else {
-      throw new Error(`${where} is neither an event nor a date`);
+      throw new Error(`${where} no es ni un evento ni una fecha`);
     }
     return [row.id, row.kind, row.event, row.name, row.day, by, row.via] as const;
   });
   const keys = new Set<string>();
   const hides = hidden.map((raw, index) => {
     const where = `${FILE} hide ${index}`;
-    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error(`${where} is malformed`);
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error(`${where} está mal formado`);
     const row = raw as Record<string, unknown>;
-    if (!exactKeys(row, ['kind', 'person', 'day', 'hidden_by'])) throw new Error(`${where} is malformed`);
-    if (!isDay(row.day)) throw new Error(`${where} has no day`);
+    if (!exactKeys(row, ['kind', 'person', 'day', 'hidden_by'])) throw new Error(`${where} está mal formado`);
+    if (!isDay(row.day)) throw new Error(`${where} no tiene día`);
     const by = personOf(people, row.hidden_by);
-    if (!by) throw new Error(`${where} names no parent who hid it`);
+    if (!by) throw new Error(`${where} no nombra a ningún progenitor que lo ocultara`);
     let person: string | null = null;
     if (row.kind === 'birthday') {
       person = personOf(people, row.person) ?? null;
-      if (!person) throw new Error(`${where} names no one in the family`);
+      if (!person) throw new Error(`${where} no nombra a nadie de la familia`);
     } else if (row.kind !== 'christmas' || row.person !== null) {
-      throw new Error(`${where} hides nothing that comes by itself`);
+      throw new Error(`${where} no oculta nada que venga por sí solo`);
     }
     const key = `${row.kind}|${person ?? ''}|${row.day}`;
-    if (keys.has(key)) throw new Error(`${where} repeats a hide`);
+    if (keys.has(key)) throw new Error(`${where} repite una ocultación`);
     keys.add(key);
     return [row.kind, person, row.day, by] as const;
   });

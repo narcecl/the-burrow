@@ -1,13 +1,13 @@
 const messages = {
-  rooms: 'The rooms could not be checked. Check the house connection.',
-  browse: 'Favorites and saved playlists could not be loaded. Try again in a moment.',
-  queue: 'Up next could not be checked. Check the house connection.',
-  search: 'Spotify search could not finish. Try again after a moment.',
-  collection: 'The songs in this collection could not be loaded. Try again in a moment.',
-  command: 'Music could not finish that speaker command. Check the rooms before trying again.',
-  heart: 'Your favorite could not be saved. Try again in a moment.',
-  target: 'That room could not be selected. Check the house connection.',
-  keeper: 'Home speakers could not be loaded or saved. Try again in a moment.',
+  rooms: 'No se pudieron revisar las habitaciones. Revisa la conexión de la casa.',
+  browse: 'No se pudieron cargar los favoritos y las listas guardadas. Inténtalo de nuevo en un momento.',
+  queue: 'No se pudo revisar lo que sigue. Revisa la conexión de la casa.',
+  search: 'La búsqueda en Spotify no terminó. Inténtalo de nuevo en un momento.',
+  collection: 'No se pudieron cargar las canciones de esta colección. Inténtalo de nuevo en un momento.',
+  command: 'La música no pudo completar ese comando del altavoz. Revisa las habitaciones antes de intentar de nuevo.',
+  heart: 'No se pudo guardar tu favorito. Inténtalo de nuevo en un momento.',
+  target: 'No se pudo seleccionar esa habitación. Revisa la conexión de la casa.',
+  keeper: 'No se pudieron cargar o guardar los altavoces de la casa. Inténtalo de nuevo en un momento.',
 };
 /** Only the Music API boundary constructs these after applying its response policy. */
 export class MusicRequestError extends Error {}

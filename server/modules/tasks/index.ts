@@ -26,10 +26,10 @@ const ZONE_ACTIONS: readonly ZoneAction[] = ['start', 'stop', 'restart', 'extend
 
 function parent(ctx: Ctx): string {
   if (ctx.actor.kind === 'agent' && !ctx.actor.scopes.includes('tasks:keeper'))
-    throw forbidden('this needs the tasks:keeper scope');
+    throw forbidden('necesita el permiso tasks:keeper');
   const id = keeperPerson(ctx.db, ctx.actor), live = getUser(ctx.db, id);
   if (!live || live.disabled_at || live.role !== 'admin')
-    throw forbidden('that one is for grown-ups');
+    throw forbidden('eso es para mayores');
   return id;
 }
 /** A parent, or a parent's bound agent carrying tasks:keeper and tasks:write, can work the zone controls. */
@@ -41,7 +41,7 @@ function zoneControllable(ctx: Ctx): boolean {
 function viewer(ctx: Ctx, asked?: unknown): string {
   const id = actorPerson(ctx.actor);
   if (!id)
-    throw forbidden('a family person must be bound to this request');
+    throw forbidden('una persona de la familia debe estar vinculada a esta solicitud');
   person(ctx.db, id);
   if (asked !== undefined && asked !== null && asked !== '' && asked !== id) {
     parent(ctx);
@@ -77,7 +77,7 @@ function familyPayload(ctx: Ctx) {
   const listed = [...all.filter(p => p.role === 'member'), ...all.filter(p => p.role !== 'member' && p.items.length > 0)];
   return { day, current_part: currentPart(at), lists: listed.map(({ id, name, glyph, items }) => {
     type Item = typeof items[number];
-    const isZone = (item: Item) => / zone$/i.test(item.name);
+    const isZone = (item: Item) => /(?:zone|zona)$/i.test(item.name);
     const group = (selected: Item[]) => {
       const groups = new Map<string, { id: string; name: string; picture: string; parts: { part: Part; state: Item['state'] }[] }>();
       // listFor prioritises open/current parts; restore chronological order within a task.
@@ -128,21 +128,21 @@ function recordPayload(ctx: Ctx) {
 function markTarget(ctx: Ctx, b: Record<string, unknown>, allowPast = false) {
   const user = viewer(ctx, b.user_id), day = b.day ?? todayKey();
   if (!validTaskDay(day) || day > todayKey() || (!allowPast && day !== todayKey()) || (allowPast && day < shiftDay(todayKey(), -13)))
-    throw badRequest(allowPast ? 'choose a day in the two-week record' : 'tick today only');
+    throw badRequest(allowPast ? 'elige un día dentro de los últimos 14 días' : 'solo marca el día de hoy');
   const current = taskById(ctx.db, String(b.task_id));
-  if(current.archived_at&&!allowPast)throw badRequest('that task is archived');
-  if(!allowPast&&!assigned(current,user,day))throw badRequest('that task is not on their list today');
+  if(current.archived_at&&!allowPast)throw badRequest('esa tarea está archivada');
+  if(!allowPast&&!assigned(current,user,day))throw badRequest('esa tarea no está en su lista de hoy');
   const occurrence=occurrenceVersion(ctx.db,current,user,day,allowPast),task=occurrence?.task,part=b.part??'anytime';
   if (!task)
-    throw badRequest('that task is not on their list that day');
+    throw badRequest('esa tarea no está en su lista ese día');
   // A send-back also reaches a part that was paid Burrow Koin under an earlier shape of
   // the task, so that earn can always be taken back (ISC-149).
   const paidPart = allowPast && typeof part === 'string' && paidNet(ctx.db, task.id, user, day, part as Part) > 0;
   if (!(taskParts(task).includes(part as Part) || paidPart) || !dueFor(ctx.db, task, user, day))
-    throw badRequest('that task is not on their list today');
+    throw badRequest('esa tarea no está en su lista de hoy');
   const by = actorPerson(ctx.actor)!;
   if (b.step_id !== undefined && !task.steps.some(s => s.id === b.step_id))
-    throw badRequest('choose a task step');
+    throw badRequest('elige un paso de la tarea');
   return { task, version_seq:occurrence!.seq, user, day, part: part as Part, by };
 }
 function mark(ctx: Ctx, b: Record<string, unknown>, kind: 'mark' | 'step' | 'send_back') {
@@ -150,11 +150,11 @@ function mark(ctx: Ctx, b: Record<string, unknown>, kind: 'mark' | 'step' | 'sen
     parent(ctx);
   const { task, version_seq, user, day, part, by } = markTarget(ctx, b, kind === 'send_back');
   if (kind === 'step' && typeof b.step_id !== 'string')
-    throw badRequest('choose a task step');
+    throw badRequest('elige un paso de la tarea');
   if (kind !== 'send_back' && typeof b.done !== 'boolean')
-    throw badRequest('done must be true or false');
+    throw badRequest('listo debe ser true o false');
   if (b.note !== undefined && (typeof b.note !== 'string' || b.note.length > 240))
-    throw badRequest('keep the note under 240 characters');
+    throw badRequest('mantén la nota bajo 240 caracteres');
   const event = Number(ctx.db.query('INSERT INTO tasks_events(task_id,version_seq,user_id,day,part,kind,step_id,done,note,by_person,actor,at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)').run(task.id,version_seq, user, day, part, kind, typeof b.step_id === 'string' ? b.step_id : null, kind === 'send_back' ? 0 : Number(b.done), kind === 'send_back' && typeof b.note === 'string' ? b.note : null, by, actorRef(ctx.actor), now()).lastInsertRowid);
   // Burrow Koin rides the tick, in the same transaction (ISC-77): earned once, taken back exactly.
   settleKoin(ctx.db, { task, user, day, part, eventSeq: event, by, actor: actorRef(ctx.actor), via: koinVia(ctx) });
@@ -198,7 +198,7 @@ const routes: BurrowModule['routes'] = [
   // Her own Burrow Koin page (ISC-87): herself, or a parent asking for her; behind her PIN at the wall the proxy pins it to her list.
   { method: 'GET', path: '/koin', scope: 'tasks:read', handler: ctx => {
       const before = ctx.url.searchParams.get('before');
-      if (before !== null && !/^[1-9][0-9]{0,15}$/.test(before)) throw badRequest('before is a row number');
+      if (before !== null && !/^[1-9][0-9]{0,15}$/.test(before)) throw badRequest('before es un número de fila');
       return koinStory(ctx.db, viewer(ctx, ctx.url.searchParams.get('user')), before === null ? null : Number(before));
     } },
   { method: 'GET', path: '/family', scope: 'tasks:read', admin: true, handler: familyPayload },
@@ -217,7 +217,7 @@ const routes: BurrowModule['routes'] = [
       parent(ctx);
       const b = objectBody(await ctx.body());
       if (Object.keys(b).some(k => !['who', 'mode', 'start_person'].includes(k)))
-        throw badRequest('choose who does it');
+        throw badRequest('elige quién la hace');
       return ctx.db.transaction(() => { parent(ctx); const old = taskById(ctx.db, ctx.params.id!), task = editedTask(ctx.db, b, old); refuseAgentKoinEdit(ctx, b, old, task); saveTask(ctx.db, task); audit(ctx.db, ctx.actor, 'tasks.assign', task.id, {}); return publicTask(task); }).immediate();
     } },
   { method: 'POST', path: '/tasks/:id/archive', scope: 'tasks:write', admin: true, handler: ctx => {
@@ -236,7 +236,7 @@ const routes: BurrowModule['routes'] = [
   ...ZONE_ACTIONS.map(action => ({ method: 'POST' as const, path: `/zone-mode/${action}`, scope: 'tasks:write', admin: true, handler: async (ctx: Ctx) => {
       const by = parent(ctx), b = objectBody(await ctx.body({ optional: true }));
       if (Object.keys(b).some(k => k !== 'via'))
-        throw badRequest('the only zone mode choice is via');
+        throw badRequest('la única opción del modo zona es via');
       const caller = zoneCaller(ctx.actor, by, getUser(ctx.db, by)!.name, b.via);
       const result = zoneControl(ctx.db, action, caller);
       audit(ctx.db, ctx.actor, `tasks.zone.${action}`, result.ok ? result.session_id : null, { via: caller.via, label: caller.label, result: result.ok ? 'ok' : result.result });
@@ -249,7 +249,7 @@ const routes: BurrowModule['routes'] = [
   { method: 'POST', path: '/zone-mode/unlock', scope: 'tasks:write', admin: true, handler: async (ctx: Ctx) => {
       const by = parent(ctx), b = objectBody(await ctx.body({ optional: true }));
       if (Object.keys(b).some(k => k !== 'via'))
-        throw badRequest('the only zone mode choice is via');
+        throw badRequest('la única opción del modo zona es via');
       const caller = zoneCaller(ctx.actor, by, getUser(ctx.db, by)!.name, b.via);
       const result = zoneUnlock(ctx.db, caller);
       audit(ctx.db, ctx.actor, 'tasks.zone.unlock', result.ok ? result.session_id : null, { via: caller.via, label: caller.label, result: result.ok ? 'ok' : result.result });
@@ -262,7 +262,7 @@ const routes: BurrowModule['routes'] = [
   { method: 'POST', path: '/zone-mode/girls/:user_id/done', scope: 'tasks:write', admin: true, handler: async (ctx: Ctx) => {
       const by = parent(ctx), b = objectBody(await ctx.body({ optional: true }));
       if (Object.keys(b).some(k => k !== 'via'))
-        throw badRequest('the only zone mode choice is via');
+        throw badRequest('la única opción del modo zona es via');
       const girl = person(ctx.db, ctx.params.user_id), caller = zoneCaller(ctx.actor, by, getUser(ctx.db, by)!.name, b.via);
       const result = zoneGirlTick(ctx, girl);
       audit(ctx.db, ctx.actor, 'tasks.zone.done', result.ok ? result.session_id : null, zoneDoneMeta(caller, girl, result));
@@ -278,17 +278,17 @@ const routes: BurrowModule['routes'] = [
       const by = parent(ctx), b = objectBody(await ctx.body());
       const user = person(ctx.db, b.user_id), day = b.day;
       if (!validTaskDay(day) || day > todayKey())
-        throw badRequest('choose a due day through today');
+        throw badRequest('elige un día de vencimiento hasta hoy');
       const task = taskById(ctx.db, String(b.task_id)), version = occurrenceDefinition(ctx.db, task, user, day);
       if (!version || !dueFor(ctx.db, version, user, day))
-        throw badRequest('choose one of their due days');
+        throw badRequest('elige uno de sus días de vencimiento');
       return ctx.db.transaction(() => { parent(ctx); ctx.db.query('INSERT OR IGNORE INTO tasks_pardons(task_id,user_id,day,by_person,at) VALUES (?,?,?,?,?)').run(task.id, user, day, by, now()); audit(ctx.db, ctx.actor, 'tasks.pardon', task.id, { for: user, day }); return { ok: true }; }).immediate();
     } },
   { method: 'DELETE', path: '/pardons', scope: 'tasks:write', admin: true, handler: async (ctx) => {
       parent(ctx);
       const b = objectBody(await ctx.body()), user = person(ctx.db, b.user_id);
       if (!validTaskDay(b.day) || b.day > todayKey())
-        throw badRequest('choose a past day');
+        throw badRequest('elige un día pasado');
       return ctx.db.transaction(() => { parent(ctx); ctx.db.query('DELETE FROM tasks_pardons WHERE task_id=? AND user_id=? AND day=?').run(String(b.task_id), user, b.day as string); audit(ctx.db, ctx.actor, 'tasks.pardon.undo', String(b.task_id), { for: user, day: b.day }); return { ok: true }; }).immediate();
     } },
   { method: 'POST', path: '/people/:id/pin', scope: 'tasks:write', admin: true, handler: async (ctx) => {
@@ -304,13 +304,13 @@ const routes: BurrowModule['routes'] = [
       parent(ctx);
       const user = person(ctx.db, ctx.params.id), b = objectBody(await ctx.body());
       if (typeof b.read_aloud !== 'boolean' || Object.keys(b).length !== 1)
-        throw badRequest('set read_aloud to true or false');
+        throw badRequest('pon read_aloud en true o false');
       return ctx.db.transaction(() => { parent(ctx); ctx.db.query('INSERT INTO tasks_people(user_id,read_aloud) VALUES (?,?) ON CONFLICT(user_id) DO UPDATE SET read_aloud=excluded.read_aloud').run(user, Number(b.read_aloud)); audit(ctx.db, ctx.actor, 'tasks.preference', user, {}); return { ok: true }; }).immediate();
     } },
   { method: 'POST', path: '/tasks/:id/narration', scope: 'tasks:read', handler: async (ctx) => {
       const user = viewer(ctx, ctx.url.searchParams.get('user')), task = taskById(ctx.db, ctx.params.id!);
       if (task.archived_at || !readAloud(ctx.db, user) || !dueFor(ctx.db, task, user, todayKey()))
-        throw forbidden('read aloud is not on for this list');
+        throw forbidden('la lectura en voz alta no está activada para esta lista');
       const result = await narrateTask(ctx.db, task.id,user);
       audit(ctx.db, ctx.actor, 'tasks.narration', task.id, {});
       return result.payload;
@@ -318,7 +318,7 @@ const routes: BurrowModule['routes'] = [
   { method: 'GET', path: '/tasks/:id/audio', scope: 'tasks:read', handler: ctx => {
       const user = viewer(ctx, ctx.url.searchParams.get('user')), task = taskById(ctx.db, ctx.params.id!);
       if (task.archived_at || !readAloud(ctx.db, user) || !dueFor(ctx.db, task, user, todayKey()))
-        throw forbidden('read aloud is not on for this list');
+        throw forbidden('la lectura en voz alta no está activada para esta lista');
       return taskAudio(ctx.db, task.id,user);
     } },
 ];
@@ -346,7 +346,7 @@ async function panelApi(ctx: PanelApiCtx): Promise<Response | null> {
   if (zone && ctx.method === 'POST' && zone[1]) {
     const action = zone[1] as ZoneAction | 'unlock', wall = wallActor(ctx.db, ctx.req);
     if (!wall.parent || wall.actor.kind !== 'user' || wall.actor.user.role !== 'admin')
-      throw forbidden('a parent opens zone mode on the wall');
+      throw forbidden('un progenitor abre el modo zona en la pared');
     const caller = zoneCaller(wall.actor, wall.actor.user.id, wall.actor.user.name, undefined, true);
     const result = action === 'unlock' ? zoneUnlock(ctx.db, caller) : zoneControl(ctx.db, action, caller);
     audit(ctx.db, wall.actor, `tasks.zone.${action}`, result.ok ? result.session_id : null, { via: 'wall', label: caller.label, result: result.ok ? 'ok' : result.result });
@@ -360,10 +360,10 @@ async function panelApi(ctx: PanelApiCtx): Promise<Response | null> {
   if (girlDone && ctx.method === 'POST') {
     const wall = wallActor(ctx.db, ctx.req);
     if (!wall.parent || wall.actor.kind !== 'user' || wall.actor.user.role !== 'admin')
-      throw forbidden('a parent opens zone mode on the wall');
+      throw forbidden('un progenitor abre el modo zona en la pared');
     const b = objectBody(await ctx.body({ optional: true }));
     if (Object.keys(b).length)
-      throw badRequest('a child is marked done with no other choice');
+      throw badRequest('una niña se marca lista sin otra opción');
     const girl = person(ctx.db, decodeURIComponent(girlDone[1]!));
     const caller = zoneCaller(wall.actor, wall.actor.user.id, wall.actor.user.name, undefined, true);
     const wallCtx: Ctx = { db: ctx.db, actor: wall.actor, req: ctx.req, url: new URL(ctx.req.url), ip: ctx.ip, params: { user_id: girl }, body: async <T>() => ({}) as T };
@@ -377,17 +377,17 @@ async function panelApi(ctx: PanelApiCtx): Promise<Response | null> {
   if (ctx.subPath === '/koin/requests' && ctx.method === 'POST') {
     if (!inNets(ctx.ip, process.env.BURROW_WALL_NETS)) throw notFound();
     const wall = wallActor(ctx.db, ctx.req);
-    if (wall.parent || wall.actor.kind !== 'user' || wall.actor.user.id !== wall.user) throw forbidden('they ask with their own PIN');
+    if (wall.parent || wall.actor.kind !== 'user' || wall.actor.user.id !== wall.user) throw forbidden('preguntan con su propio PIN');
     const b = objectBody(await ctx.body());
     // The ask carries the price she saw, so a price changed under her tap is never held (koin-shop.ts).
     // It carries the name she saw as well, so a thing renamed under her tap at the same price is never held either.
-    if (Object.keys(b).some(k => k !== 'item_id' && k !== 'request_key' && k !== 'price' && k !== 'name') || typeof b.item_id !== 'string' || typeof b.request_key !== 'string' || !/^[A-Za-z0-9_-]{8,80}$/.test(b.request_key)
-      || typeof b.price !== 'number' || !Number.isInteger(b.price) || b.price < 1 || (b.name !== undefined && typeof b.name !== 'string'))
-      throw badRequest('send the item, the price you saw and a key for this request');
+      if (Object.keys(b).some(k => k !== 'item_id' && k !== 'request_key' && k !== 'price' && k !== 'name') || typeof b.item_id !== 'string' || typeof b.request_key !== 'string' || !/^[A-Za-z0-9_-]{8,80}$/.test(b.request_key)
+        || typeof b.price !== 'number' || !Number.isInteger(b.price) || b.price < 1 || (b.name !== undefined && typeof b.name !== 'string'))
+        throw badRequest('envía el artículo, el precio que viste y una clave para esta solicitud');
     const asked = { user: wall.user, item_id: b.item_id, key: b.request_key, price: b.price, name: b.name as string | undefined, actor: actorRef(wall.actor) };
     return json(ctx.db.transaction(() => {
       const fresh = wallActor(ctx.db, ctx.req);
-      if (fresh.parent || fresh.user !== wall.user) throw forbidden('they ask with their own PIN');
+      if (fresh.parent || fresh.user !== wall.user) throw forbidden('preguntan con su propio PIN');
       const answer = askForItem(ctx.db, asked);
       audit(ctx.db, wall.actor, 'tasks.koin.request', wall.user, { for: wall.user, item: asked.item_id, ...('seq' in answer ? { seq: answer.seq } : {}), result: answer.state });
       return { ...answer, shop: wallShop(ctx.db, wall.user) };
@@ -413,15 +413,15 @@ async function panelApi(ctx: PanelApiCtx): Promise<Response | null> {
   const route = routes.find(r => r.method === ctx.method && matchPath(r.path, ctx.subPath));
   if (!route)
     throw notFound();
-  if (route.admin && !wall.parent)
-    throw forbidden('a parent opens the editing page');
+    if (route.admin && !wall.parent)
+      throw forbidden('un progenitor abre la página de edición');
   const bodyless=route.path==='/tasks/:id/archive'||route.path==='/tasks/:id/narration';
   const b = ctx.method === 'GET' ? {} : objectBody(await ctx.body({optional:bodyless}));
   wall = wallActor(ctx.db, ctx.req);
-  if (!wall.parent && typeof b.user_id === 'string' && b.user_id !== wall.user)
-    throw forbidden('tick your own list');
-  if (!wall.parent && !['/marks', '/steps'].includes(ctx.subPath) && ctx.method !== 'GET' && !ctx.subPath.endsWith('/narration'))
-    throw forbidden('open your own list');
+    if (!wall.parent && typeof b.user_id === 'string' && b.user_id !== wall.user)
+      throw forbidden('marca tu propia lista');
+    if (!wall.parent && !['/marks', '/steps'].includes(ctx.subPath) && ctx.method !== 'GET' && !ctx.subPath.endsWith('/narration'))
+      throw forbidden('abre tu propia lista');
   const url = new URL(ctx.req.url);
   if (!wall.parent || ctx.subPath.endsWith('/narration') || ctx.subPath.endsWith('/audio'))
     url.searchParams.set('user', wall.user);
@@ -433,7 +433,7 @@ async function panelApi(ctx: PanelApiCtx): Promise<Response | null> {
     return json({ ...result, audio: String(result.audio).replace('/api/m/tasks/', '/api/panel/m/tasks/') });
   return json(result);
 }
-export const tasks: BurrowModule = { id: 'tasks', title: 'Tasks', nav: { label: 'Tasks', glyph: '✅', href: '/tasks', order: 72 }, migrations: [{ name: 'tasks/001_schema.sql', sql: readFileSync(join(import.meta.dir, 'schema.sql'), 'utf8'), afterSchema: db=>{
+export const tasks: BurrowModule = { id: 'tasks', title: 'Tareas', nav: { label: 'Tareas', glyph: '✅', href: '/tasks', order: 72 }, migrations: [{ name: 'tasks/001_schema.sql', sql: readFileSync(join(import.meta.dir, 'schema.sql'), 'utf8'), afterSchema: db=>{
   // Core 006 owns grants. Legacy rehearsals apply module table SQL before
   // that core migration, so retire its obsolete grants only after the schema.
   db.query("DELETE FROM module_grants WHERE module_id='chores'").run();

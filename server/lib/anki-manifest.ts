@@ -5,16 +5,16 @@ import { assertAnkiManifest, staleAnkiManifest } from '../../tools/lib/anki-expo
 
 /** Optional sidecar evidence can never become a prerequisite for family export. */
 export function readAnkiManifest(source: string): string {
-  if (!lstatSync(source).isFile()) throw new Error('not a regular manifest');
+  if (!lstatSync(source).isFile()) throw new Error('no es un manifiesto normal');
   const fd = openSync(source, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
   try {
     const stat = fstatSync(fd);
-    if (!stat.isFile() || stat.size > 1024 * 1024) throw new Error('invalid manifest file');
+    if (!stat.isFile() || stat.size > 1024 * 1024) throw new Error('archivo de manifiesto no válido');
     const bytes = Buffer.alloc(stat.size);
     let offset = 0;
     while (offset < bytes.length) {
       const n = readSync(fd, bytes, offset, bytes.length - offset, null);
-      if (!n) throw new Error('incomplete manifest');
+      if (!n) throw new Error('manifiesto incompleto');
       offset += n;
     }
     const content = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
@@ -32,7 +32,7 @@ export function publishAnkiManifest(dir: string, content: string): boolean {
     try { prior = lstatSync(parent); }
     catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error; }
     if (prior?.isSymbolicLink()) rmSync(parent);
-    else if (prior && !prior.isDirectory()) throw new Error('unsafe manifest directory');
+    else if (prior && !prior.isDirectory()) throw new Error('carpeta de manifiesto no segura');
     mkdirSync(parent, { recursive: true });
     stage = mkdtempSync(join(parent, '.manifest-'));
     const file = join(stage, 'manifest.txt');

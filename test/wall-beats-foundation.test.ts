@@ -236,7 +236,7 @@ describe('the calendar seams, while their lanes are off', () => {
     calendar.restore!(app.db, [], peopleInDb(app.db), new TextNormalization());
     expect(countOf(app.db)).toEqual(before);
     expect(() => calendar.restore!(app.db, [{ path: 'calendar/stray.json', content: '[]' }], peopleInDb(app.db), new TextNormalization()))
-      .toThrow(/calendar export holds files no reader knows: calendar\/stray\.json/);
+      .toThrow(/la exportación del calendario tiene archivos que ningún lector conoce: calendar\/stray\.json/);
     app.db.close();
   });
 });

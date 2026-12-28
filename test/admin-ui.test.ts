@@ -34,7 +34,7 @@ describe('keeper desk client policy', () => {
     expect(visibleScopeOptions(options)).toEqual(options.slice(0, 2));
     expect(labelsForScopes(['memory:write', 'gone:read'], options)).toEqual([
       'The Remembrall — write',
-      'retired scope',
+      'permiso retirado',
     ]);
   });
 
@@ -85,17 +85,17 @@ describe('keeper desk client policy', () => {
       onStandingChange: () => undefined,
     }));
 
-    expect(html).toContain('Rooms this guest can enter');
+    expect(html).toContain('Salas a las que este invitado puede entrar');
     expect(html).toContain('The Owlery');
     expect(html).toContain('Tasks');
     expect(html.match(/type="checkbox"/g)).toHaveLength(2);
     expect(html).toMatch(/<input(?=[^>]*value="owlery")(?=[^>]*checked="")[^>]*>/);
-    expect(html).toContain('Disable this guest');
+    expect(html).toContain('Desactivar este invitado');
   });
 
   test('guest creation, one-time reveal, and family separation stay explicit', () => {
-    expect(adminSource).toContain('Guests');
-    expect(adminSource).toContain('Add a guest');
+    expect(adminSource).toContain('Invitados');
+    expect(adminSource).toContain('Agregar un invitado');
     expect(adminSource).toContain("role: 'guest'");
     expect(adminSource).toContain("glyph: '🕯'");
     expect(adminSource).toContain('guestModuleOptions(scopeOptions)');
@@ -105,7 +105,7 @@ describe('keeper desk client policy', () => {
       /api\.adminCreatePerson\(\{[\s\S]*personDraft\(adding\)[\s\S]*setSecretFlow\(\{[\s\S]*step: 'revealed'/,
     );
     expect(adminSource).toContain("step: 'revealed'");
-    expect(adminSource).toContain("Once this panel closes, The Burrow cannot show it again.");
+    expect(adminSource).toContain("Cuando se cierre este panel, La Madriguera no podrá mostrarla otra vez.");
   });
 
   test('guest types, mutations, Home tolerance, and the admin render gate are wired', () => {
@@ -127,10 +127,10 @@ describe('keeper desk client policy', () => {
 
   test('session ages stay readable at the minute, hour and day scales', () => {
     const at = Date.parse('2026-07-27T12:00:00.000Z');
-    expect(ageSince('2026-07-27T11:59:40.000Z', at)).toBe('just now');
-    expect(ageSince('2026-07-27T11:55:00.000Z', at)).toBe('5 minutes');
-    expect(ageSince('2026-07-27T09:00:00.000Z', at)).toBe('3 hours');
-    expect(ageSince('2026-07-24T12:00:00.000Z', at)).toBe('3 days');
+    expect(ageSince('2026-07-27T11:59:40.000Z', at)).toBe('ahora mismo');
+    expect(ageSince('2026-07-27T11:55:00.000Z', at)).toBe('5 minutos');
+    expect(ageSince('2026-07-27T09:00:00.000Z', at)).toBe('3 horas');
+    expect(ageSince('2026-07-24T12:00:00.000Z', at)).toBe('3 días');
   });
 
   test('a new person gets an editable lowercase first-word username suggestion', () => {
@@ -151,7 +151,7 @@ describe('keeper desk client policy', () => {
   test('create and edit expose usernames while every sign-in control is password-only', () => {
     expect(adminSource.length).toBeGreaterThan(1_000);
     expect(apiSource.length).toBeGreaterThan(1_000);
-    expect(adminSource).toContain('<Field label="Username">');
+    expect(adminSource).toContain('<Field label="Usuario">');
     expect(adminSource).toContain("onChange('username', event.currentTarget.value)");
     expect(adminSource).toContain('username: person.username');
     expect(adminSource).toContain('username: form.username');
@@ -175,9 +175,9 @@ describe('keeper desk client policy', () => {
 
     expect(adminSource.match(/minLength=\{8\}/g)).toHaveLength(2);
     expect(adminSource.match(/\.secret\.length < 8/g)).toHaveLength(2);
-    expect(adminSource.match(/at least 8 characters/g)?.length).toBeGreaterThanOrEqual(4);
-    expect(adminSource).toContain('<Field label="First password · at least 8 characters" wide>');
-    expect(adminSource).toContain('<span>New password · at least 8 characters</span>');
+    expect(adminSource.match(/al menos 8 caracteres/g)?.length).toBeGreaterThanOrEqual(4);
+    expect(adminSource).toContain('<Field label="Primera contraseña · al menos 8 caracteres" wide>');
+    expect(adminSource).toContain('<span>Nueva contraseña · al menos 8 caracteres</span>');
 
     expect(adminSource).not.toContain('Signs in with');
     expect(adminSource).not.toContain('auth_kind ===');

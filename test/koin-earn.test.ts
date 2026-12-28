@@ -46,7 +46,7 @@ describe('earn once', () => {
     await h.tick('Nora', id);
     const event = h.db.query<{ seq: number }, [string]>('SELECT seq FROM tasks_events WHERE task_id=? ORDER BY seq DESC LIMIT 1').get(id)!.seq;
     const settle = { task: taskById(h.db, id), user: userId('Nora'), day: DAY, part: 'anytime' as const, eventSeq: event, by: userId('Nora'), actor: `user:${userId('Nora')}`, via: 'phone' as const };
-    expect(() => settleKoin(h.db, settle)).toThrow('inside the tick');
+    expect(() => settleKoin(h.db, settle)).toThrow('dentro de la transacción del propio tick');
     // Inside a transaction it settles as the route does (already paid: nothing more).
     h.db.transaction(() => settleKoin(h.db, settle)).immediate();
     expect(h.balance('Nora')).toBe(4);

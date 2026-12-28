@@ -29,7 +29,7 @@ function dayNumber(day: string): number | null {
 }
 
 function shortDay(day: string): string {
-  return new Date(`${day}T12:00:00.000Z`).toLocaleDateString('en-US', {
+  return new Date(`${day}T12:00:00.000Z`).toLocaleDateString('es', {
     month: 'short',
     day: 'numeric',
     timeZone: 'UTC',
@@ -37,7 +37,7 @@ function shortDay(day: string): string {
 }
 
 export function trainingNumberText(value: number): string {
-  return new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 }).format(value);
+  return new Intl.NumberFormat('es', { maximumFractionDigits: 1 }).format(value);
 }
 
 function coordinate(value: number): string {
@@ -251,8 +251,8 @@ export function PairedBars({
         const burnedHeight = point.burned === undefined ? null : heightFor(point.burned);
         const difference = point.burned === undefined ? null : point.burned - point.eaten;
         const pointTitle = point.burned === undefined
-          ? `${shortDay(point.day)}: ${trainingNumberText(point.eaten)} eaten, no burn data`
-          : `${shortDay(point.day)}: ${trainingNumberText(point.eaten)} eaten, ${trainingNumberText(point.burned)} burned, ${trainingNumberText(Math.abs(difference!))} ${difference! >= 0 ? 'deficit' : 'above burn'}`;
+          ? `${shortDay(point.day)}: ${trainingNumberText(point.eaten)} consumidas, sin datos de quema`
+          : `${shortDay(point.day)}: ${trainingNumberText(point.eaten)} consumidas, ${trainingNumberText(point.burned)} quemadas, ${trainingNumberText(Math.abs(difference!))} ${difference! >= 0 ? 'de déficit' : 'por encima de lo quemado'}`;
         return (
           <g data-chart-pair="true" data-day={point.day} key={`${point.day}:${index}`}>
             <title>{pointTitle}</title>
@@ -281,7 +281,7 @@ export function PairedBars({
       })}
       {latestDifference === null ? null : (
         <text className="training-chart-delta" x={WIDTH - PLOT_RIGHT} y="12" textAnchor="end">
-          {trainingNumberText(Math.abs(latestDifference))} kcal {latestDifference >= 0 ? 'deficit' : 'above burn'}
+          {trainingNumberText(Math.abs(latestDifference))} kcal {latestDifference >= 0 ? 'de déficit' : 'por encima de lo quemado'}
         </text>
       )}
     </svg>

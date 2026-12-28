@@ -47,7 +47,7 @@ function dayFormatter(zone: string): Intl.DateTimeFormat {
 function clockFormatter(zone: string): Intl.DateTimeFormat {
   let fmt = clockFormatters.get(zone);
   if (!fmt) {
-    fmt = new Intl.DateTimeFormat('en-US', {
+    fmt = new Intl.DateTimeFormat('es', {
       timeZone: zone,
       hour: 'numeric',
       minute: '2-digit',

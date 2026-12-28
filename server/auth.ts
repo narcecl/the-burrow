@@ -133,16 +133,16 @@ export function listGrants(db: DB, userId: string): string[] {
  * scope through this helper.
  */
 export function setGrants(db: DB, userId: string, moduleIds: unknown): string[] {
-  if (!Array.isArray(moduleIds)) throw badRequest('module grants must be a list');
+  if (!Array.isArray(moduleIds)) throw badRequest('los permisos de módulo deben ser una lista');
 
   const allowed = new Set(MODULES.map((module) => module.id));
   const grants = [...new Set(moduleIds)];
   for (const moduleId of grants) {
     if (FAMILY_ONLY_MODULES.has(moduleId)) {
-      throw badRequest(`${MODULES.find(module => module.id === moduleId)?.title ?? moduleId} is for the family`);
+      throw badRequest(`${MODULES.find(module => module.id === moduleId)?.title ?? moduleId} es para la familia`);
     }
     if (typeof moduleId !== 'string' || !allowed.has(moduleId)) {
-      throw badRequest(`module ${String(moduleId)} is not registered`);
+      throw badRequest(`el módulo ${String(moduleId)} no está registrado`);
     }
   }
   grants.sort();
@@ -152,8 +152,8 @@ export function setGrants(db: DB, userId: string, moduleIds: unknown): string[] 
     // Role is checked inside the write transaction so no other writer can
     // slip a role change between the check and the rows.
     const user = getUser(db, userId);
-    if (!user) throw notFound('no such person');
-    if (user.role !== 'guest') throw badRequest('module grants belong to guests');
+  if (!user) throw notFound('no hay nadie así');
+  if (user.role !== 'guest') throw badRequest('los permisos de módulo son para invitados');
     db.query('DELETE FROM module_grants WHERE user_id = ?').run(userId);
     const insert = db.query(
       'INSERT INTO module_grants (user_id, module_id, created_at) VALUES (?, ?, ?)',
@@ -223,7 +223,7 @@ export function keeperByProxy(db: DB, actor: Actor, moduleId: string): boolean {
 export function requireScope(actor: Actor, scope: string): void {
   if (!hasScope(actor, scope)) {
     if (actor.kind === 'anon') throw unauthorized();
-    throw forbidden(`this needs the ${scope} scope`);
+    throw forbidden(`necesitas el permiso ${scope}`);
   }
 }
 
@@ -258,54 +258,54 @@ export type UserPatch = Partial<
 >;
 
 function requiredText(value: unknown, field: string): string {
-  if (typeof value !== 'string' || !value.trim()) throw badRequest(`${field} is required`);
+  if (typeof value !== 'string' || !value.trim()) throw badRequest(`el campo ${field} es obligatorio`);
   return value.trim();
 }
 
 function roleValue(value: unknown): Role {
   if (value !== 'admin' && value !== 'member' && value !== 'guest') {
-    throw badRequest('role must be admin, member, or guest');
+    throw badRequest('el rol debe ser admin, member o guest');
   }
   return value;
 }
 
 function usernameValue(value: unknown): string {
-  if (typeof value !== 'string') throw badRequest('username must look like first.last');
+  if (typeof value !== 'string') throw badRequest('el nombre de usuario debe verse como first.last');
   const username = value.trim().toLowerCase();
   if (
     username.length > 40 ||
     !/^[a-z][a-z0-9]*(\.[a-z][a-z0-9]*)*$/.test(username)
   ) {
-    throw badRequest('username must look like first.last');
+    throw badRequest('el nombre de usuario debe verse como first.last');
   }
   return username;
 }
 
 function authKindValue(value: unknown): AuthKind {
-  if (value !== 'password') throw badRequest('auth_kind must be password');
+  if (value !== 'password') throw badRequest('auth_kind debe ser password');
   return value;
 }
 
 function optionalDate(value: unknown): string | null {
   if (value === null || value === '') return null;
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-    throw badRequest('birthday must be YYYY-MM-DD or empty');
+    throw badRequest('birthday debe ser AAAA-MM-DD o quedar vacío');
   }
   const parsed = new Date(`${value}T00:00:00.000Z`);
   if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value) {
-    throw badRequest('birthday must be a real date');
+    throw badRequest('birthday debe ser una fecha real');
   }
   return value;
 }
 
 function optionalBlurb(value: unknown): string | null {
   if (value === null || value === '') return null;
-  if (typeof value !== 'string') throw badRequest('blurb must be words or empty');
+  if (typeof value !== 'string') throw badRequest('blurb debe ser texto o quedar vacío');
   return value.trim() || null;
 }
 
 function sortValue(value: unknown): number {
-  if (!Number.isInteger(value)) throw badRequest('sort must be a whole number');
+  if (!Number.isInteger(value)) throw badRequest('sort debe ser un número entero');
   return value as number;
 }
 
@@ -320,7 +320,7 @@ export function createUser(
 ): User {
   const name = singleLine(requiredText(input.name, 'name'), 'name');
   const slug = slugify(name);
-  if (!slug) throw badRequest('name must make a usable slug');
+  if (!slug) throw badRequest('el nombre debe generar un slug usable');
   const id = did('user', slug);
 
   const username = usernameValue(input.username);
@@ -342,7 +342,7 @@ export function createUser(
         )
         .get(id, slug)
     ) {
-      throw badRequest(`the slug "${slug}" is already taken`);
+      throw badRequest(`el slug "${slug}" ya está en uso`);
     }
     if (
       db
@@ -350,7 +350,7 @@ export function createUser(
         .query<{ id: string }, [string]>('SELECT id FROM users WHERE username = ? LIMIT 1')
         .get(username)
     ) {
-      throw badRequest(`the username "${username}" is already taken`);
+      throw badRequest(`el nombre de usuario "${username}" ya está en uso`);
     }
     db.query(
       `INSERT INTO users
@@ -371,16 +371,16 @@ export function updateUser(
   patch: UserPatch,
 ): { user: User; changed: UserPatch } {
   const current = getUser(db, id);
-  if (!current) throw notFound('no such person');
+  if (!current) throw notFound('no hay nadie así');
   if (!patch || typeof patch !== 'object' || Array.isArray(patch)) {
-    throw badRequest('say what should change');
+    throw badRequest('di qué debería cambiar');
   }
 
   const allowed = ['name', 'username', 'glyph', 'birthday', 'blurb', 'sort', 'role', 'pronoun', 'called'] as const;
   const supplied = Object.keys(patch);
-  if (!supplied.length) throw badRequest('say what should change');
+  if (!supplied.length) throw badRequest('di qué debería cambiar');
   const unknown = supplied.find((key) => !allowed.includes(key as (typeof allowed)[number]));
-  if (unknown) throw badRequest(`${unknown} cannot be changed here`);
+  if (unknown) throw badRequest(`${unknown} no se puede cambiar aquí`);
 
   const next: UserPatch = {};
   for (const key of allowed) {
@@ -415,7 +415,7 @@ export function updateUser(
           )
           .get(changed.username, id)
       ) {
-        throw badRequest(`the username "${changed.username}" is already taken`);
+        throw badRequest(`el nombre de usuario "${changed.username}" ya está en uso`);
       }
       const assignments = keys.map((key) => `${key} = ?`).join(', ');
       const values = keys.map((key) => changed[key] ?? null) as (string | number | null)[];
@@ -523,9 +523,9 @@ function actorFor(db: DB, req: Request): Actor {
         [string]
       >('SELECT id, name, scopes, user_id, revoked_at FROM agent_tokens WHERE token_hash = ?')
       .get(hash);
-    if (!row || row.revoked_at) throw unauthorized('unknown token');
+    if (!row || row.revoked_at) throw unauthorized('token desconocido');
     const user = row.user_id ? getUser(db, row.user_id) : null;
-    if (row.user_id && (!user || user.disabled_at)) throw unauthorized('unknown token');
+    if (row.user_id && (!user || user.disabled_at)) throw unauthorized('token desconocido');
     db.query('UPDATE agent_tokens SET last_used_at = ? WHERE id = ?').run(now(), row.id);
     // A bound token can never outlive its person's own access: scopes are
     // capped by what the person could reach on THIS request, so a demotion
@@ -609,7 +609,7 @@ export function isLocked(db: DB, user: User): boolean {
  */
 export function clearLockout(db: DB, userId: string): void {
   const user = getUser(db, userId);
-  if (!user) throw notFound('no such person');
+  if (!user) throw notFound('no hay nadie así');
   const ips = db
     .query<{ ip: string }, [string]>(
       'SELECT DISTINCT ip FROM login_attempts WHERE user_id = ? AND ip IS NOT NULL',
@@ -643,10 +643,10 @@ function recordAttempt(db: DB, userId: string | null, ip: string, ok: boolean): 
 function reserveAttempt(db: DB, user: User | null, ip: string): number {
   return db.transaction(() => {
     if (failuresSince(db, 'ip', ip) >= MAX_FAILS_PER_IP) {
-      throw tooMany('too many tries from this device — wait a few minutes');
+      throw tooMany('demasiados intentos desde este dispositivo — espera unos minutos');
     }
     if (user && failuresSince(db, 'user_id', user.id) >= MAX_FAILS_PER_USER) {
-      throw tooMany(`too many tries — ${user.name} is locked out for a few minutes`);
+      throw tooMany(`demasiados intentos — ${user.name} no puede iniciar sesión por unos minutos`);
     }
     return recordAttempt(db, user?.id ?? null, ip, false);
   })();
@@ -677,13 +677,13 @@ export async function login(
   // An unknown user consumes the shared address budget and cannot bypass IP
   // throttling.
   if (!user) {
-    throw unauthorized('that did not work');
+    throw unauthorized('eso no funcionó');
   }
 
-  if (user.disabled_at) throw unauthorized('that did not work');
+  if (user.disabled_at) throw unauthorized('eso no funcionó');
 
   const ok = user.secret_hash ? await Bun.password.verify(secret, user.secret_hash) : false;
-  if (!ok) throw unauthorized('that did not work');
+  if (!ok) throw unauthorized('eso no funcionó');
   markAttemptSucceeded(db, attemptId);
 
   const raw = rid('sid') + crypto.randomUUID().replaceAll('-', '');
@@ -733,7 +733,7 @@ export function endSession(db: DB, sessionId: string): boolean {
 /** Disable/enable a person; disabling also kills every open session atomically. */
 export function setDisabled(db: DB, userId: string, disabled: boolean): User {
   const user = getUser(db, userId);
-  if (!user) throw notFound('no such person');
+  if (!user) throw notFound('no hay nadie así');
 
   db.transaction(() => {
     db.query('UPDATE users SET disabled_at = ? WHERE id = ?').run(
@@ -783,24 +783,24 @@ export function mintToken(
   user_id: string | null;
 } {
   const name = requiredText(nameInput, 'name');
-  if (!Array.isArray(scopesInput)) throw badRequest('scopes must be a list');
-  if (!scopesInput.length) throw badRequest('choose at least one scope');
+  if (!Array.isArray(scopesInput)) throw badRequest('los permisos deben ser una lista');
+  if (!scopesInput.length) throw badRequest('elige al menos un permiso');
 
   const scopes = [...new Set(scopesInput)];
   const allowed = mintableScopes();
   for (const scope of scopes) {
     if (typeof scope !== 'string' || !allowed.includes(scope)) {
-      throw badRequest(`scope ${String(scope)} cannot be minted`);
+      throw badRequest(`el permiso ${String(scope)} no se puede crear`);
     }
   }
 
   let userId: string | null = null;
   let bound: User | null = null;
   if (userIdInput !== undefined && userIdInput !== null && userIdInput !== '') {
-    if (typeof userIdInput !== 'string') throw badRequest('choose a person for this token');
+    if (typeof userIdInput !== 'string') throw badRequest('elige una persona para este token');
     const user = getUser(db, userIdInput);
     if (!user || user.disabled_at) {
-      throw badRequest('choose an active family member for this token');
+      throw badRequest('elige un miembro activo de la familia para este token');
     }
     userId = user.id;
     bound = user;
@@ -817,7 +817,7 @@ export function mintToken(
     const own = scopesForUser(db, bound);
     const beyond = scopes.find((scope) => !own.includes(scope));
     if (beyond !== undefined) {
-      throw badRequest(`a guest's token carries only that guest's own rooms, and ${beyond} is not one`);
+      throw badRequest(`el token de un invitado solo puede llevar sus propias salas, y ${beyond} no es una`);
     }
   }
 
@@ -830,11 +830,11 @@ export function mintToken(
   // with nothing in the log or on the desk saying which tokens just came alive.
   // Read live, like the gate: a promotion makes the same mint succeed.
   if (scopes.some(scope => PARENTS_ONLY_MODULES.has(scope.split(':')[0]!)) && (!bound || bound.role !== 'admin')) {
-    throw badRequest('parents-only scopes need a token bound to an enabled Keeper');
+    throw badRequest('los permisos solo para padres necesitan un token ligado a un Guardián activo');
   }
   const keeperAsked = scopes.filter((scope) => KEEPER_SCOPES.includes(scope));
   if (keeperAsked.length && (!bound || bound.role !== 'admin')) {
-    throw badRequest(`the ${keeperAsked[0]} scope needs a token bound to a Keeper`);
+    throw badRequest(`el permiso ${keeperAsked[0]} necesita un token ligado a un Guardián`);
   }
 
   const token =
@@ -864,7 +864,7 @@ export async function hashSecret(secret: string): Promise<string> {
 
 export function assertPassword(secret: unknown): asserts secret is string {
   if (typeof secret !== 'string' || secret.length < 8) {
-    throw badRequest('a password needs at least 8 characters');
+    throw badRequest('la contraseña necesita al menos 8 caracteres');
   }
 }
 

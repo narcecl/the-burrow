@@ -68,7 +68,7 @@ function personFor(ctx: Ctx): string {
 
 function objectValue(
   value: unknown,
-  message = 'a grocery item is required',
+  message = 'se requiere un artículo de compras',
 ): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
     throw badRequest(message);
@@ -77,15 +77,15 @@ function objectValue(
 }
 
 function itemName(value: unknown): string {
-  if (typeof value !== 'string') throw badRequest('name is required');
+  if (typeof value !== 'string') throw badRequest('se requiere un nombre');
   const name = value.trim().replace(/\s+/g, ' ');
-  if (!name) throw badRequest('name is required');
+  if (!name) throw badRequest('se requiere un nombre');
   return name;
 }
 
 function qtyNote(value: unknown): string | null {
   if (value === undefined || value === null || value === '') return null;
-  if (typeof value !== 'string') throw badRequest('qty_note must be text');
+  if (typeof value !== 'string') throw badRequest('qty_note debe ser texto');
   return value.trim() || null;
 }
 
@@ -102,7 +102,7 @@ function withRequesters(db: DB, item: IntakeRow, viewerId: string) {
   const { added_by, ...shared } = item;
   return {
     ...shared,
-    added_by_name: maskGuest(db, { id: added_by, name: item.added_by_name }, viewerId, 'the house').name ?? 'the house',
+    added_by_name: maskGuest(db, { id: added_by, name: item.added_by_name }, viewerId, 'la casa').name ?? 'la casa',
     requesters: db
       // guests: filtered by helper: guest identities are visible only to their own viewer
       .query<{ id: string; name: string }, [string]>(
@@ -171,10 +171,10 @@ function widget(ctx: ViewCtx) {
 }
 
 const DEMO_GROCERY_ITEMS: GroceryPanelItem[] = [
-  { id: 'demo_gri_1', name: 'Organic whole milk', qty_note: '2 gallons' },
-  { id: 'demo_gri_2', name: 'Sourdough loaf', qty_note: '1 loaf' },
-  { id: 'demo_gri_3', name: 'Honeycrisp apples', qty_note: '6' },
-  { id: 'demo_gri_4', name: 'Crispy taco shells', qty_note: '2 boxes' },
+  { id: 'demo_gri_1', name: 'Leche entera orgánica', qty_note: '2 galones' },
+  { id: 'demo_gri_2', name: 'Pan de masa madre', qty_note: '1 hogaza' },
+  { id: 'demo_gri_3', name: 'Manzanas Honeycrisp', qty_note: '6' },
+  { id: 'demo_gri_4', name: 'Tortillas crujientes para tacos', qty_note: '2 cajas' },
 ];
 
 function panel(ctx: ViewCtx) {
@@ -305,32 +305,32 @@ function exportGrocery(db: DB): ExportFile[] {
   }
   const renderItems = (items: typeof itemRows) =>
     items.length === 0
-      ? '_Nothing here._'
+      ? '_Nada aquí._'
       : items.map((row) => {
           const requests = requestsByItem.get(row.id) ?? [];
           const requestList = requests.length === 0
-            ? '_No additional requesters._'
+            ? '_Sin otras personas que lo pidieron._'
             : requests.map((request) =>
                 `- ${inline(request.user)} · ${request.created_at}\n` +
                 `<!-- grocery-request:${encodeMarker(request)} -->`,
               ).join('\n');
           return (
             `## ${inline(row.name)}\n\n` +
-            `- State: ${row.state}\n` +
-            `- Quantity: ${row.qty_note ? inline(row.qty_note) : '—'}\n` +
-            `- Added by: ${row.added_by ? inline(row.added_by) : 'the house'}\n` +
-            `- Added: ${row.created_at}\n` +
-            `- Resolved: ${row.resolved_at ?? '—'}\n\n` +
-            `### Requesters\n\n${requestList}\n\n` +
+            `- Estado: ${row.state}\n` +
+            `- Cantidad: ${row.qty_note ? inline(row.qty_note) : '—'}\n` +
+            `- Agregado por: ${row.added_by ? inline(row.added_by) : 'la casa'}\n` +
+            `- Agregado: ${row.created_at}\n` +
+            `- Resuelto: ${row.resolved_at ?? '—'}\n\n` +
+            `### Solicitantes\n\n${requestList}\n\n` +
             `<!-- grocery-item:${encodeMarker(row)} -->`
           );
         }).join('\n\n');
   const activeItems = itemRows.filter(({ state }) => state === 'active');
   const resolvedItems = itemRows.filter(({ state }) => state !== 'active');
   const listMd =
-    '# Grocery List\n\nShared household needs, followed by the resolved history.\n\n' +
-    `# Active\n\n${renderItems(activeItems)}\n\n` +
-    `# Resolved\n\n${renderItems(resolvedItems)}\n`;
+    '# Lista de Compras\n\nNecesidades compartidas de la casa, seguidas del historial resuelto.\n\n' +
+    `# Activos\n\n${renderItems(activeItems)}\n\n` +
+    `# Resueltos\n\n${renderItems(resolvedItems)}\n`;
   return [{ path: 'grocery/list.md', content: listMd }, ...exportDinners(db)];
 }
 
@@ -352,7 +352,7 @@ function restoreGrocery(db: DB, files: readonly ExportFile[], people: RestorePeo
 
   const content = fileText(files, 'grocery/list.md')!;
   const markerRows = (label: string) =>
-    markerRowsByLine(content, `grocery-${label}`, (index) => `grocery ${label} marker ${index} is malformed`);
+    markerRowsByLine(content, `grocery-${label}`, (index) => `el marcador ${label} de grocery ${index} está mal formado`);
 
   const items = markerRows('item');
   const requests = markerRows('request');
@@ -375,9 +375,9 @@ function restoreGrocery(db: DB, files: readonly ExportFile[], people: RestorePeo
         || !['active', 'done', 'ordered', 'dismissed'].includes(item.state)
         || !validIso(item.created_at)
         || (item.resolved_at !== null && !validIso(item.resolved_at))) {
-        throw new Error(`grocery item marker ${index} is malformed`);
+        throw new Error(`el marcador de artículo de grocery ${index} está mal formado`);
       }
-      const addedBy = remapUser(people, item.added_by, `grocery item marker ${index} is malformed`);
+      const addedBy = remapUser(people, item.added_by, `el marcador de artículo de grocery ${index} está mal formado`);
       const state = item.state === 'ordered' || item.state === 'dismissed'
         ? 'done'
         : text(item.state);
@@ -392,10 +392,10 @@ function restoreGrocery(db: DB, files: readonly ExportFile[], people: RestorePeo
     }
     for (const [index, row] of requests.entries()) {
       if (!exactKeys(row, ['created_at', 'item_id', 'user']) || !nonBlank(row.item_id) || !validIso(row.created_at)) {
-        throw new Error(`grocery request marker ${index} is malformed`);
+        throw new Error(`el marcador de solicitud de grocery ${index} está mal formado`);
       }
-      const userId = remapUser(people, row.user, `grocery request marker ${index} is malformed`);
-      if (!userId) throw new Error(`grocery request marker ${index} is malformed`);
+      const userId = remapUser(people, row.user, `el marcador de solicitud de grocery ${index} está mal formado`);
+      if (!userId) throw new Error(`el marcador de solicitud de grocery ${index} está mal formado`);
       db.query('INSERT INTO grocery_item_requests (item_id, user_id, created_at) VALUES (?, ?, ?)')
         .run(text(row.item_id), userId, text(row.created_at));
     }
@@ -405,8 +405,8 @@ function restoreGrocery(db: DB, files: readonly ExportFile[], people: RestorePeo
 
 export const grocery: BurrowModule = {
   id: 'grocery',
-  title: 'Groceries',
-  nav: { label: 'Groceries', glyph: '🧺', href: '/grocery', order: 74 },
+  title: 'Compras',
+  nav: { label: 'Compras', glyph: '🧺', href: '/grocery', order: 74 },
   migrations: [
     {
       name: 'grocery/001_schema.sql',
@@ -452,7 +452,7 @@ export const grocery: BurrowModule = {
 
         return ctx.db.transaction(() => {
           const item = intakeItem(ctx.db, id, userId);
-          if (!item) throw notFound('no such active grocery item');
+          if (!item) throw notFound('no existe ese artículo activo de compras');
           ctx.db.query(
             "UPDATE grocery_items SET state = 'done', resolved_at = ? WHERE id = ?",
           ).run(resolvedAt, id);

@@ -11,9 +11,9 @@ export const ZONES: readonly [string, readonly string[]][] = readFamilyConfig().
 const STARTER_BALANCES = [12, 18, 9, 15] as const;
 
 function shopPictureFor(name: string): string {
-  if (/movie|popcorn|film/i.test(name)) return 'popcorn';
-  if (/late|stay up|bedtime|moon/i.test(name)) return 'moon';
-  if (/ice cream|cone|sundae/i.test(name)) return 'ice-cream';
+  if (/movie|popcorn|film|película/i.test(name)) return 'popcorn';
+  if (/late|stay up|bedtime|moon|despierto|dormir|luna/i.test(name)) return 'moon';
+  if (/ice cream|cone|sundae|helado/i.test(name)) return 'ice-cream';
   if (/pizza/i.test(name)) return 'pizza';
   if (/game|dice/i.test(name)) return 'dice';
   if (/paint|art/i.test(name)) return 'paint';
@@ -25,9 +25,9 @@ function shopPictureFor(name: string): string {
 }
 
 function habitIdFor(name: string, index: number): string {
-  if (/bed/i.test(name)) return 'task_seed_bed';
-  if (/teeth/i.test(name)) return 'task_seed_teeth';
-  if (/read/i.test(name)) return 'task_seed_read';
+  if (/bed|cama/i.test(name)) return 'task_seed_bed';
+  if (/teeth|dientes/i.test(name)) return 'task_seed_teeth';
+  if (/read|lee/i.test(name)) return 'task_seed_read';
   return `task_seed_habit_${index}`;
 }
 
@@ -85,11 +85,11 @@ export function seedTasks(db: DB): void {
       saveTask(db, task, anchor);
     };
     config.zones.forEach(([room, owners], i) =>
-      add(`task_seed_zone_${i}`, `${room} zone`, owners.map((n) => ids.get(n)!).filter(Boolean), 5, false, 3),
+      add(`task_seed_zone_${i}`, `${room} zona`, owners.map((n) => ids.get(n)!).filter(Boolean), 5, false, 3),
     );
     const allKids = kids.map((k) => ids.get(k.name)!);
     config.habits.forEach(([name, rawParts, worth], i) => {
-      const parts = rawParts === 2 && /teeth/i.test(name) ? 5 : rawParts;
+      const parts = rawParts === 2 && /teeth|dientes/i.test(name) ? 5 : rawParts;
       add(habitIdFor(name, i), name, allKids, parts, true, worth ?? null);
     });
     for (const p of people) {

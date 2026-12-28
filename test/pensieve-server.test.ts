@@ -143,7 +143,7 @@ describe('F0 · registry and family-only (C1, C2, C3)', () => {
     const h = await synced();
     for (const who of ['Alex', 'Nora']) {
       const session = await h.json('/api/session', who);
-      expect(session.body.nav).toContainEqual({ label: 'Pensieve', glyph: '🌀', href: '/pensieve', order: 77 });
+      expect(session.body.nav).toContainEqual({ label: 'El Pensadero', glyph: '🌀', href: '/pensieve', order: 77 });
       const home = await h.json('/api/home', who);
       expect(home.body.widgets.pensieve.status).toBe('ok');
     }
@@ -167,7 +167,7 @@ describe('F0 · registry and family-only (C1, C2, C3)', () => {
     const scopes = await h.json('/api/admin/scopes', 'Alex');
     expect(scopes.status).toBe(200);
     const option = scopes.body.find((o: { scope: string }) => o.scope === 'pensieve:keeper');
-    expect(option).toEqual({ scope: 'pensieve:keeper', label: 'Pensieve · who is who in the photos (acts for a Keeper)', family_only: true });
+    expect(option).toEqual({ scope: 'pensieve:keeper', label: 'El Pensadero · quién es quién en las fotos (actúa por un Guardián)', family_only: true });
     expect(mintToken(h.db, 'Pensieve keeper agent', ['pensieve:read', 'pensieve:write', 'pensieve:keeper'], h.ids.Alex).token).toBeString();
   });
 });
@@ -331,9 +331,9 @@ describe('F1 · on this day (C12, C13, C14, C15)', () => {
     expect(ranked).toHaveLength(12);
     expect(ranked.filter((i) => i.kind === 'video').map((i) => i.durationSec)).toEqual([4]);
     expect(rankYear(images)).toHaveLength(12);
-    expect(agoWords(1)).toBe('last year');
-    expect(agoWords(7)).toBe('seven years ago');
-    expect(agoWords(21)).toBe('21 years ago');
+    expect(agoWords(1)).toBe('el año pasado');
+    expect(agoWords(7)).toBe('hace siete años');
+    expect(agoWords(21)).toBe('hace 21 años');
   });
 
   test('C13: the poll interval defaults to 15 minutes, never under 5, and only the start hook syncs', async () => {
@@ -647,7 +647,7 @@ describe('F4 · Immich stays the record (C26, C27, C28)', () => {
     for (const bad of [
       text.replace('nora', 'nobody.at.all'),
       text.replace(PEOPLE.nora.id, 'not-a-uuid'),
-      text.replace('| Name in Immich |', '| Name |'),
+      text.replace('| Nombre en Immich |', '| Name |'),
       text + text.split('\n').at(-2) + '\n',
       text.slice(0, -1),
     ]) {
@@ -660,7 +660,7 @@ describe('F4 · Immich stays the record (C26, C27, C28)', () => {
     const db = openDb(':memory:', allMigrations());
     cleanups.push(() => db.close());
     seedUsers(db);
-    expect(() => pensieve.restore!(db, [...files, { path: 'pensieve/extra.md', content: 'x' }], peopleInDb(db), new TextNormalization())).toThrow(/pensieve export is incomplete/);
+    expect(() => pensieve.restore!(db, [...files, { path: 'pensieve/extra.md', content: 'x' }], peopleInDb(db), new TextNormalization())).toThrow(/la exportación está incompleta/);
   });
 
   test('C27: every other pensieve table is transient and named with a reason; the mapping is counted', async () => {
@@ -859,7 +859,7 @@ describe('C44 · the surfaces agree in words', () => {
     expect(widget.years.map((y: { year: number }) => y.year)).toEqual([2024, 2020, 2012]); // 2016 holds only a video
     expect(widget.dayYears).toHaveLength(today.years.length);
     const row = pensieveHomeRow(widget);
-    expect(row.kind === 'photos' && row.meta).toMatch(/^4 (Halloweens|years of this day), 2012 to 2024$/);
+    expect(row.kind === 'photos' && row.meta).toMatch(/^4 (Halloweens|años de este día), 2012 a 2024$/);
   });
 
   test('C44: each year counts its videos apart, so the page names photos and videos separately', async () => {
@@ -867,7 +867,7 @@ describe('C44 · the surfaces agree in words', () => {
     const today = (await h.json(`${P}/today`)).body as { total: number; years: { year: number; count: number; videos: number }[] };
     expect(today.years.map((y) => [y.year, y.count, y.videos])).toEqual([[2024, 5, 0], [2020, 1, 0], [2016, 1, 1], [2012, 2, 1]]);
     const videos = today.years.reduce((sum, y) => sum + y.videos, 0);
-    expect(photosAndVideos(today.total, videos)).toBe('7 photos, 2 videos');
+    expect(photosAndVideos(today.total, videos)).toBe('7 fotos, 2 videos');
   });
 
   test('C44: with more than eight years, the home keeps the years whose photo has a named person', async () => {
@@ -886,7 +886,7 @@ describe('C44 · the surfaces agree in words', () => {
     const row = pensieveHomeRow(widget);
     if (row.kind !== 'photos') throw new Error('expected photos');
     expect(row.strip.map((p) => p.year)).toEqual([2024, 2020, 1990]);
-    expect(row.meta).toMatch(/^16 (Halloweens|years of this day), 1990 to 2024$/);
+    expect(row.meta).toMatch(/^16 (Halloweens|años de este día), 1990 a 2024$/);
   });
 });
 

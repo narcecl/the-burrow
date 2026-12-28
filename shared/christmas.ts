@@ -17,9 +17,9 @@ export const SEASON_CHOICES = ['auto', 'off', 'christmas', 'halloween'] as const
 export type SeasonChoice = (typeof SEASON_CHOICES)[number];
 
 export const LOOKS = [
-  { id: 'fireside', name: 'Fireside red', theme: 'christmas' },
-  { id: 'evergreen', name: 'Evergreen', theme: 'christmas-evergreen' },
-  { id: 'gingerbread', name: 'Gingerbread', theme: 'christmas-gingerbread' },
+  { id: 'fireside', name: 'Rojo junto al fuego', theme: 'christmas' },
+  { id: 'evergreen', name: 'Siempre verde', theme: 'christmas-evergreen' },
+  { id: 'gingerbread', name: 'Pan de jengibre', theme: 'christmas-gingerbread' },
 ] as const satisfies readonly { id: string; name: string; theme: ThemeName }[];
 export type Look = (typeof LOOKS)[number];
 export type LookId = Look['id'];

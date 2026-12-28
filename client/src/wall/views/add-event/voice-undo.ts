@@ -86,16 +86,16 @@ export function undoResult(answer: { state: string } | null): UndoResult {
 export function undoAnswered(state: VoiceUndo, answer: { state: string; words: string } | null, now: number): VoiceUndo {
   if (state.kind !== 'busy') return state;
   const result = undoResult(answer);
-  const words = result === 'undone' ? 'Undone. It is off the family calendar.'
-    : answer ? answer.words : "The wall lost the Burrow's answer, so it may be off the calendar. Look at the day in a minute.";
+  const words = result === 'undone' ? 'Deshecho. Ya no está en el calendario de la familia.'
+    : answer ? answer.words : "La pared perdió la respuesta de La Madriguera, así que puede haberse quitado del calendario. Mira el día en un minuto.";
   return { kind: 'answered', offer: state.offer, result, words, until: now + ANSWER_MS };
 }
 
 /** The card's top line, in words: never told by colour. */
 export function undoLabel(state: Exclude<VoiceUndo, { kind: 'none' }>): string {
-  if (state.kind !== 'answered') return 'Pat added it to the family calendar';
-  if (state.result === 'undone') return 'Undone';
-  return state.result === 'unsure' ? 'Not sure it was removed' : 'Still on the family calendar';
+  if (state.kind !== 'answered') return 'Pat lo agregó al calendario de la familia';
+  if (state.result === 'undone') return 'Deshecho';
+  return state.result === 'unsure' ? 'No se sabe si se quitó' : 'Sigue en el calendario de la familia';
 }
 
 /** The card, the offers waiting their turn, and every offer id this wall has taken in. */

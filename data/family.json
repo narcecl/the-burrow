@@ -1,7 +1,7 @@
 {
-  "houseName": "The Burrow",
-  "dailyTitle": "The Daily Burrow",
-  "coinName": "Burrow Koin",
+  "houseName": "La Madriguera",
+  "dailyTitle": "El Diario de la Madriguera",
+  "coinName": "Koin de la Madriguera",
   "members": [
     {
       "name": "Alex",
@@ -81,21 +81,21 @@
     }
   ],
   "zones": [
-    ["Kitchen", ["Maya"]],
-    ["Living Room", ["Leo"]],
-    ["Dining Room", ["Nora"]],
-    ["Playroom", ["Eli"]],
-    ["Entry & Porch", ["Maya"]],
-    ["Study", ["Leo"]]
+    ["Cocina", ["Maya"]],
+    ["Sala de estar", ["Leo"]],
+    ["Comedor", ["Nora"]],
+    ["Cuarto de juegos", ["Eli"]],
+    ["Entrada y porche", ["Maya"]],
+    ["Estudio", ["Leo"]]
   ],
   "habits": [
-    ["Make your bed", 1, 2],
-    ["Brush your teeth", 2, 2],
-    ["Read 20 minutes", 1, 5]
+    ["Haz tu cama", 1, 2],
+    ["Lávate los dientes", 2, 2],
+    ["Lee 20 minutos", 1, 5]
   ],
   "shop": [
-    ["Movie night pick", 15],
-    ["Stay up 30 min late", 20],
-    ["Ice cream outing", 35]
+    ["Elegir película", 15],
+    ["Quedarse despierto 30 min más", 20],
+    ["Salida a tomar helado", 35]
   ]
 }

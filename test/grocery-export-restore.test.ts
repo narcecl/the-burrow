@@ -240,7 +240,7 @@ describe('Grocery export and restore parity', () => {
     writeFileSync(listPath, malformed);
 
     expect(() => restore(exportDir, target)).toThrow(
-      'grocery item marker 1 is malformed',
+      'el marcador de artículo de grocery 1 está mal formado',
     );
     const rejected = openDb(target, allMigrations());
     for (const table of Object.keys(GROCERY_QUERIES)) {

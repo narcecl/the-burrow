@@ -203,7 +203,7 @@ describe('the grant itself is checked, on every refresh', () => {
 
     for (const writable of WRITE_SCOPES) {
       const scope = `${READONLY_SCOPE} ${writable}`;
-      expect(() => assertReadOnlyScope(scope)).toThrow(/can WRITE to Google Calendar/);
+      expect(() => assertReadOnlyScope(scope)).toThrow(/puede ESCRIBIR en Google Calendar/);
       try {
         assertReadOnlyScope(scope);
       } catch (error) {
@@ -246,7 +246,7 @@ describe('the grant itself is checked, on every refresh', () => {
 
     for (const extra of extras) {
       const scope = `${READONLY_SCOPE} ${extra}`;
-      expect(() => assertReadOnlyScope(scope)).toThrow(/more than/);
+      expect(() => assertReadOnlyScope(scope)).toThrow(/más de lo que pidió/);
       try {
         assertReadOnlyScope(scope);
       } catch (error) {
@@ -258,7 +258,7 @@ describe('the grant itself is checked, on every refresh', () => {
 
     // The two Google adds to a plain consent are the likeliest to appear, and
     // they are refused for the same reason.
-    expect(() => assertReadOnlyScope(`openid email ${READONLY_SCOPE}`)).toThrow(/more than/);
+    expect(() => assertReadOnlyScope(`openid email ${READONLY_SCOPE}`)).toThrow(/más de lo que pidió/);
 
     // …and the one grant this module mints still passes, alone and unchanged.
     expect(assertReadOnlyScope(READONLY_SCOPE)).toBe(READONLY_SCOPE);
@@ -279,9 +279,9 @@ describe('the grant itself is checked, on every refresh', () => {
 
   test('a missing or empty scope is refused rather than assumed safe', () => {
     for (const value of [undefined, null, '', '   ', 42]) {
-      expect(() => assertReadOnlyScope(value)).toThrow(/cannot be proven read-only/);
+      expect(() => assertReadOnlyScope(value)).toThrow(/no se puede comprobar que sea de solo lectura/);
     }
-    expect(() => assertReadOnlyScope('openid email')).toThrow(/does not hold/);
+    expect(() => assertReadOnlyScope('openid email')).toThrow(/no tiene/);
   });
 
   test('a write-capable token never gets as far as asking for events', async () => {
@@ -298,7 +298,7 @@ describe('the grant itself is checked, on every refresh', () => {
 
     await expect(
       accessToken({ clientId: 'id', clientSecret: 'secret' }, 'refresh'),
-    ).rejects.toThrow(/can WRITE to Google Calendar/);
+    ).rejects.toThrow(/puede ESCRIBIR en Google Calendar/);
     expect(calls).toBe(1);
   });
 

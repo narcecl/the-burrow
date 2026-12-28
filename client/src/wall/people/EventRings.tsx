@@ -42,7 +42,7 @@ export function EventRings({ faces, size, most = 2 }: { faces: EventFaces; size:
     return <span className="wall-erings" data-rings={size} data-event-faces="family"><FamilyRing size="small" /></span>;
   }
   return (
-    <span className="wall-erings" data-rings={size} data-event-faces={rings.named.map((person) => person.id).join(' ')} role="img" aria-label={rings.named.map((person) => person.name).join(' and ')}>
+    <span className="wall-erings" data-rings={size} data-event-faces={rings.named.map((person) => person.id).join(' ')} role="img" aria-label={rings.named.map((person) => person.name).join(' y ')}>
       {rings.shown.map((person) => <PersonMark key={person.id} shape="event" id={person.id} size="small" />)}
       {rings.more ? <MoreRing count={rings.more} size="small" /> : null}
     </span>

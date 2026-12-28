@@ -257,7 +257,7 @@ describe('the names a title may call someone (ISC-12, ISC-103)', () => {
     for (const word of ['Mom', 'dad', 'MOMMY', 'Daddy', 'Mom.', 'dad.', 'Mommy.', 'DADDY.']) {
       const refused = await name(h, 'Sam', ['Sam', word]);
       expect(refused.status, word).toBe(400);
-      expect(refused.body.message).toMatch(/never picks out one person/);
+      expect(refused.body.message).toMatch(/no identifica a una persona/);
     }
     expect(h.db.query('SELECT COUNT(*) AS n FROM pensieve_faces').get()).toEqual({ n: 0 });
   });
@@ -266,7 +266,7 @@ describe('the names a title may call someone (ISC-12, ISC-103)', () => {
     const h = await house();
     const taken = await name(h, 'Eli', ['Eli', 'Nora']);
     expect(taken.status).toBe(409);
-    expect(taken.body.message).toContain('Nora already goes by "Nora"');
+    expect(taken.body.message).toContain('Nora ya se conoce como "Nora"');
     expect((await name(h, 'Eli', ['Eli', 'Gigi'])).status).toBe(200);
     expect((await name(h, 'Maya', ['Maya', 'gigi'])).status).toBe(409);
     expect((await name(h, 'Eli', ['Eli', 'Gigi', 'G-Bear'])).status, 'her own names are hers').toBe(200);
@@ -384,15 +384,15 @@ describe('the export holds ids and names only, and restores through Pensieve\'s 
     };
     const ok = { person: 'nora', photo: PEOPLE.nora.id, names: ['Nora'] };
     expect(restore([ok])).not.toThrow();
-    expect(restore([{ ...ok, extra: 1 }])).toThrow(/malformed/);
-    expect(restore([{ ...ok, person: 'nobody.local' }])).toThrow(/names no one/);
-    expect(restore([ok, ok])).toThrow(/repeats/);
-    expect(restore([{ ...ok, photo: 'nope' }])).toThrow(/no face/);
-    expect(restore([{ ...ok, photo: PEOPLE.nora.id.toUpperCase() }])).toThrow(/no face/);
-    expect(restore([{ ...ok, names: ['Mom'] }])).toThrow(/could not have listed/);
-    expect(restore([{ ...ok, names: [' Nora'] }])).toThrow(/could not have listed/);
-    expect(restore([{ ...ok, photo: null, names: [] }])).toThrow(/says nothing/);
-    expect(restore({})).toThrow(/array/);
+    expect(restore([{ ...ok, extra: 1 }])).toThrow(/mal formada/);
+    expect(restore([{ ...ok, person: 'nobody.local' }])).toThrow(/no nombra a nadie de la familia/);
+    expect(restore([ok, ok])).toThrow(/repite a una persona/);
+    expect(restore([{ ...ok, photo: 'nope' }])).toThrow(/no nombra a ninguna cara de la biblioteca de fotos/);
+    expect(restore([{ ...ok, photo: PEOPLE.nora.id.toUpperCase() }])).toThrow(/no nombra a ninguna cara de la biblioteca de fotos/);
+    expect(restore([{ ...ok, names: ['Mom'] }])).toThrow(/no podría haber anotado/);
+    expect(restore([{ ...ok, names: [' Nora'] }])).toThrow(/no podría haber anotado/);
+    expect(restore([{ ...ok, photo: null, names: [] }])).toThrow(/no dice nada/);
+    expect(restore({})).toThrow(/debe contener una lista/);
     expect(h.db).toBeDefined();
   });
 });

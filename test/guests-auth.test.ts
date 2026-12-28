@@ -154,7 +154,7 @@ describe('guest authentication and grants', () => {
     );
     expect(listGrants(app.db, guest.id)).toEqual(['grocery']);
 
-    expect(() => setGrants(app.db, userId('Nora'), ['grocery'])).toThrow('guests');
+    expect(() => setGrants(app.db, userId('Nora'), ['grocery'])).toThrow('invitados');
     expect(listGrants(app.db, userId('Nora'))).toEqual([]);
   });
 

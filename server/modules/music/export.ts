@@ -17,7 +17,7 @@ export function restoreMusic(db: DB, files: readonly ExportFile[], people: Resto
   completeFolder('music', folderEntries(files, 'music'), ['hearts.json', 'home-speakers.json']);
   const person = (username: unknown) => {
     const id = people.byUsername(username); const row = people.list.find(p => p.id === id);
-    if (!row) throw new Error('music export names an unknown person');
+    if (!row) throw new Error('la exportación de música nombra a una persona desconocida');
     // A later role change must not make historical durable choices unrestorable.
     // Music's live role checks still refuse every guest read and write.
     return row.id;
@@ -25,17 +25,17 @@ export function restoreMusic(db: DB, files: readonly ExportFile[], people: Resto
   const restoreRows = (path: string, write: (row: Record<string, unknown>) => void) => {
     for (const [index, row] of jsonRows(fileText(files, path), path).entries()) {
       try { write(row); }
-      catch (error) { throw new Error(`${path} row ${index}: ${error instanceof Error ? error.message : 'could not be restored'}`); }
+      catch (error) { throw new Error(`${path} fila ${index}: ${error instanceof Error ? error.message : 'no se pudo restaurar'}`); }
     }
   };
   db.transaction(() => {
     restoreRows('music/hearts.json', row => {
-      if (!exactKeys(row, ['user', 'item', 'at']) || !validIso(row.at)) throw new Error('music/hearts.json is malformed');
+      if (!exactKeys(row, ['user', 'item', 'at']) || !validIso(row.at)) throw new Error('music/hearts.json está mal formado');
       const item = musicItem(row.item);
       db.query('INSERT INTO music_hearts VALUES(?,?,?,?)').run(person(row.user), item.id, JSON.stringify(item), row.at as string);
     });
     restoreRows('music/home-speakers.json', row => {
-      if (!exactKeys(row, ['user', 'room'])) throw new Error('music/home-speakers.json is malformed');
+      if (!exactKeys(row, ['user', 'room'])) throw new Error('music/home-speakers.json está mal formado');
       db.query('INSERT INTO music_home_speakers VALUES(?,?)').run(person(row.user), roomId(row.room));
     });
   }).immediate();

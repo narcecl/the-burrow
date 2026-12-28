@@ -76,7 +76,7 @@ async function send(cfg: ImmichConfig, request: ImmichRequest, signal?: AbortSig
     return { response, done, headersIn };
   } catch {
     done();
-    throw new ImmichError(null, `Immich could not be reached for ${request.path.split('?')[0]}`);
+    throw new ImmichError(null, `No se pudo contactar a Immich para ${request.path.split('?')[0]}`);
   }
 }
 
@@ -85,12 +85,12 @@ async function readJson(cfg: ImmichConfig, request: ImmichRequest, signal?: Abor
   try {
     if (!response.ok) {
       await response.body?.cancel().catch(() => {});
-      throw new ImmichError(response.status, `Immich answered ${response.status} for ${request.path.split('?')[0]}`);
+      throw new ImmichError(response.status, `Immich respondió ${response.status} para ${request.path.split('?')[0]}`);
     }
     try {
       return await response.json();
     } catch {
-      throw new ImmichError(response.status, `Immich sent unreadable JSON for ${request.path.split('?')[0]}`);
+      throw new ImmichError(response.status, `Immich envió JSON ilegible para ${request.path.split('?')[0]}`);
     }
   } finally {
     done();
@@ -103,7 +103,7 @@ async function readImage(cfg: ImmichConfig, path: string, signal?: AbortSignal):
   try {
     if (!response.ok) {
       await response.body?.cancel().catch(() => {});
-      if (response.status >= 500) throw new ImmichError(response.status, `Immich answered ${response.status} for ${path.split('?')[0]}`);
+      if (response.status >= 500) throw new ImmichError(response.status, `Immich respondió ${response.status} para ${path.split('?')[0]}`);
       return null;
     }
     const declared = Number(response.headers.get('content-length') ?? '0');
@@ -131,7 +131,7 @@ async function readImage(cfg: ImmichConfig, path: string, signal?: AbortSignal):
     return out;
   } catch (error) {
     if (error instanceof ImmichError) throw error;
-    throw new ImmichError(null, `Immich stopped answering for ${path.split('?')[0]}`);
+    throw new ImmichError(null, `Immich dejó de responder para ${path.split('?')[0]}`);
   } finally {
     done();
   }
@@ -142,7 +142,7 @@ export type TimelineBucket = { timeBucket: string; count: number };
 /** Months that hold assets: how "on this day" finds its years (D1), and the library's year rail (C42). */
 export async function timelineBuckets(cfg: ImmichConfig, signal?: AbortSignal): Promise<TimelineBucket[]> {
   const value = await readJson(cfg, { method: 'GET', path: '/timeline/buckets?size=MONTH' }, signal);
-  if (!Array.isArray(value)) throw new ImmichError(200, 'Immich sent timeline buckets that are not a list');
+  if (!Array.isArray(value)) throw new ImmichError(200, 'Immich envió grupos de tiempo que no son una lista');
   return value.filter((b): b is TimelineBucket => !!b && typeof b === 'object'
     && typeof (b as TimelineBucket).timeBucket === 'string' && typeof (b as TimelineBucket).count === 'number');
 }
@@ -157,7 +157,7 @@ export type SearchPage = { items: unknown[]; nextPage: number | null };
 function searchPage(value: unknown): SearchPage {
   const assets = (value as { assets?: { items?: unknown; nextPage?: unknown } } | null)?.assets;
   const items = assets?.items;
-  if (!Array.isArray(items)) throw new ImmichError(200, 'Immich sent a search answer without assets');
+  if (!Array.isArray(items)) throw new ImmichError(200, 'Immich envió una respuesta de búsqueda sin contenido');
   const raw = assets?.nextPage;
   const next = typeof raw === 'number' ? raw : typeof raw === 'string' && /^\d{1,6}$/.test(raw) ? Number(raw) : Number.NaN;
   return { items, nextPage: Number.isInteger(next) && next >= 2 ? next : null };
@@ -189,7 +189,7 @@ export async function searchMetadataAll(cfg: ImmichConfig, body: Record<string, 
   const items: unknown[] = [];
   let page = 1;
   for (let asked = 0; asked < MAX_SEARCH_PAGES; asked++) {
-    if (shared.aborted) throw new ImmichError(null, `search/metadata gave up after ${deadlineMs} ms across ${asked} pages`);
+    if (shared.aborted) throw new ImmichError(null, `search/metadata se dio por vencido después de ${deadlineMs} ms en ${asked} páginas`);
     const answer = await searchMetadataPage(cfg, page === 1 ? body : { ...body, page }, shared);
     items.push(...answer.items);
     if (answer.nextPage === null || answer.nextPage <= page) break;
@@ -207,7 +207,7 @@ export async function searchSmart(cfg: ImmichConfig, body: { query: string; size
 export async function listPeople(cfg: ImmichConfig, signal?: AbortSignal): Promise<unknown[]> {
   const value = await readJson(cfg, { method: 'GET', path: '/people?withHidden=false&size=500' }, signal);
   const people = (value as { people?: unknown } | null)?.people;
-  if (!Array.isArray(people)) throw new ImmichError(200, 'Immich sent a people answer without people');
+  if (!Array.isArray(people)) throw new ImmichError(200, 'Immich envió una respuesta de personas sin personas');
   return people;
 }
 

@@ -34,11 +34,11 @@ export function MusicCard({ music }: { music?: WallMusic }) {
 
   if (!live.state) {
     return (
-      <section className="wall-card wall-music" data-wall-card="music" data-playing="false" aria-label="Music">
-        <h2 className="wall-label">Music</h2>
+      <section className="wall-card wall-music" data-wall-card="music" data-playing="false" aria-label="Música">
+        <h2 className="wall-label">Música</h2>
         <div className="wall-np wall-np-idle">
           <div className="wall-disc" aria-hidden="true" />
-          <div><b>Not sure what is playing</b><span>The speakers are not on the wall yet</span></div>
+          <div><b>No sabemos qué está sonando</b><span>Los altavoces aún no están en la pared</span></div>
         </div>
         {live.problem ? <p className="wall-music-line" role="alert">{live.problem}</p> : null}
       </section>
@@ -48,7 +48,7 @@ export function MusicCard({ music }: { music?: WallMusic }) {
   const state = live.state;
   const { chips, more } = wallMusicChips(state.lists);
   const chosenNames = state.rooms.filter((r) => chosen.includes(r.id) && r.playable).map((r) => r.name);
-  const where = chosenNames.length ? chosenNames.join(' + ') : state.rooms.find((r) => r.id === state.home)?.name ?? 'the Kitchen';
+  const where = chosenNames.length ? chosenNames.join(' + ') : state.rooms.find((r) => r.id === state.home)?.name ?? 'la Cocina';
   const play = (list: WallMusicList) => {
     const rooms = wallPlayRooms(state, chosen);
     live.run((confirmation) => api.panelMusicPlay(list.id, rooms, confirmation));
@@ -61,34 +61,34 @@ export function MusicCard({ music }: { music?: WallMusic }) {
   const lost = !state.connected && !np;
   return (
     <>
-      <section className="wall-card wall-music" data-wall-card="music" data-music="live" data-playing={np?.state === 'playing' ? 'true' : 'false'} aria-label="Music">
-        <h2 className="wall-label">Music {np ? <em>{np.rooms} · {np.state === 'playing' ? 'Playing' : 'Paused'}</em> : null}</h2>
+      <section className="wall-card wall-music" data-wall-card="music" data-music="live" data-playing={np?.state === 'playing' ? 'true' : 'false'} aria-label="Música">
+        <h2 className="wall-label">Música {np ? <em>{np.rooms} · {np.state === 'playing' ? 'Reproduciendo' : 'En pausa'}</em> : null}</h2>
         {np ? (
           <div className="wall-np">
             <div className="wall-disc" aria-hidden="true" />
             <div className="wall-np-words"><b>{np.title}</b><span>{np.by}</span></div>
             <div className="wall-ctl">
-              <button type="button" className="wall-ctl-small" aria-label="Back" data-music="back" disabled={live.busy} onClick={() => control('back')}>{BACK}</button>
+              <button type="button" className="wall-ctl-small" aria-label="Atrás" data-music="back" disabled={live.busy} onClick={() => control('back')}>{BACK}</button>
               <button
                 type="button"
                 className="wall-ctl-big"
                 data-music="toggle"
-                aria-label={np.state === 'playing' ? 'Pause' : 'Play'}
+                aria-label={np.state === 'playing' ? 'Pausar' : 'Reproducir'}
                 aria-busy={live.busy}
                 disabled={live.busy}
                 onClick={() => control(np.state === 'playing' ? 'pause' : 'play')}
               >
                 {np.state === 'playing' ? PAUSE : PLAY}
               </button>
-              <button type="button" className="wall-ctl-small" aria-label="Next" data-music="next" disabled={live.busy} onClick={() => control('next')}>{NEXT}</button>
+              <button type="button" className="wall-ctl-small" aria-label="Siguiente" data-music="next" disabled={live.busy} onClick={() => control('next')}>{NEXT}</button>
             </div>
           </div>
         ) : (
           <div className="wall-np wall-np-idle">
             <div className="wall-disc" aria-hidden="true" />
             <div>
-              <b>{lost ? 'Not sure what is playing' : 'Nothing playing'}</b>
-              <span>{lost ? 'The speakers are not answering' : state.lists.length ? `Tap a list to play it in ${where}` : 'Heart a playlist in Music to play it here'}</span>
+              <b>{lost ? 'No sabemos qué está sonando' : 'No está sonando nada'}</b>
+              <span>{lost ? 'Los altavoces no responden' : state.lists.length ? `Toca una lista para reproducirla en ${where}` : 'Marca una lista como favorita en Música para reproducirla aquí'}</span>
             </div>
           </div>
         )}
@@ -96,9 +96,9 @@ export function MusicCard({ music }: { music?: WallMusic }) {
           {chips.map((list) => (
             <button key={list.id} type="button" className="wall-chip" data-music="list" disabled={live.busy} onClick={() => play(list)}>{list.title}</button>
           ))}
-          {more ? <button type="button" className="wall-chip wall-chip-more" data-music="more" aria-label={`${more} more lists`} onClick={() => setOpen(true)}>More</button> : null}
+          {more ? <button type="button" className="wall-chip wall-chip-more" data-music="more" aria-label={`${more} listas más`} onClick={() => setOpen(true)}>Más</button> : null}
           <button type="button" className="wall-chip wall-chip-rooms" data-music="rooms" onClick={() => setOpen(true)}>
-            {chosenNames.length ? `Rooms · ${chosenNames.length}` : 'Rooms'}
+            {chosenNames.length ? `Habitaciones · ${chosenNames.length}` : 'Habitaciones'}
           </button>
         </div>
         {live.problem ? <p className="wall-music-line" role="alert">{live.problem}</p> : null}

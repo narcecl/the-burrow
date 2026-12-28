@@ -217,10 +217,10 @@ describe('owl care pure state', () => {
 
   test('trinkets returns every earned rung plus the exact next rung and need', () => {
     expect(TRINKET_LADDER).toEqual([
-      { key: 'ribbon', label: 'a ribbon', glyph: '🎀', at: 5 },
-      { key: 'feather', label: 'a feather', glyph: '🪶', at: 10 },
-      { key: 'bell', label: 'a little bell', glyph: '🔔', at: 25 },
-      { key: 'golden-feather', label: 'a golden feather', glyph: '✨', at: 50 },
+      { key: 'ribbon', label: 'un listón', glyph: '🎀', at: 5 },
+      { key: 'feather', label: 'una pluma', glyph: '🪶', at: 10 },
+      { key: 'bell', label: 'una campanita', glyph: '🔔', at: 25 },
+      { key: 'golden-feather', label: 'una pluma dorada', glyph: '✨', at: 50 },
     ]);
 
     const cases = [
@@ -246,19 +246,19 @@ describe('owl care pure state', () => {
 
   test('careWords names all five family-card states exactly', () => {
     expect(careWords({ resting: true, hungry: false, ruffled: false }, 'Athena')).toBe(
-      'Athena is resting',
+      'Athena está descansando',
     );
     expect(careWords({ resting: false, hungry: true, ruffled: true }, 'Athena')).toBe(
-      'Athena came home hungry and ruffled',
+      'Athena llegó con hambre y despeinada',
     );
     expect(careWords({ resting: false, hungry: true, ruffled: false }, 'Athena')).toBe(
-      'Athena came home hungry',
+      'Athena llegó con hambre',
     );
     expect(careWords({ resting: false, hungry: false, ruffled: true }, 'Athena')).toBe(
-      'Athena is ruffled',
+      'Athena está despeinada',
     );
     expect(careWords({ resting: false, hungry: false, ruffled: false }, 'Athena')).toBe(
-      'Athena is content',
+      'Athena está contenta',
     );
   });
 });
@@ -281,34 +281,34 @@ describe("her owl's corner", () => {
 
   test('owlCornerCopy names all five states and keeps the same caring actions', () => {
     expect(owlCornerCopy(resting, 'Athena')).toEqual({
-      status: 'Athena is resting',
-      feedLabel: 'Give Athena a treat',
-      preenLabel: 'Preen Athena',
+      status: 'Athena está descansando',
+      feedLabel: 'Darle un premio a Athena',
+      preenLabel: 'Acicalar a Athena',
       small: null,
     });
     expect(owlCornerCopy(hungryAndRuffled, 'Athena')).toEqual({
-      status: 'Athena came home hungry and ruffled',
-      feedLabel: 'Give Athena a treat',
-      preenLabel: 'Preen Athena',
+      status: 'Athena volvió con hambre y despeinada',
+      feedLabel: 'Darle un premio a Athena',
+      preenLabel: 'Acicalar a Athena',
       small: null,
     });
     expect(owlCornerCopy(hungry, 'Athena')).toEqual({
-      status: 'Athena came home hungry',
-      feedLabel: 'Give Athena a treat',
-      preenLabel: 'Preen Athena',
+      status: 'Athena volvió con hambre',
+      feedLabel: 'Darle un premio a Athena',
+      preenLabel: 'Acicalar a Athena',
       small: null,
     });
     expect(owlCornerCopy(ruffled, 'Athena')).toEqual({
-      status: 'Athena is ruffled',
-      feedLabel: 'Give Athena a treat',
-      preenLabel: 'Preen Athena',
+      status: 'Athena está despeinada',
+      feedLabel: 'Darle un premio a Athena',
+      preenLabel: 'Acicalar a Athena',
       small: null,
     });
     expect(owlCornerCopy(content, 'Athena')).toEqual({
-      status: 'Athena is content',
-      feedLabel: 'Give Athena a treat',
-      preenLabel: 'Preen Athena',
-      small: 'Athena would love one anyway',
+      status: 'Athena está contenta',
+      feedLabel: 'Darle un premio a Athena',
+      preenLabel: 'Acicalar a Athena',
+      small: 'Athena igual lo agradecería',
     });
   });
 
@@ -340,8 +340,8 @@ describe("her owl's corner", () => {
     expect(owlerySource).toContain('className="ow-care-badge"');
     expect(owlerySource).toContain('className="ow-care card"');
     expect(owlerySource).toContain('className="ow-trinkets"');
-    expect(owlerySource).toContain('🫙 The treat jar is full — it always is.');
-    expect(owlerySource).toContain('Her first trinket comes at 5 letters.');
+    expect(owlerySource).toContain('🫙 El tarro de premios está lleno — siempre lo está.');
+    expect(owlerySource).toContain('Su primer tesoro llega a las 5 cartas.');
     expect(owlerySource).not.toContain('<use ');
     expect(owlerySource.match(/<svg\b/g) ?? []).toHaveLength(6);
     expect(cornerSource).toContain(
@@ -483,15 +483,15 @@ describe('one line on her Family card', () => {
 
   test('familyOwlLine names all five care states and the delivered flight count', () => {
     expect(familyOwlLine(owl({ resting: true, hungry: false, ruffled: false, flights: 0 })))
-      .toEqual({ dt: 'Athena', dd: 'is resting · 0 letters flown' });
+      .toEqual({ dt: 'Athena', dd: 'está descansando · 0 cartas voladas' });
     expect(familyOwlLine(owl({ resting: false, hungry: true, ruffled: true, flights: 2 })))
-      .toEqual({ dt: 'Athena', dd: 'came home hungry and ruffled · 2 letters flown' });
+      .toEqual({ dt: 'Athena', dd: 'volvió con hambre y despeinada · 2 cartas voladas' });
     expect(familyOwlLine(owl({ resting: false, hungry: true, ruffled: false, flights: 3 })))
-      .toEqual({ dt: 'Athena', dd: 'came home hungry · 3 letters flown' });
+      .toEqual({ dt: 'Athena', dd: 'volvió con hambre · 3 cartas voladas' });
     expect(familyOwlLine(owl({ resting: false, hungry: false, ruffled: true, flights: 4 })))
-      .toEqual({ dt: 'Athena', dd: 'is ruffled · 4 letters flown' });
+      .toEqual({ dt: 'Athena', dd: 'está despeinada · 4 cartas voladas' });
     expect(familyOwlLine(owl({ resting: false, hungry: false, ruffled: false, flights: 5 })))
-      .toEqual({ dt: 'Athena', dd: 'is content · 5 letters flown' });
+      .toEqual({ dt: 'Athena', dd: 'está contenta · 5 cartas voladas' });
   });
 
   test('the Family source fetches owls once and renders one owl-row site', () => {
@@ -656,7 +656,7 @@ describe('owl care queries and writes', () => {
       } catch (error) {
         expect(error).toBeInstanceOf(HttpError);
         expect((error as HttpError).status).toBe(400);
-        expect((error as HttpError).message).toBe('claim an owl first');
+        expect((error as HttpError).message).toBe('primero reclama una lechuza');
       }
     }
   });
@@ -880,7 +880,7 @@ describe('owl care routes', () => {
     });
     expect(forged.status).toBe(403);
     expect(((await forged.json()) as { message: string }).message).toBe(
-      'a bound token acts only as its own person',
+      'un token vinculado solo actúa como la persona a la que pertenece',
     );
     expect(careRow(app.db, maya)).toBeNull();
 
@@ -889,7 +889,7 @@ describe('owl care routes', () => {
       cookie: cookies.Nora,
     });
     expect(noOwl.status).toBe(400);
-    expect(((await noOwl.json()) as { message: string }).message).toBe('claim an owl first');
+    expect(((await noOwl.json()) as { message: string }).message).toBe('primero reclama una lechuza');
 
     const eli = userId('Eli');
     updateUser(app.db, eli, { role: 'guest' });
@@ -899,7 +899,7 @@ describe('owl care routes', () => {
       cookie: cookies.Eli,
     });
     expect(guest.status).toBe(400);
-    expect(((await guest.json()) as { message: string }).message).toBe('claim an owl first');
+    expect(((await guest.json()) as { message: string }).message).toBe('primero reclama una lechuza');
 
     const response = await call(app, '/owls', { cookie: cookies.Leo });
     expect(response.status).toBe(200);
@@ -1007,7 +1007,7 @@ describe('owl care export and restore', () => {
       );
       const target = join(tmp, `${rid(`owlery-care-${caseName}-restored`)}.sqlite`);
       expect(() => restore(exportDir, target, join(tmp, rid(`owlery-care-${caseName}-media`)))).toThrow(
-        /owlery\/care\.json row 1/,
+        /owlery\/care\.json, fila 1/,
       );
       const restored = openDb(target, allMigrations());
       expect(
@@ -1050,7 +1050,7 @@ describe('owl care export and restore', () => {
       );
       const target = join(tmp, `${rid(`owlery-care-invalid-${i}`)}.sqlite`);
       expect(() => restore(exportDir, target, join(tmp, rid(`owlery-care-invalid-media-${i}`)))).toThrow(
-        /owlery\/care\.json row 0/,
+        /owlery\/care\.json, fila 0/,
       );
       const restored = openDb(target, allMigrations());
       expect(

@@ -25,6 +25,6 @@ export function renameExclusive(from: string, to: string): void {
       result = lib.symbols.renameat2(-100, src, -100, dst, 1); // AT_FDCWD, RENAME_NOREPLACE
       errno = result === 0 ? 0 : new Int32Array(toArrayBuffer(lib.symbols.__errno_location()!, 0, 4))[0];
     } finally { lib.close(); }
-  } else { throw new Error('Exclusive rename is unsupported on this platform'); }
-  if (result !== 0) throw Object.assign(new Error(`Exclusive rename failed (errno ${errno})`), { code: errno === 17 ? 'EEXIST' : 'RENAME_FAILED' });
+  } else { throw new Error('El renombrado exclusivo no es compatible con esta plataforma'); }
+  if (result !== 0) throw Object.assign(new Error(`El renombrado exclusivo falló (errno ${errno})`), { code: errno === 17 ? 'EEXIST' : 'RENAME_FAILED' });
 }

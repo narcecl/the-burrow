@@ -26,7 +26,7 @@ test('C27 (D9): last.girls carries her glyph and her still-open zones; last carr
     expect(Object.keys(g).sort()).toEqual(['finished_at', 'glyph', 'name', 'open']);
     for (const z of g.open) {
       expect(Object.keys(z).sort()).toEqual(['name', 'task_id']);
-      expect(z.name).toMatch(/ zone$/);
+      expect(z.name).toMatch(/(?:zone|zona)$/);
     }
   }
   const byName = Object.fromEntries(v.last.girls.map((g: any) => [g.name, g]));

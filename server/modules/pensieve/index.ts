@@ -46,7 +46,7 @@ import { demoFacePath, demoImageResponse, demoPhotoPath, isPensieveDemo } from '
 function familyViewer(ctx: Ctx): string {
   const id = ctx.actor.kind === 'user' ? ctx.actor.user.id : ctx.actor.kind === 'agent' ? ctx.actor.user_id : null;
   const person = id ? getUser(ctx.db, id) : null;
-  if (!person || person.disabled_at || person.role === 'guest') throw forbidden('Pensieve is for the family.');
+  if (!person || person.disabled_at || person.role === 'guest') throw forbidden('El Pensadero es para la familia.');
   return person.id;
 }
 
@@ -81,7 +81,7 @@ async function wallPhotosApi({ db, req, ip, method, subPath }: PanelApiCtx): Pro
   const id = uuid(match[1]);
   const size = match[2] === 'thumb' ? 'thumbnail' : 'preview';
   const slide = size === 'preview' && !!id && slidesView(db).ids.has(id);
-  if (!id || !(slide || (wide && (wallImageIds(db).has(id) || await wallDayHolds(db, id, now()))))) throw notFound('no such photo');
+  if (!id || !(slide || (wide && (wallImageIds(db).has(id) || await wallDayHolds(db, id, now()))))) throw notFound('no hay tal foto');
   return assetImageResponse(db, id, size, req.signal, { wall: true });
 }
 
@@ -114,8 +114,8 @@ function restorePensieve(db: DB, files: readonly ExportFile[], people: RestorePe
 
 export const pensieve: BurrowModule = {
   id: 'pensieve',
-  title: 'Pensieve',
-  nav: { label: 'Pensieve', glyph: '🌀', href: '/pensieve', order: 77 },
+  title: 'El Pensadero',
+  nav: { label: 'El Pensadero', glyph: '🌀', href: '/pensieve', order: 77 },
   migrations: [
     { name: 'pensieve/001_schema.sql', sql: readFileSync(join(import.meta.dir, 'schema.sql'), 'utf8') },
     ...laneList(faces, faces.MIGRATIONS),
@@ -183,17 +183,17 @@ export const pensieve: BurrowModule = {
     { method: 'PUT', path: '/mapping/:personId', scope: 'pensieve:write', admin: true, handler: async ctx => {
       requireParent(ctx);
       const personId = uuid(ctx.params.personId);
-      if (!personId) throw notFound('no such person');
+      if (!personId) throw notFound('no hay nadie así');
       const body = await ctx.body<unknown>();
       if (!body || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).join(',') !== 'userId') {
-        throw badRequest('Send { userId }: someone in the family, or null to clear.');
+        throw badRequest('Envía { userId }: alguien de la familia, o null para borrar.');
       }
       const wanted = (body as { userId: unknown }).userId;
       const target = wanted === null ? null : familyPerson(ctx.db, wanted)?.id;
-      if (target === undefined) throw badRequest('Choose someone in the family.');
+      if (target === undefined) throw badRequest('Elige a alguien de la familia.');
       const immichName = peopleList(ctx.db, null).find(person => person.id === personId)?.immichName
         ?? mappingRows(ctx.db).find(row => row.person_id === personId)?.immich_name;
-      if (!immichName) throw notFound('no such person');
+      if (!immichName) throw notFound('no hay nadie así');
       ctx.db.transaction(() => {
         setMapping(ctx.db, personId, target, immichName);
         audit(ctx.db, ctx.actor, 'pensieve.mapping.set', personId, { userId: target });

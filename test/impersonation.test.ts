@@ -480,7 +480,7 @@ describe('impersonation routes and payloads', () => {
     );
     expect(desk.status).toBe(403);
     expect((await json<{ message: string }>(desk)).message).toBe(
-      "the keeper's desk is for grown-ups",
+      "el escritorio del guardián es para mayores",
     );
 
     const ended = await app.fetch(
@@ -501,7 +501,7 @@ describe('impersonation routes and payloads', () => {
     );
     expect(endedAgain.status).toBe(403);
     expect((await json<{ message: string }>(endedAgain)).message).toBe(
-      "the keeper's desk is for grown-ups",
+      "el escritorio del guardián es para adultos",
     );
 
     const restored = await app.fetch(
@@ -581,7 +581,7 @@ describe('impersonation routes and payloads', () => {
     );
     expect(adminTarget.status).toBe(403);
     expect((await json<{ message: string }>(adminTarget)).message).toBe(
-      'you can only see the Burrow as a member or a guest',
+      'solo puedes ver La Madriguera como miembro o invitado',
     );
 
     app.db
@@ -618,7 +618,7 @@ describe('impersonation routes and payloads', () => {
       );
       expect(response.status).toBe(403);
       expect((await json<{ message: string }>(response)).message).toBe(
-        "the keeper's desk is for grown-ups",
+        "el escritorio del guardián es para mayores",
       );
     }
   });
@@ -673,7 +673,7 @@ describe('impersonation routes and payloads', () => {
       );
       expect(response.status).toBe(403);
       expect((await json<{ message: string }>(response)).message).toBe(
-        "the keeper's desk is for grown-ups",
+        "el escritorio del guardián es para mayores",
       );
       expect(actingAs(app, alex.id)).toBe(userId('Nora'));
     }
@@ -707,7 +707,7 @@ describe('impersonation routes and payloads', () => {
       );
       expect(start.status).toBe(403);
       expect((await json<{ message: string }>(start)).message).toBe(
-        "the keeper's desk is for grown-ups",
+        "el escritorio del guardián es para adultos",
       );
       expect(actingAs(app, alex.id)).toBeNull();
 
@@ -723,7 +723,7 @@ describe('impersonation routes and payloads', () => {
       );
       expect(end.status).toBe(403);
       expect((await json<{ message: string }>(end)).message).toBe(
-        "the keeper's desk is for grown-ups",
+        "el escritorio del guardián es para adultos",
       );
       expect(actingAs(app, alex.id)).toBe(userId('Nora'));
 
@@ -786,9 +786,9 @@ describe('impersonation client', () => {
 
     expect(html.length, 'banner render corpus is non-empty').toBeGreaterThan(0);
     expect(html).toContain('role="status"');
-    expect(html).toContain('You&#x27;re seeing the Burrow as');
+    expect(html).toContain('Estás viendo La Madriguera como');
     expect(html).toContain('<b>Nora</b>');
-    expect(html).toContain('Back to yourself');
+    expect(html).toContain('Volver a ti');
     expect(html).toMatch(/<button[^>]*type="button"/);
     expect(html).toContain('min-height:44px');
   });
@@ -859,7 +859,7 @@ describe('impersonation client', () => {
     );
     expect(enabledNonAdminButton.length, 'enabled non-admin button corpus is non-empty').toBeGreaterThan(0);
     expect(enabledNonAdminButton).toContain('onClick={() => void seeBurrowAs(editingPerson)}');
-    expect(enabledNonAdminButton).toContain('See the Burrow as {editingPerson.name}');
+    expect(enabledNonAdminButton).toContain('Ver La Madriguera como {editingPerson.name}');
     expect(enabledNonAdminButton).toContain('style={{ minHeight: 44 }}');
     expect(enabledNonAdminButton).toContain('disabled={pending}');
   });

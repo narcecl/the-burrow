@@ -48,10 +48,10 @@ describe('export and restore', () => {
   test('a restore refuses a Burrow that already holds Koin rows, since a ledger row is never deleted', async () => {
     const { h } = await filled();
     const files = exportTasks(h.db);
-    expect(() => restore(h.db, files)).toThrow('kept forever');
+    expect(() => restore(h.db, files)).toThrow('se conservan para siempre');
     const target = house().app.db;
     target.query("INSERT INTO tasks_koin_people(user_id,earns,set_by,set_at) VALUES (?,1,?,?)").run(userId('Eli'), userId('Sam'), new Date().toISOString());
-    expect(() => restore(target, files)).toThrow('kept forever');
+    expect(() => restore(target, files)).toThrow('se conservan para siempre');
   });
 
   test('a restored row is judged again by the ledger\'s checks: a missing reason, a fraction or an earn out of order fails the restore', async () => {

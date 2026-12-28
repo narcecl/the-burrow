@@ -109,9 +109,9 @@ test('words edited by hand around untouched markers are named by the round trip'
 
   const { exitCode, out } = roundtrip(dir);
   expect(differing(out)).toEqual([
-    '✗ grocery/list.md  differs',
-    '✗ owlery/letters.md  differs',
-    '✗ tasks/list.md  differs',
+    '✗ grocery/list.md  difiere',
+    '✗ owlery/letters.md  difiere',
+    '✗ tasks/list.md  difiere',
   ]);
   expect(out).toContain('ROUND TRIP FAILED');
   expect(exitCode).toBe(1);

@@ -498,7 +498,7 @@ describe('owlery movable ink storage', () => {
           audience: recipient,
           ink_json: JSON.stringify({ strokes: [{ p: [[1, 2], [3, 4]] }], offset }),
         }),
-      ).toThrow('the drawing offset is malformed');
+      ).toThrow('el desplazamiento del dibujo está mal formado');
       db.close();
     }
   });

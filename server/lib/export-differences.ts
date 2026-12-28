@@ -49,11 +49,11 @@ export function exportDifferences(first: string, second: string): string[] {
   for (const path of [...new Set([...a, ...b])].sort()) {
     if (sidecarExportPath(path)) continue;
     if (!b.has(path)) {
-      problems.push(`${path}  missing from the second export`);
+      problems.push(`${path}  falta en la segunda exportación`);
       continue;
     }
     if (!a.has(path)) {
-      problems.push(`${path}  only in the second export`);
+      problems.push(`${path}  solo está en la segunda exportación`);
       continue;
     }
     const left = readFileSync(join(first, path));
@@ -61,10 +61,10 @@ export function exportDifferences(first: string, second: string): string[] {
     if (path === 'manifest.json') {
       const l = withoutTimestamp(left);
       const r = withoutTimestamp(right);
-      if (l === null || r === null) problems.push(`${path}  has no single exported_at line to ignore`);
-      else if (l !== r) problems.push(`${path}  differs beyond exported_at`);
+      if (l === null || r === null) problems.push(`${path}  no tiene una sola línea exported_at que ignorar`);
+      else if (l !== r) problems.push(`${path}  difiere más allá de exported_at`);
     } else if (!left.equals(right)) {
-      problems.push(`${path}  differs`);
+      problems.push(`${path}  difiere`);
     }
   }
   return problems;
