@@ -874,18 +874,6 @@ details[open] > :is(.disclosure, .tk-summary)::after,
 
 .ad-map > .meta { color: var(--on-bg-2); }
 
-/* ---------------- sign in ---------------- */
-
-.signin { max-width: 420px; margin: 0 auto; padding: 0 16px 40px; }
-.signin .label { display: block; margin-top: 18px; }
-.signin .cta { margin-top: 18px; }
-.signin .cta:disabled {
-  opacity: 1;
-  background-color: var(--surface-3);
-  color: var(--ink-2);
-}
-.signin .field::placeholder { color: var(--ink-2); opacity: 1; }
-
 .field {
   width: 100%; padding: 14px; margin-top: 14px;
   font-family: var(--body); font-size: 16px;

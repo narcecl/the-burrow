@@ -208,7 +208,7 @@ find(failureTree, 'form').props.onSubmit({ preventDefault() {} });
 await eventually(() => {
   const rendered = failure.render();
   return (
-    text(find(rendered, 'p', (props) => props.className === 'notice')) ===
+    text(find(rendered, 'p', (props) => props['aria-live'] === 'polite')) ===
       'wrong username or password' &&
     find(rendered, 'form').props['aria-busy'] === false
   );
@@ -245,7 +245,7 @@ console.log(JSON.stringify({
   },
   failure: {
     formCount: elements(failureTree).filter((node) => node.type === 'form').length,
-    notice: text(find(failureTree, 'p', (props) => props.className === 'notice')),
+    notice: text(find(failureTree, 'p', (props) => props['aria-live'] === 'polite')),
     username: find(
       failureTree,
       'input',
