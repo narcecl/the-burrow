@@ -556,7 +556,7 @@ describe('The Calendar leaves the rest of the Burrow alone', () => {
   test('the five phone bar slots are the approved ones, and the Calendar is not among them', () => {
     expect(MOBILE_PINNED_HREFS).toEqual([
       '/',
-      '/remembrall',
+      '/grocery',
       '/tasks',
       '/owlery',
     ]);

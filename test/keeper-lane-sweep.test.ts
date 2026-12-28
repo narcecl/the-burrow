@@ -65,12 +65,11 @@ function freshApp(): App {
   return app;
 }
 
-/** Every admin route, plus Anki's live parent-or-switched-member door. Keep
- * its original off-member and parent-agent denial probes in this census. */
+/** Every admin route. */
 function adminRoutes(): AdminRoute[] {
   return MODULES.flatMap((module) =>
     module.routes
-      .filter((route) => route.admin === true || (module.id === 'scriptorium' && ['/anki/open','/anki/status'].includes(route.path)))
+      .filter((route) => route.admin === true)
       .map((route) => ({
         module: module.id,
         method: route.method,
@@ -93,13 +92,6 @@ function call(app: App, route: AdminRoute, bearer: string): Promise<Response> {
     host: 'burrow.local',
     authorization: `Bearer ${bearer}`,
   };
-  // S5 adds a navigation-only route: keep the existing access/demotion
-  // assertions, and supply the route's required browser navigation shape.
-  if (route.path === '/api/m/scriptorium/anki/open') {
-    headers['sec-fetch-dest'] = 'document';
-    headers['sec-fetch-mode'] = 'navigate';
-    headers['sec-fetch-user'] = '?1';
-  }
   let body: string | undefined;
   if (route.method !== 'GET') {
     headers['content-type'] = 'application/json';

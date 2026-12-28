@@ -12,7 +12,6 @@ type App = ReturnType<typeof createApp>;
 const MEMBER_NAV = [
   { label: 'Home', glyph: '🏠', href: '/', order: 10 },
   { label: 'The Calendar', glyph: '🗓', href: '/calendar', order: 18 },
-  { label: 'Remembrall', glyph: '📖', href: '/remembrall', order: 20 },
   { label: 'The Owlery', glyph: '✉', href: '/owlery', order: 40 },
   { label: 'Music', glyph: '♫', href: '/music', order: 61 },
   { label: 'Tasks', glyph: '✅', href: '/tasks', order: 72 },
@@ -29,13 +28,6 @@ const BRANDING = {
 };
 
 const MEMBER_WIDGETS = {
-  scriptorium: {
-    due: 0,
-    mastered: 0,
-    studied_today: { reviews: 0, minutes: 0 },
-    decks: [],
-    verses: 0,
-  },
   owlery: { sealed: 0 },
   music: { room: null },
   pensieve: { status: 'not_connected', asOf: null, total: 0, dayYears: [], years: [] },
@@ -216,7 +208,7 @@ describe('guest RBAC and Keeper API', () => {
 
     for (const path of [
       '/api/m/owlery/mailbox',
-      '/api/m/scriptorium/queue',
+      '/api/m/tasks/today',
       '/api/admin/people',
     ]) {
       expect((await app.fetch(request(path, { cookie: guestCookie }))).status).toBe(403);

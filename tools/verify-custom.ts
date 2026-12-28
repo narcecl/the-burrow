@@ -179,7 +179,6 @@ export const FORBIDDEN_PRIVATE_PATHS = [
   'data/esv.json',
   'data/narration',
   'data/anki-export-2024-04-27.md',
-  'data/remembrall',
   'sidecar',
   'briefs',
   'server/arcade.ts',

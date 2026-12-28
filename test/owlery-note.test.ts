@@ -29,7 +29,7 @@ import {
   WALL_UNCLEAR_MS,
 } from '../server/modules/owlery/note.ts';
 import { RESERVED_MIGRATIONS } from '../server/modules/reserved-migrations.ts';
-import { seedContent, seedUsers, userId } from '../server/seed.ts';
+import { seedUsers, userId } from '../server/seed.ts';
 import { TextNormalization } from '../server/lib/text.ts';
 
 type App = ReturnType<typeof createApp>;
@@ -455,7 +455,6 @@ describe('the note is durable: it exports and restores with the Burrow (ISC-57)'
     // The keeper's lines in server/restore-drill.ts (NOTE_CARRIED): before them the drill only counted the note's rows.
     const live = freshDb();
     seedUsers(live);
-    seedContent(live);
     const at = new Date('2026-11-22T15:00:00.000Z');
     addStroke(live, line('lineAAAA1', 'gold', 3), at);
     addStroke(live, line('lineBBBB2', 'blue', 2), new Date(at.getTime() + 1000));

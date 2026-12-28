@@ -6,7 +6,6 @@ import { actorPerson, actorRef, boundKeeper, getUser, keeperPerson } from '../..
 import { audit } from '../../audit.ts';
 import { namePeople } from '../../lib/guests.ts';
 import { badRequest, forbidden, HttpError, json, notFound, matchPath } from '../../lib/http.ts';
-import { isProvidedHabit } from '../../daily-habits.ts';
 import { now, sha256 } from '../../lib/ids.ts';
 import { dayOf, shiftDay } from '../calendar/time.ts';
 import { validTaskDay } from './rules.ts';
@@ -127,16 +126,7 @@ function recordPayload(ctx: Ctx) {
   }).filter(task => task.cells.some(c => c.state !== 'not_due'));
   return { user_id: user, days, tasks };
 }
-/**
- * A habit another module keeps (the Remembrall task) ticks itself when its work is done: no tap,
- * PIN, agent or voice may tick, untick, step, send back or pardon it (ISC-94, ISC-112).
- */
-function refuseProvided(id: unknown): void {
-  if (isProvidedHabit(id))
-    throw new HttpError(409, 'this one ticks itself when its work is done', 'ticks_itself');
-}
 function markTarget(ctx: Ctx, b: Record<string, unknown>, allowPast = false) {
-  refuseProvided(b.task_id);
   const user = viewer(ctx, b.user_id), day = b.day ?? todayKey();
   if (!validTaskDay(day) || day > todayKey() || (!allowPast && day !== todayKey()) || (allowPast && day < shiftDay(todayKey(), -13)))
     throw badRequest(allowPast ? 'choose a day in the two-week record' : 'tick today only');
@@ -287,7 +277,6 @@ const routes: BurrowModule['routes'] = [
     } },
   { method: 'POST', path: '/pardons', scope: 'tasks:write', admin: true, handler: async (ctx) => {
       const by = parent(ctx), b = objectBody(await ctx.body());
-      refuseProvided(b.task_id);
       const user = person(ctx.db, b.user_id), day = b.day;
       if (!validTaskDay(day) || day > todayKey())
         throw badRequest('choose a due day through today');

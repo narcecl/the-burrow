@@ -41,7 +41,6 @@ export const WALL_BLOCK_PLACES: Record<string, readonly WallView[]> = {
   // also carries the family's note from this block (F6, lane E), which moved that pin with this line.
   owlery: ['home', 'day'],
   tasks: ['home', 'family'],
-  scriptorium: ['home', 'family'],
   house: ['home'],
 };
 

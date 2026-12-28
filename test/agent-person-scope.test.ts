@@ -56,8 +56,7 @@ function plantToken(app: App, name: string, boundTo: string | null): string {
       rid('agent'),
       name,
       sha256(raw),
-      'core:read core:write owlery:read owlery:write ' +
-        'grocery:read grocery:write scriptorium:read scriptorium:write',
+      'core:read core:write owlery:read owlery:write grocery:read grocery:write',
       boundTo,
       new Date().toISOString(),
     );
@@ -110,13 +109,6 @@ const SITES = [
     keeperMayName: false,
   },
   {
-    site: 'scriptorium /ladder',
-    path: '/api/m/scriptorium/ladder',
-    method: 'GET',
-    body: undefined as unknown,
-    keeperMayName: true,
-  },
-  {
     site: 'core /api/home',
     path: '/api/home',
     method: 'GET',
@@ -149,7 +141,7 @@ describe('An agent acts only as the person it is bound to (ISC-532)', () => {
     claimOwl(app.db, userId('Alex'), 3, 'Alex Sweep');
     const hers = plantToken(app, 'nora agent', nora);
     const unbound = plantToken(app, 'unbound agent', null);
-    expect(SITES.length).toBe(7);
+    expect(SITES.length).toBe(6);
 
     const seen: string[] = [];
     const want: string[] = [];
@@ -170,12 +162,12 @@ describe('An agent acts only as the person it is bound to (ISC-532)', () => {
       seen.push(`${site} unbound → ${nobody.status}`);
       want.push(`${site} unbound → 403`);
     }
-    expect(seen).toHaveLength(28);
+    expect(seen).toHaveLength(24);
     expect(seen).toEqual(want);
     app.db.close();
   });
 
-  test('a Keeper-bound token reaches further only where a Keeper already could', async () => {
+  test('a Keeper-bound token reaches no further than a Keeper already could', async () => {
     const app = freshApp();
     const maya = userId('Maya');
     claimOwl(app.db, userId('Nora'), 1, 'Nora Sweep');
@@ -184,42 +176,20 @@ describe('An agent acts only as the person it is bound to (ISC-532)', () => {
     const keeper = plantToken(app, 'alex agent', userId('Alex'));
 
     const seen: string[] = [];
-    const want: string[] = [];
-    for (const { site, path, method, keeperMayName, body } of SITES) {
+    for (const { site, path, method, body } of SITES) {
       const join = path.includes('?') ? '&' : '?';
       const response = await call(app, `${path}${join}user=${maya}`, { bearer: keeper }, method, body);
       seen.push(`${site} → ${response.status}`);
-      want.push(`${site} → ${keeperMayName ? 200 : 403}`);
     }
-    expect(new Set(want.map((line) => line.slice(-3))).size).toBe(2);
-    expect(seen).toEqual(want);
+    expect(seen.every((line) => line.endsWith('→ 403'))).toBe(true);
 
+    // Demotion cannot widen the lane either.
     updateUser(app.db, userId('Alex'), { role: 'member' });
-    const widening = SITES.filter((s) => s.keeperMayName);
-    expect(widening.length).toBeGreaterThan(0);
-    for (const { site, path, method, body } of widening) {
+    for (const { site, path, method, body } of SITES) {
       const join = path.includes('?') ? '&' : '?';
       const after = await call(app, `${path}${join}user=${maya}`, { bearer: keeper }, method, body);
       expect(`${site} demoted → ${after.status}`).toBe(`${site} demoted → 403`);
     }
-    app.db.close();
-  });
-
-  test('ISC-534 the EIGHTH site: scriptorium /decks names only its own person', async () => {
-    const app = freshApp();
-    const nora = userId('Nora');
-    const hers = plantToken(app, 'nora decks', nora);
-    const unbound = plantToken(app, 'unbound decks', null);
-    const path = '/api/m/scriptorium/decks';
-
-    expect((await call(app, path, { bearer: hers })).status).toBe(200);
-    expect((await call(app, `${path}?user=${nora}`, { bearer: hers })).status).toBe(200);
-    const forged = await call(app, `${path}?user=${userId('Maya')}`, { bearer: hers });
-    expect(forged.status).toBe(403);
-    expect(((await forged.json()) as { message: string }).message).toBe(
-      'a bound token acts only as its own person',
-    );
-    expect((await call(app, `${path}?user=${nora}`, { bearer: unbound })).status).toBe(403);
     app.db.close();
   });
 
@@ -272,7 +242,7 @@ describe('An agent acts only as the person it is bound to (ISC-532)', () => {
         expect(`${site} member → ${member.status}`).not.toBe(`${site} member → 500`);
       }
     }
-    expect(seen).toHaveLength(21);
+    expect(seen).toHaveLength(18);
     expect(seen.filter((line) => line.endsWith('→ 500'))).toEqual([]);
     app.db.close();
   });

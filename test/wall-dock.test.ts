@@ -246,7 +246,6 @@ const PANEL = {
     copywork: { assignments: [{ id: 'c1', user_id: 'u-eli', name: 'Eli', glyph: '🐢', reps_done: 1, reps_assigned: 3 }] },
     christmas: { edition: 2026, familyNumber: 4 },
     tasks: BOARD,
-    scriptorium: { people: [{ id: 'u-nora', name: 'Nora', glyph: '🦊', due: 3, mastered: 12, studied_today: { reviews: 5, minutes: 4 } }], verse: { reference: 'John 3:16', text: 'For God so loved the world.' } },
     typing: { week: '2026-W47', top: [{ name: 'Nora', gain: 4 }] },
     telly: { now: '2026-11-21T16:00:00.000Z', day: '2026-11-21', playing: [], pool: null, plex: { configured: true, reachable: true }, line: 'Nothing on the Telly.' },
   },
@@ -331,9 +330,6 @@ describe('ISC-32 FAMILY opens the tasks board for every child, ticking behind he
     expect(html).toContain('Open Nora’s list with a PIN');
     expect(html).toContain('Open Eli’s list with a PIN');
     expect(html).toContain('Tap your face, then your PIN, to tick your list.');
-    expect(html).toContain('aria-label="The Remembrall"');
-    expect(html).toContain('3 <small>due</small>');
-    expect(html).toContain('5 · 4 min');
     expect(html).toContain('telly-panel');
     expect(html).toMatch(/data-wall-page="more"/);
   });
@@ -376,7 +372,7 @@ describe('ISC-13 each block behind a door is on that door', () => {
   const marks: Record<string, string> = {
     calendar: 'class="cal-panel"', pensieve: 'class="pv-panel"', devotions: 'class="bread-panel"', grocery: 'panel-groceries',
     owlery: 'ow-panel-post', copywork: 'quill-panel', christmas: 'data-christmas-wall', tasks: 'aria-label="Tasks board"',
-    scriptorium: 'wall-remembrall', typing: 'typing', telly: 'telly-panel',
+    typing: 'typing', telly: 'telly-panel',
   };
   test('reachable: every door names its blocks from the contract, and draws each one', () => {
     const doors = ['day', 'family'] as const;

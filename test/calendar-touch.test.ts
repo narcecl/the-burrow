@@ -27,7 +27,7 @@ function bodies(css: string, selector: string): string[] {
 /** A phone-sized nav so the six slots are the ones a child actually taps. */
 const NAV: NavItem[] = [
   { href: '/', label: 'Home', glyph: '🏠', order: 0 },
-  { href: '/remembrall', label: 'The Remembrall', glyph: '📖', order: 1 },
+  { href: '/grocery', label: 'Groceries', glyph: '🧺', order: 1 },
   { href: '/prayer', label: 'Prayer', glyph: '🙏', order: 2 },
   { href: '/owlery', label: 'The Owlery', glyph: '🦉', order: 3 },
   { href: '/training', label: 'Training Grounds', glyph: '⚔', order: 4 },
@@ -83,7 +83,7 @@ describe('The Calendar on glass', () => {
     expect(html.length).toBeGreaterThan(0);
     expect(MOBILE_PINNED_HREFS).toEqual([
       '/',
-      '/remembrall',
+      '/grocery',
       '/tasks',
       '/owlery',
     ]);

@@ -20,7 +20,6 @@ import type { DB } from '../../db.ts';
 import { audit } from '../../audit.ts';
 import { actorRef, getUser, keeperPerson } from '../../actor.ts';
 import { badRequest, forbidden, HttpError } from '../../lib/http.ts';
-import { isProvidedHabit } from '../../daily-habits.ts';
 import { ruleSignature } from '../../../shared/tasks-words.ts';
 import { family, objectBody, person, saveTask, taskById, taskParts, tasksIn, type Task } from './model.ts';
 import { addKoinRow, balanceOf, historyOf, koinVia, phoneParent } from './koin.ts';
@@ -55,7 +54,7 @@ export function koinFamily(db: DB) {
   const girls = family(db).filter((p) => p.role === 'member');
   return {
     people: girls.map(({ id, name, glyph }) => ({ id, name, glyph, earns: earnsKoin(db, id), balance: balanceOf(db, id), history: historyOf(db, id) })),
-    tasks: tasksIn(db).filter((t) => !t.archived_at && !isProvidedHabit(t.id)).map((t) => ({
+    tasks: tasksIn(db).filter((t) => !t.archived_at).map((t) => ({
       id: t.id, name: t.name, picture: t.picture, who: t.who, mode: t.mode, parts: taskParts(t), pays: payOf(t.worth),
       // An older export can hold a fraction or a number past 500; it pays nothing until set again.
       needs_setting: t.worth !== null && t.worth !== 0 && payOf(t.worth) === null,
@@ -112,7 +111,6 @@ export const koinRoutes: BurrowModule['routes'] = [
     if (!validPay(b.koin)) throw badRequest('what a task pays is a whole number of Koin from 0 to 500');
     return ctx.db.transaction(() => {
       phoneParent(ctx);
-      if (isProvidedHabit(ctx.params.task_id)) throw new HttpError(409, 'this one ticks itself and pays nothing', 'ticks_itself');
       const task = taskById(ctx.db, ctx.params.task_id!);
       if (task.archived_at) throw badRequest('that task is archived');
       const worth = b.koin === 0 ? null : (b.koin as number | null), changed = task.worth !== worth;

@@ -53,7 +53,6 @@ const MAX_FAILS_PER_IP = 20;
  * label in `server/admin.ts` beside it.
  */
 export const KEEPER_SCOPES: readonly string[] = [
-  'scriptorium:keeper', // The Remembrall — the deck shelf, drafts, bulk edits.
   'owlery:keeper', // The Owlery — a child's owl, tended for her.
   'grocery:keeper', // Groceries — no grown-up routes today; parity.
   'calendar:keeper', // The Calendar — pause, resume, sync a feed.

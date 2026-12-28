@@ -224,14 +224,14 @@ describe('Phase 7 Grocery family surface', () => {
     expect(source('client/src/home-plan.ts')).toContain('if (grocery && grocery.needs > 0) {');
   });
 
-  test('the phone bar is the approved five slots, and Groceries are not on it', () => {
+  test('the phone bar is the approved five slots, with Groceries on it', () => {
     expect(MOBILE_PINNED_HREFS).toEqual([
       '/',
-      '/remembrall',
+      '/grocery',
       '/tasks',
       '/owlery',
     ]);
-    expect(MOBILE_PINNED_HREFS).not.toContain('/grocery');
+    expect(MOBILE_PINNED_HREFS).toContain('/grocery');
   });
 
   test('all interactive labels and targets clear their touch floors', () => {

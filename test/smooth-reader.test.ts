@@ -151,7 +151,7 @@ describe('never-stale', () => {
 
   test('near misses stay keepable: the gate names data, not whole modules', () => {
     for (const address of ['/api/home', '/api/m/tasks/zone-mode/settings', '/api/m/prayer/book/audio', '/api/m/telly/history?days=7',
-      '/api/m/scriptorium/ladder?user=x', '/api/m/owlery/mailbox', '/api/m/grocery/state', '/api/people']) {
+      '/api/m/tasks/today', '/api/m/owlery/mailbox', '/api/m/grocery/state', '/api/people']) {
       expect(keepable(address), address).toBe(true);
     }
   });
@@ -296,7 +296,7 @@ describe('house day', () => {
       console.log(JSON.stringify({ zone: Intl.DateTimeFormat().resolvedOptions().timeZone, local, house: houseDay(),
         copy: kept(() => call('/api/m/grocery/state')) ?? null }));
     `;
-    const run = Bun.spawnSync(['bun', '--eval', script], { cwd: ROOT, env: { ...process.env, TZ: 'America/Los_Angeles' }, timeout: 15000 });
+    const run = Bun.spawnSync(['bun', '--no-env-file', '--eval', script], { cwd: ROOT, env: { ...process.env, TZ: 'America/Los_Angeles' }, timeout: 15000 });
     expect(run.exitCode, run.stderr.toString()).toBe(0);
     const out = JSON.parse(run.stdout.toString().trim().split('\n').pop()!);
     expect(out).toEqual({ zone: 'America/Los_Angeles', local: '2026-11-12', house: '2026-11-13', copy: null });
@@ -506,7 +506,7 @@ describe('lost authorization', () => {
 // ── withheld (ISC-85) ────────────────────────────────────────────────────────
 
 describe('withheld', () => {
-  const home = { nav: [], widgets: { telly: { line: '30 min' }, calendar: { line: 'free' }, music: { playing: true }, scriptorium: { due: 4 } } };
+  const home = { nav: [], widgets: { telly: { line: '30 min' }, calendar: { line: 'free' }, music: { playing: true } } };
 
   test('a kept /api/home holds none of the three never-stale fields; the screen still gets the whole answer', async () => {
     openAs(STAMP.a);
@@ -515,13 +515,13 @@ describe('withheld', () => {
     const page = keptPage(() => api.home());
     expect(page).toBeDefined();
     expect([...page!.withheld].sort()).toEqual([...WITHHELD['/api/home']].sort());
-    expect(page!.value).toEqual({ nav: [], widgets: { scriptorium: { due: 4 } } } as never);
+    expect(page!.value).toEqual({ nav: [], widgets: {} } as never);
     expect(JSON.stringify(page!.value)).not.toMatch(/30 min|free|playing/);
   });
 
   test('a field absent from the real answer is not reported as withheld', () => {
     openAs(STAMP.a);
-    land('/api/home', { nav: [], widgets: { calendar: { line: 'busy' }, scriptorium: { due: 1 } } });
+    land('/api/home', { nav: [], widgets: { calendar: { line: 'busy' } } });
     const page = keptPage(() => api.home());
     expect([...page!.withheld]).toEqual(['widgets.calendar']);
   });

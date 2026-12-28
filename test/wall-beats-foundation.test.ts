@@ -344,7 +344,7 @@ describe('migration names held for the lanes', () => {
 
   test('no registered migration takes a held number under another name', () => {
     const registered = allMigrations().map(({ name }) => name);
-    expect(registered.length).toBeGreaterThan(20);
+    expect(registered.length).toBeGreaterThan(15);
     const taken = registered.filter((name) => held.some((h) => slot(h) === slot(name) && h !== name));
     expect(taken).toEqual([]);
   });

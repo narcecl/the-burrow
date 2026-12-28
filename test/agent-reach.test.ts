@@ -167,7 +167,7 @@ describe('the agent-reach audit', () => {
     expect(groups.has('core')).toBe(true);
     expect(groups.has('admin')).toBe(true);
     // The admin group covers the whole Keeper's-desk surface in `admin.ts`.
-    expect(ADMIN_ROUTES.length).toBeGreaterThanOrEqual(21);
+    expect(ADMIN_ROUTES.length).toBeGreaterThanOrEqual(19);
     expect(ADMIN_ROUTES.every((route) => route.path.startsWith('/api/admin/'))).toBe(true);
   });
 

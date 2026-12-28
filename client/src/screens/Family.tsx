@@ -1,14 +1,12 @@
 import { useEffect, useState } from 'react';
 import {
   api,
-  formatStudiedToday,
   isRefusal,
   type FamilyPerson,
   type Mailbox,
   type Owl,
   type Person,
   type PrayerWeek,
-  type Progress,
   type WellnessDay,
 } from '../api.ts';
 import { kept } from '../kept.ts';
@@ -228,7 +226,6 @@ export function Family({
   seenAs?: boolean;
 }) {
   const [people, setPeople] = useState<FamilyPerson[]>(() => kept(() => api.people()) ?? []);
-  const [progress, setProgress] = useState<Progress[]>(() => kept(() => api.progress()) ?? []);
   const [owls, setOwls] = useState<Owl[]>([]);
   const [mailboxState, setMailboxState] = useState<FamilyMailboxState>(() => {
     const box = kept(() => api.mailbox());
@@ -238,21 +235,17 @@ export function Family({
   useEffect(() => {
     const refused = (clear: () => void) => (error: unknown) => { if (isRefusal(error)) clear(); };
     api.people().then(setPeople).catch(refused(() => setPeople([])));
-    api.progress().then(setProgress).catch(refused(() => setProgress([])));
     api.owls().then(({ owls }) => setOwls(owls)).catch(() => {});
     api.mailbox()
       .then((mailbox) => setMailboxState({ kind: 'ready', mailbox }))
       .catch((error: unknown) => setMailboxState((now) => (now.kind === 'ready' && !isRefusal(error) ? now : { kind: 'failed' })));
   }, []);
 
-  const byId = new Map(progress.map((p) => [p.id, p]));
-
   return (
     <div className="touch wide">
       <Masthead title="Family Cards" sub="one for everybody" />
       <div className="fcards">
         {people.map((p) => {
-          const prog = byId.get(p.id);
           const profilePath = `/family/${encodeURIComponent(p.slug)}`;
           const sendState = familySendState(me.id, p.id, mailboxState);
           const owl = owls.find((candidate) => candidate.user_id === p.id);
@@ -275,12 +268,6 @@ export function Family({
               <p className="yr">{familyLine(p, people)}</p>
               <dl>
                 <div><dt>Birthday</dt><dd>{formatBirthday(p.birthday)}</dd></div>
-                <div><dt>Verses known</dt><dd>{prog ? prog.mastered : '—'}</dd></div>
-                <div><dt>Due today</dt><dd>{prog ? prog.due : '—'}</dd></div>
-                <div>
-                  <dt>Studied today</dt>
-                  <dd>{prog ? formatStudiedToday(prog.studied_today).replace(' · ', ' reviews · ') : '—'}</dd>
-                </div>
                 {owlLine ? (
                   <div className="fc-owl-row">
                     <dt>{owlLine.dt.replace(/(\S)\(/g, '$1 (')}</dt>

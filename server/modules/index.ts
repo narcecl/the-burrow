@@ -1,7 +1,5 @@
 import type { DB } from '../db.ts';
 import type { BurrowModule } from '../module.ts';
-import { habitsFrom } from '../daily-habits.ts';
-import { scriptorium } from './scriptorium/index.ts';
 import { owlery } from './owlery/index.ts';
 import { grocery } from './grocery/index.ts';
 import { calendar } from './calendar/index.ts';
@@ -18,10 +16,7 @@ import { house } from './house/index.ts';
  * navigation, the home screen, the wall panel and the export — with no other
  * edit anywhere in the codebase. (ISC-42)
  */
-export const MODULES: BurrowModule[] = [scriptorium, owlery, grocery, calendar, music, pensieve, tasks, house];
-
-// Tasks asks the registered modules for the daily habits they keep (the contract's `dailyHabits`).
-habitsFrom(() => MODULES);
+export const MODULES: BurrowModule[] = [owlery, grocery, calendar, music, pensieve, tasks, house];
 
 export function moduleById(id: string): BurrowModule | undefined {
   return MODULES.find((m) => m.id === id);

@@ -31,8 +31,8 @@ test('ISC-29: every users query that hands out a name goes through the one name 
   const sites = paths.flatMap((path) => guestNameSites(path, readFileSync(path)));
   const named = sites.filter((site) => site.selectsName);
   // Audit the audit: a sweep that finds no names has looked at nothing.
-  expect(named.length).toBeGreaterThanOrEqual(60);
-  expect(named.filter((site) => site.reason?.startsWith('filtered by helper')).length).toBeGreaterThanOrEqual(20);
+  expect(named.length).toBeGreaterThanOrEqual(40);
+  expect(named.filter((site) => site.reason?.startsWith('filtered by helper')).length).toBeGreaterThanOrEqual(10);
   const bypasses = named.filter((site) => !NAME_DISPOSITIONS.some((label) => site.reason?.startsWith(`${label}: `)));
   const pending = (site: { path: string; text: string }) =>
     PRAYER_LANE_PENDING.some((entry) => entry.path === site.path && site.text.includes(entry.text));
@@ -138,27 +138,18 @@ test('ISC-62: only the five exact disposition labels with explanatory text are a
   }
 });
 
-test('ISC-62: duplicate allowlisted declarations confer no disposition', () => {
-  const declaration = 'function exportScriptorium() { db.query("SELECT * FROM users"); }';
-  const sites = guestSites('server/modules/scriptorium/index.ts', bytes(`${declaration}\n${declaration}`));
-  expect(sites).toHaveLength(2);
-  expect(sites.map(site => site.reason)).toEqual([null, null]);
-});
-
 test('ISC-62: every real function allowlist entry is declared exactly once', () => {
   const paths = [...new Bun.Glob('server/**/*.ts').scanSync('.')];
   expect(paths.length).toBeGreaterThan(0);
   const counts = paths.flatMap(path => Object.entries(sweep.guestFunctionCounts(path, readFileSync(path))));
-  expect(counts).toHaveLength(5);
-  for (const [name, count] of counts) expect(count, name).toBe(1);
+  expect(counts).toHaveLength(0);
 });
 
 test('ISC-6: scan includes users queries after NUL bytes and does not allow unrelated functions', () => {
   expect(guestSites('server/new.ts', bytes('\0\nconst row = db.query("SELECT * FROM users");'))).toEqual([
     { path: 'server/new.ts', line: 2, text: 'const row = db.query("SELECT * FROM users");', reason: null },
   ]);
-  const source = 'function exportScriptorium() { db.query("SELECT * FROM users"); }\nfunction leak() { db.query("SELECT * FROM users"); }';
-  const sites = guestSites('server/modules/scriptorium/index.ts', bytes(source));
-  expect(sites[0]!.reason).toContain('export');
-  expect(sites[1]!.reason).toBeNull();
+  const source = 'function exportThing() { db.query("SELECT * FROM users"); }\nfunction leak() { db.query("SELECT * FROM users"); }';
+  const sites = guestSites('server/new.ts', bytes(source));
+  expect(sites.map((site) => site.reason)).toEqual([null, null]);
 });

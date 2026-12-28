@@ -25,18 +25,11 @@ import {
 import { SignIn } from './screens/SignIn.tsx';
 import { Home } from './screens/Home.tsx';
 import { Owlery } from './screens/Owlery.tsx';
-import { Review } from './screens/Review.tsx';
 import { makeSessionReader } from './live-session.ts';
 import { Family } from './screens/Family.tsx';
 import { Profile } from './screens/Profile.tsx';
 import { Panel } from './screens/Panel.tsx';
-import { Shelf } from './screens/Shelf.tsx';
-import { DeckBrowser } from './screens/DeckBrowser.tsx';
-import { Stats } from './screens/Stats.tsx';
 import { Admin } from './screens/Admin.tsx';
-import { RemembrallRouter } from './screens/remembrall/Router.tsx';
-import { oldRemembrallPath, remembrallDoor, switchedRemembrall } from './screens/remembrall/door.ts';
-import { Illuminator } from './screens/Illuminator.tsx';
 import { Tasks } from './screens/Tasks.tsx';
 import { TasksKeeperArea } from './screens/TasksKeeper.tsx';
 import { TasksFamily } from './screens/TasksFamily.tsx';
@@ -73,11 +66,6 @@ type LegacyLocation = Pick<Location, 'pathname' | 'search' | 'hash'>;
 
 export { MOBILE_PINNED_HREFS };
 
-export function remembrallUsesAnki(path: string, me: Pick<Person, 'anki' | 'role' | 'remembrall'>): boolean {
-  if (switchedRemembrall(me)) return false;
-  return me.role !== 'guest' && me.anki !== undefined && (path === '/review' || path === '/remembrall' || path.startsWith('/remembrall/') || path.startsWith('/decks/'));
-}
-
 export function perchChannelsToMark(_data: PerchState | null): PerchChannel[] {
   return [];
 }
@@ -86,10 +74,6 @@ export function navHrefIsActive(href: string, path: string): boolean {
   return (
     href === path ||
     (href === '/family' && path.startsWith('/family/')) ||
-    (href === '/remembrall' &&
-      (path.startsWith('/decks/') ||
-        path.startsWith('/remembrall/') ||
-        path === '/illuminator')) ||
     (['/calendar', '/tasks', '/wall-settings'].includes(href) && path.startsWith(`${href}/`))
   );
 }
@@ -195,16 +179,7 @@ export function familyMoreDialogKey(
   }
 }
 
-/** Keep old bookmarks alive without treating similarly named paths as ours. */
-export function remembrallRedirect(location: LegacyLocation): string | null {
-  const { pathname, search, hash } = location;
-  if (pathname !== '/scriptorium' && !pathname.startsWith('/scriptorium/')) return null;
-  return `/remembrall${pathname.slice('/scriptorium'.length)}${search}${hash}`;
-}
-
 function routedPath(): string {
-  const redirect = remembrallRedirect(window.location);
-  if (redirect) window.history.replaceState(window.history.state, '', redirect);
   return window.location.pathname;
 }
 
@@ -305,9 +280,7 @@ export function App() {
     const refresh = () => { void loadSession(); };
     refresh();
     window.addEventListener('focus', refresh);
-    const inRemembrall = !switchedRemembrall(me) && (path === '/review' || path === '/remembrall' || path.startsWith('/remembrall/') || path.startsWith('/decks/'));
-    const timer = inRemembrall ? setInterval(refresh, 5000) : undefined;
-    return () => { sessionReader.invalidate(); clearInterval(timer); window.removeEventListener('focus', refresh); };
+    return () => { sessionReader.invalidate(); window.removeEventListener('focus', refresh); };
   }, [path, me?.id]);
 
   useEffect(() => {
@@ -315,21 +288,6 @@ export function App() {
     window.history.replaceState({}, '', '/');
     restamp();
     setPath('/');
-  }, [me, path]);
-
-  useEffect(() => {
-    if (path !== '/illuminator' || !me || me.role === 'admin') return;
-    window.history.replaceState({}, '', '/');
-    restamp();
-    setPath('/');
-  }, [me, path]);
-
-  useEffect(() => {
-    const to = me ? remembrallDoor(path, window.location.search, me)?.replace : null;
-    if (!to) return;
-    window.history.replaceState({}, '', to);
-    restamp();
-    setPath(to);
   }, [me, path]);
 
   useEffect(() => {
@@ -402,11 +360,6 @@ export function App() {
     return <SignIn onDone={loadSession} />;
   }
 
-  const door = oldRemembrallPath(path) ? remembrallDoor(path, window.location.search, me) : null;
-
-  if (!door && path === '/review') return <Review onLeave={() => go('/')} />;
-
-  const deckSlug = path.startsWith('/decks/') ? path.slice('/decks/'.length) : null;
   const familySlug = path.startsWith('/family/') ? safeSegment(path.slice('/family/'.length)) : null;
 
   const active = (href: string) => navHrefIsActive(href, path);
@@ -414,9 +367,7 @@ export function App() {
   const visibleNav = nav;
   const { groups: navGroups, keeper: keeperNav } = groupNavigation(visibleNav);
 
-  const routed = (door ? (
-    <RemembrallRouter me={me} path={door.path} search={door.search} go={go} />
-  ) : null) ?? (
+  const routed = (
     path === '/family' ? (
       <Family me={me} go={go} seenAs={!!impersonating} />
     ) : familySlug ? (
@@ -441,21 +392,13 @@ export function App() {
       <CalendarKeeper />
     ) : path === '/calendar' ? (
       <Calendar me={me} go={go} />
-    ) : path === '/remembrall/stats' ? (
-      <Stats me={me} />
-    ) : deckSlug ? (
-      <DeckBrowser slug={deckSlug} me={me} go={go} />
-    ) : path === '/remembrall' ? (
-      <Shelf go={go} me={me} />
-    ) : path === '/illuminator' && me.role === 'admin' ? (
-      <Illuminator go={go} />
     ) : path === '/admin' && me.role === 'admin' ? (
-      <Admin remembrall={me.remembrall} />
+      <Admin />
     ) : null);
 
   const screen = routed ?? (
     <HomeDoor path={path} land={() => { window.history.replaceState({}, '', '/'); setPath('/'); }}>
-      <Home key={`${me.id}:${me.anki ?? 'off'}`} me={me} go={go} />
+      <Home key={me.id} me={me} go={go} />
     </HomeDoor>
   );
   const screenKey = `${me.id}|${impersonating?.real.id ?? '-'}|${impersonating?.as.id ?? '-'}|${me.role}|${screenGen}`;
