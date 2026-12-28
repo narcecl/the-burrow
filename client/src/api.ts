@@ -1968,7 +1968,7 @@ export async function call<T>(path: string, init: RequestInit = {}): Promise<T> 
           if (t.epoch !== identityEpoch()) { settled(t); return never<T>(); }
           unreachable(t);
         }
-        throw new ApiError(res.status, body?.message ?? 'something went wrong', body?.error, body);
+        throw new ApiError(res.status, body?.message ?? 'Algo salió mal', body?.error, body);
       }
       if (write) {                                       // 7. the marks land before the event
         report();
@@ -1980,7 +1980,7 @@ export async function call<T>(path: string, init: RequestInit = {}): Promise<T> 
       if (arrival.landing === 'deliver') return (arrival.text === text ? body : JSON.parse(arrival.text)) as T;
       if (arrival.landing === 'abandon') return never<T>();
       init.signal?.throwIfAborted();
-      if (sends >= 3) throw new StaleReadError('That page changed while it was opening. Try again.');
+      if (sends >= 3) throw new StaleReadError('Esa página cambió mientras se abría. Intenta de nuevo.');
       t = ticket(path, t.origin);
       if (!t) return never<T>();
     }
@@ -2079,7 +2079,7 @@ async function gcCall<T>(path: string, init: RequestInit = {}): Promise<T> {
     if (documentRetired()) return never<T>();
     if (!response.ok) {
       const failure = body as GCErrorResponse & { message?: string };
-      throw new GCApiError(response.status, failure.error ?? failure.message ?? 'The GC list could not be read.', failure.code, failure.state);
+      throw new GCApiError(response.status, failure.error ?? failure.message ?? 'No se pudo leer la lista de GC.', failure.code, failure.state);
     }
     return body as T;
   } finally {
@@ -2417,12 +2417,12 @@ export const api = {
   tasksRequest: <T,>(path: string, method='GET', body?: unknown) => call<T>(`/api/m/tasks${path}`, {method,...(body === undefined ? {} : {body:JSON.stringify(body)})}),
   async tasksAudio(path: string, signal: AbortSignal, wallSession?: string): Promise<Blob> {
     const expected=wallSession?'/api/panel/m/tasks/tasks/':'/api/m/tasks/tasks/';
-    if(!path.startsWith(expected)||!path.endsWith('/audio')||path.includes('?')||path.includes('#'))throw new Error('That voice address is not a task.');
+    if(!path.startsWith(expected)||!path.endsWith('/audio')||path.includes('?')||path.includes('#'))throw new Error('Esa dirección de voz no es una tarea.');
     const sent=sending(path,'GET',wallSession?{'X-Burrow-Wall-Session':wallSession}:{});
     if(!sent)return never<Blob>();
     const response=await fetch(path,{signal,credentials:'same-origin',headers:wallSession?{'X-Burrow-Wall-Session':wallSession}:{}});
     if(!admitted(sent,response))return never<Blob>();
-    if(!response.ok)throw new ApiError(response.status,'Daddy’s voice could not be played.');
+    if(!response.ok)throw new ApiError(response.status,'No se pudo reproducir la voz de Papá.');
     return response.blob();
   },
   tasksKeeper: (user: string) => call<TasksKeeperPayload>(`/api/m/tasks/keeper?user=${encodeURIComponent(user)}`),
@@ -2598,7 +2598,7 @@ export const api = {
       ok = res.ok;
       const body = await res.json().catch(() => null);
       if (documentRetired()) return never<SchoolNarrationRecord>();
-      if (!res.ok) throw new ApiError(res.status, body?.message ?? 'that narration did not go');
+      if (!res.ok) throw new ApiError(res.status, body?.message ?? 'no se pudo enviar la narración');
       return body as SchoolNarrationRecord;
     } finally {
       reportWrite('/api/m/school/narrations', 'POST', ok);
@@ -2628,12 +2628,12 @@ export const api = {
       if (documentRetired()) return never<{ draft: SchoolDraft }>();
       if (res.status === 409) {
         throw new SchoolDraftConflictError(
-          body?.message ?? 'that draft changed while you were writing',
+          body?.message ?? 'ese borrador cambió mientras escribías',
           body?.draft ?? null,
         );
       }
       if (!res.ok) {
-        throw new ApiError(res.status, body?.message ?? 'that draft did not save');
+        throw new ApiError(res.status, body?.message ?? 'no se pudo guardar el borrador');
       }
       return body as { draft: SchoolDraft };
     } finally {
@@ -2990,7 +2990,7 @@ export const api = {
       ok = res.ok;
       const body = await res.json().catch(() => null);
       if (documentRetired()) return never<MediaRow>();
-      if (!res.ok) throw new ApiError(res.status, body?.message ?? 'that file did not go');
+      if (!res.ok) throw new ApiError(res.status, body?.message ?? 'no se pudo enviar el archivo');
       return body as MediaRow;
     } finally {
       reportWrite('/api/media', 'POST', ok);

@@ -12,8 +12,8 @@ import type { IconName } from './icons.tsx';
  */
 export const NAV_GROUPS: readonly { id: string; title: string | null; hrefs: readonly string[] }[] = [
   { id: 'today', title: null, hrefs: ['/'] },
-  { id: 'house', title: 'The house', hrefs: ['/calendar', '/music', '/tasks', '/grocery', '/wall-settings'] },
-  { id: 'together', title: 'Together', hrefs: ['/owlery', '/pensieve', '/family'] },
+  { id: 'house', title: 'La casa', hrefs: ['/calendar', '/music', '/tasks', '/grocery', '/wall-settings'] },
+  { id: 'together', title: 'Juntos', hrefs: ['/owlery', '/pensieve', '/family'] },
 ];
 
 /** The Keeper's door hangs at the foot, apart from the family's places. */
