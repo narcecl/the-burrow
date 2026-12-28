@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { TK } from './tasks-styles.ts';
 import { api, isRefusal, type TasksFamilyPayload } from '../api.ts';
 import { TASK_PART_LABEL, taskDayLabel, type TaskTransport } from '../tasks-client.ts';
 import { TaskFamilyDialog } from './TaskFamilyDialog.tsx';
@@ -10,31 +11,31 @@ type FamilyGirl = TasksFamilyPayload['lists'][number];
 type FamilyParts = FamilyGirl['zones'][number]['parts'];
 type EditTask = (person: FamilyGirl, taskId: string, row: HTMLButtonElement) => void;
 function PartStates({ parts }: { parts: FamilyParts }) {
-  return <span className="tasks-family-parts">{parts.map(({ part, state }) => <span key={part} aria-label={`${TASK_PART_LABEL[part]}: ${state === 'done' ? 'listo' : state === 'sent_back' ? 'devuelta' : 'todavía no'}`}>
+  return <span className={TK.parts}>{parts.map(({ part, state }) => <span key={part} aria-label={`${TASK_PART_LABEL[part]}: ${state === 'done' ? 'listo' : state === 'sent_back' ? 'devuelta' : 'todavía no'}`}>
     {state === 'done' ? '✓' : state === 'sent_back' ? '↩' : '□'} {TASK_PART_LABEL[part]}{state === 'sent_back' ? ' · devuelta' : ''}
   </span>)}</span>;
 }
 function FamilyCard({ girl, go, onEdit }: { girl: FamilyGirl; go: (href: string) => void; onEdit?: EditTask }) {
   const finished = girl.total > 0 && girl.done === girl.total;
   const href = `/tasks/keeper?user=${encodeURIComponent(girl.id)}`;
-  return <article className="card tasks-family-card">
-    <a className="tasks-family-person" href={href} aria-label={`Abrir la página guardián de ${girl.name}`} onClick={event => {
+  return <article className={TK.familyCard}>
+    <a className={TK.person} href={href} aria-label={`Abrir la página guardián de ${girl.name}`} onClick={event => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault(); go(href);
   }}>
-      <span className="tasks-family-glyph" aria-hidden="true">{girl.glyph}</span><h2>{girl.name}</h2><span className="tasks-family-count">{girl.done} de {girl.total} listos <span aria-hidden="true">›</span></span>
+      <span className={TK.glyph} aria-hidden="true">{girl.glyph}</span><h2 className={TK.personName}>{girl.name}</h2><span className={TK.count}>{girl.done} de {girl.total} listos <span aria-hidden="true">›</span></span>
     </a>
-    {!girl.total ? <p className="tasks-family-finished">Nada para hoy</p> : finished ? <p className="tasks-family-finished">✓ Todo listo hoy</p> : null}
-      {girl.habits.length ? <section className="tasks-family-section" aria-label={`Hábitos de ${girl.name}`}><h3 className="label">Hábitos</h3><ul>{girl.habits.map(habit => <li key={habit.id}>
-        <button type="button" className="tasks-family-row" data-task-id={habit.id} aria-label={`Editar ${habit.name} para ${girl.name}`} onClick={event=>onEdit?.(girl,habit.id,event.currentTarget)}>
-          <span className="tasks-family-task"><span>{habit.name}</span></span>
-          {habit.streak > 0 ? <span className="tasks-family-streak" aria-label={`Racha de ${habit.streak} día${habit.streak === 1 ? '' : 's'}`}>🔥 {habit.streak} {habit.streak === 1 ? 'día' : 'días'}</span> : <span className="tasks-family-no-streak">sin racha aún</span>}
+    {!girl.total ? <p className={TK.finished}>Nada para hoy</p> : finished ? <p className={TK.finished}>✓ Todo listo hoy</p> : null}
+      {girl.habits.length ? <section className={TK.section} aria-label={`Hábitos de ${girl.name}`}><h3 className={TK.sectionLabel}>Hábitos</h3><ul className={TK.list}>{girl.habits.map(habit => <li key={habit.id}>
+        <button type="button" className={TK.row} data-task-id={habit.id} aria-label={`Editar ${habit.name} para ${girl.name}`} onClick={event=>onEdit?.(girl,habit.id,event.currentTarget)}>
+          <span className={TK.task}><span>{habit.name}</span></span>
+          {habit.streak > 0 ? <span className={TK.streak} aria-label={`Racha de ${habit.streak} día${habit.streak === 1 ? '' : 's'}`}>🔥 {habit.streak} {habit.streak === 1 ? 'día' : 'días'}</span> : <span className={TK.noStreak}>sin racha aún</span>}
         <PartStates parts={habit.parts}/>
       </button>
     </li>)}</ul></section> : null}
-    {!finished && girl.zones.length ? <section className="tasks-family-section" aria-label={`Zonas de ${girl.name}`}><h3 className="label">Zonas</h3><ul>{girl.zones.map(zone => <li key={zone.id}><button type="button" className="tasks-family-row" data-task-id={zone.id} aria-label={`Editar ${zone.name} para ${girl.name}`} onClick={event=>onEdit?.(girl,zone.id,event.currentTarget)}><span className="tasks-family-task">{zone.name.replace(/\s+(?:zone|zona)$/i,'')}</span><PartStates parts={zone.parts}/></button></li>)}</ul></section> : null}
-    {!finished && girl.open.length ? <section className="tasks-family-section" aria-label={`Tareas abiertas de ${girl.name}`}><h3 className="label">Abiertas</h3><ul>{girl.open.map(item => <li className="tasks-family-open" key={`${item.id}:${item.part}`}>
-      <button type="button" className="tasks-family-row tasks-family-open-row" data-task-id={item.id} aria-label={`Editar ${item.name} · ${TASK_PART_LABEL[item.part]} para ${girl.name}`} onClick={event=>onEdit?.(girl,item.id,event.currentTarget)}><span aria-hidden="true">{item.sent_back ? '↩' : '□'}</span><span>{item.name}<small>{TASK_PART_LABEL[item.part]}{item.sent_back ? ' · devuelta' : ''}</small></span></button>
+    {!finished && girl.zones.length ? <section className={TK.section} aria-label={`Zonas de ${girl.name}`}><h3 className={TK.sectionLabel}>Zonas</h3><ul className={TK.list}>{girl.zones.map(zone => <li key={zone.id}><button type="button" className={TK.row} data-task-id={zone.id} aria-label={`Editar ${zone.name} para ${girl.name}`} onClick={event=>onEdit?.(girl,zone.id,event.currentTarget)}><span className={TK.task}>{zone.name.replace(/\s+(?:zone|zona)$/i,'')}</span><PartStates parts={zone.parts}/></button></li>)}</ul></section> : null}
+    {!finished && girl.open.length ? <section className={TK.section} aria-label={`Tareas abiertas de ${girl.name}`}><h3 className={TK.sectionLabel}>Abiertas</h3><ul className={TK.list}>{girl.open.map(item => <li className={TK.openItem} key={`${item.id}:${item.part}`}>
+      <button type="button" className={TK.openRow} data-task-id={item.id} aria-label={`Editar ${item.name} · ${TASK_PART_LABEL[item.part]} para ${girl.name}`} onClick={event=>onEdit?.(girl,item.id,event.currentTarget)}><span aria-hidden="true">{item.sent_back ? '↩' : '□'}</span><span>{item.name}<small className={TK.openPart}>{TASK_PART_LABEL[item.part]}{item.sent_back ? ' · devuelta' : ''}</small></span></button>
     </li>)}</ul></section> : null}
   </article>;
 }
@@ -43,8 +44,8 @@ function familyDayLine(family: TasksFamilyPayload) {
 }
 export function TasksFamilyView({ family, go, onEdit }: { family: TasksFamilyPayload; go: (href: string) => void; onEdit?: EditTask }) {
   return     <section className="tasks-family" aria-label="Listas de tareas de la familia">
-    <header className="tasks-family-heading"><p className="tasks-sub">Toca una tarea para cambiarla, o un nombre para ver la lista completa.</p></header>
-    <div className="tasks-family-cards">{family.lists.map(girl => <FamilyCard key={girl.id} girl={girl} go={go} onEdit={onEdit}/>)}</div>
+    <header className={TK.heading}><p className="tasks-sub">Toca una tarea para cambiarla, o un nombre para ver la lista completa.</p></header>
+    <div className={TK.cards}>{family.lists.map(girl => <FamilyCard key={girl.id} girl={girl} go={go} onEdit={onEdit}/>)}</div>
   </section>;
 }
 export function TasksFamily({ go, request = api.tasksRequest }: { go: (href: string) => void; request?: TaskTransport }) {
@@ -65,11 +66,11 @@ export function TasksFamily({ go, request = api.tasksRequest }: { go: (href: str
     document.addEventListener('visibilitychange', visible);
     return () => { mounted.current=false;generation.current++;clearInterval(timer); document.removeEventListener('visibilitychange', visible); };
   }, [load]);
-  return <div className="tasks-page tasks-family-page">
+  return <div className={TK.familyPage}>
     {/* The desk keeps its head (Tasks / Family lists · the day); the phone's shorter pair keeps its subline on one line. One is visible at each width (phone pass 2026-11-01). */}
     <div className="desk-only"><DeskMasthead heading="Listas de la familia" title="Tareas" sub={family ? `Listas de la familia · ${familyDayLine(family)}` : 'Listas de la familia'}/></div>
     <div className="touch-only"><DeskMasthead heading="Listas de la familia" title="Listas de la familia" sub={family ? familyDayLine(family) : undefined}/></div>
-    <div className="tasks-family-content" inert={!!editing}>
+    <div className={TK.content} inert={!!editing}>
       <button className="btn tasks-ground-button tasks-back" onClick={() => back('/tasks', go)}>‹ Volver a Tareas</button>
       {problem ? <p className="tasks-message" role="alert">{problem}</p> : null}
       {family ? <TasksFamilyView family={family} go={go} onEdit={(person,taskId,row)=>{opener.current={row,header:row.closest('article')?.querySelector<HTMLElement>('.tasks-family-person')??null,taskId};setEditing({person,taskId});}}/> : problem ? null : <p role="status">Abriendo las listas de la familia…</p>}

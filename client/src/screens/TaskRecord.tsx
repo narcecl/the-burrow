@@ -1,4 +1,5 @@
 import type { TasksRecordPayload, TaskSendBack } from '../api.ts';
+import { TK } from './tasks-styles.ts';
 import { taskDayLabel, type TaskPerson } from '../tasks-client.ts';
 import { TaskPictureMark } from './TaskMarks.tsx';
 type RecordTask=TasksRecordPayload['tasks'][number];
@@ -20,9 +21,9 @@ export function TaskRecord({record,person,people,busy,onPardon,onSendBack,onBack
   return <section className="tasks-phone">
     <header className="tasks-bar"><h1 className="page-title">{person.name}</h1><button className="btn btn-quiet" onClick={onBack}>‹ Volver</button></header>
     <p className="tasks-sub">Últimas dos semanas · toca un día pendiente o devuelto para restaurarlo, uno perdonado para quitar el perdón, o uno listo para devolverlo.</p>
-    <div className="card tasks-record"><div className="tasks-record-scroll" tabIndex={0} role="region" aria-label="Registro de dos semanas; desplázate para ver cada día">
-      <table><caption className="tasks-sr">Últimas dos semanas de {person.name}</caption><thead><tr><th scope="col">Tarea</th>{record.days.map(day=><th key={day} scope="col">{taskDayLabel(day,true)}</th>)}</tr></thead><tbody>{record.tasks.map(task=><tr key={task.id}>
-        <th scope="row"><TaskPictureMark picture={task.picture} name={task.name} size={28}/> {task.name}{task.habit&&task.streak!==null&&task.streak>0?<small>racha de {task.streak} día{task.streak===1?'':'s'}</small>:null}</th>
+    <div className="card tasks-record"><div className={TK.recordScroll} tabIndex={0} role="region" aria-label="Registro de dos semanas; desplázate para ver cada día">
+      <table className={TK.table}><caption className="tasks-sr">Últimas dos semanas de {person.name}</caption><thead><tr><th className={TK.dayHead} scope="col">Tarea</th>{record.days.map(day=><th key={day} className={TK.dayHead} scope="col">{taskDayLabel(day,true)}</th>)}</tr></thead><tbody>{record.tasks.map(task=><tr key={task.id}>
+        <th className={TK.taskHead} scope="row"><TaskPictureMark picture={task.picture} name={task.name} size={28}/> {task.name}{task.habit&&task.streak!==null&&task.streak>0?<small>racha de {task.streak} día{task.streak===1?'':'s'}</small>:null}</th>
         {task.cells.map(cell=><td key={cell.day} data-state={cell.state}>{cell.state==='not_due'?<span className="tasks-record-empty" aria-label="no toca">·</span>:<button className={`btn btn-quiet tasks-cell tasks-cell-${cell.state}`} disabled={busy} aria-label={actionWords(task,cell)} title={`${WORDS[cell.state]} · ${actionWords(task,cell)}`} onClick={()=>action(task,cell)}><DayMark state={cell.state}/></button>}</td>)}
       </tr>)}</tbody></table>
     </div><div className="tasks-key">{Object.entries(WORDS).map(([key,word])=><span key={key}><b><DayMark state={key as Cell['state']}/></b> {word}</span>)}</div></div>

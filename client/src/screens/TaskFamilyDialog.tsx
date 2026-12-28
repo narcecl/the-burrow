@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { TK } from './tasks-styles.ts';
 import { createPortal } from 'react-dom';
 import type { SavedTask, TaskInput, TaskSendBack, TasksKeeperPayload } from '../api.ts';
 import { saveTaskWithPreference, type TaskOccurrence, type TaskPerson, type TaskTransport } from '../tasks-client.ts';
@@ -48,9 +49,9 @@ export function TaskFamilyDialog({person,taskId,request,onChange,onClose}:{perso
   const save=(task:TaskInput,read:boolean,onSaved?:(saved:SavedTask)=>void)=>run(()=>saveTaskWithPreference(request,{id:taskId,task,user:person.id,read,previousRead:payload!.read_aloud,onSaved:saved=>{if(mounted.current)onSaved?.(saved);}}),false);
   const saved=payload?.tasks.find(task=>task.id===taskId);
   const content=<div className="tasks-page tasks-family-modal"><TaskOverlay label={`Editar tarea de ${person.name}`} onClose={onClose}>
-    <section className="card tasks-family-dialog" ref={panel}>
-      <header className="tasks-family-dialog-head"><h2>{person.glyph} Tarea de {person.name}</h2><button type="button" className="btn btn-quiet" onClick={onClose}>Cerrar</button></header>
-      <div className="tasks-family-dialog-body">
+    <section className={TK.dialog} ref={panel}>
+      <header className={TK.dialogHead}><h2 className={TK.dialogTitle}>{person.glyph} Tarea de {person.name}</h2><button type="button" className="btn btn-quiet" onClick={onClose}>Cerrar</button></header>
+      <div className={TK.dialogBody}>
         {problem?<p className="tasks-message" role="alert">{problem}</p>:null}
         {!payload?problem?<button type="button" className="btn btn-quiet" onClick={()=>{setProblem('');void load().catch(error=>{if(mounted.current)setProblem(error instanceof Error?error.message:'No se pudo abrir la tarea.');});}}>Intentar de nuevo</button>:<p role="status">Abriendo la tarea…</p>:!saved||saved.archived_at?<p className="tasks-meta">Esta tarea ya no está disponible.</p>:<TaskEditor
           person={person} people={payload.people} saved={saved} readAloud={payload.read_aloud} busy={busy}

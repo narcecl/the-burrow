@@ -29,7 +29,7 @@ test('family rows are individual buttons beside a separate parent-page link, and
   const expected = family.lists.reduce((n, girl) => n + girl.habits.length + girl.zones.length + girl.open.length, 0);
   expect(expected).toBeGreaterThan(15);
   expect(html.match(/class="tasks-family-row/g)).toHaveLength(expected);
-  expect(html.match(/<article class="card tasks-family-card"/g)).toHaveLength(4);
+  expect(html.match(/<article class="card tasks-family-card /g)).toHaveLength(4);
   const links = [...html.matchAll(/<a\b[^>]*>[\s\S]*?<\/a>/g)].map(m => m[0]);
   expect(links).toHaveLength(4);
   for (const link of links) expect(link).not.toMatch(/<button|<a\s[^>]*<a/);

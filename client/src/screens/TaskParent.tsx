@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { TK } from './tasks-styles.ts';
 import type { SavedTask, TasksKeeperPayload, TaskSendBack } from '../api.ts';
 import { TASK_PART_LABEL, taskDayLabel, taskRows, taskWeekday, type TaskPerson, type TaskOccurrence } from '../tasks-client.ts';
 import { TaskPersonMark, TaskPictureMark } from './TaskMarks.tsx';
@@ -29,7 +30,7 @@ export function TaskParent({payload,selectedDay,busy,onPick,onDay,onEdit,onAdd,o
     {/* deskHead: the page's shared masthead carries "Tasks · the Keeper's desk" at desk width. */}
     <header className="tasks-bar"><h1 className={deskHead?'page-title touch-only':'page-title'}>Tareas</h1><span className={deskHead?'label touch-only':'label'}>Guardián</span></header><p className="tasks-sub">¿Para quién la configuras?</p>
     <TaskFaces people={payload.people} user={payload.user_id} busy={busy} onPick={onPick} wall={wall}/>
-    <div className="tasks-week" aria-label="Semana">{payload.week.map(d=>{const n=new Set(d.items.map(item=>item.id)).size;return <button key={d.day} className="btn btn-quiet" aria-pressed={d.day===day.day} onClick={()=>onDay(d.day)}><span>{taskWeekday(d.day,true)}</span><b>{Number(d.day.slice(-2))}</b><small>{n} tarea{n===1?'':'s'}</small></button>;})}</div>
+    <div className={TK.week} aria-label="Semana">{payload.week.map(d=>{const n=new Set(d.items.map(item=>item.id)).size;return <button key={d.day} className="btn btn-quiet" aria-pressed={d.day===day.day} onClick={()=>onDay(d.day)}><span>{taskWeekday(d.day,true)}</span><b>{Number(d.day.slice(-2))}</b><small>{n} tarea{n===1?'':'s'}</small></button>;})}</div>
     <section className="card"><h2 className="label">{person.name} · {taskDayLabel(day.day,true)} · toca una tarea para editarla</h2>
       {rows.map(row=><ParentTaskRow key={row.id} row={row} today={day.day===payload.today.day} busy={busy} onEdit={()=>onEdit(payload.tasks.find(task=>task.id===row.id)!)} onSendBack={onSendBack} onMark={onMark} wall={wall}/>)}
       {!rows.length?<p className="tasks-meta">Nada en este día.</p>:null}
@@ -37,7 +38,7 @@ export function TaskParent({payload,selectedDay,busy,onPick,onDay,onEdit,onAdd,o
     <button className="btn tasks-main" onClick={onAdd} disabled={busy}>+ Agregar tarea para {person.name}</button><button className="btn tasks-ground-button" onClick={onRecord} disabled={busy}>Ver las últimas dos semanas</button>
     <details className="card"><summary className="label">Otras tareas · personas y ajustes de pared</summary>
       {payload.tasks.filter(t=>!t.archived_at&&!selectedTasks.has(t.id)).map(t=><button key={t.id} className="btn btn-quiet tasks-future" disabled={busy} onClick={()=>onEdit(t)}><TaskPictureMark picture={t.picture} name={t.name} size={32}/> {t.name}<span className="tasks-meta">{!t.who.length?'Sin asignar':'Editar tarea o asignación'}</span></button>)}
-      <label className="tasks-toggle"><span>Leer en voz alta<small>Para toda la lista de {person.name}</small></span><input type="checkbox" disabled={busy} checked={payload.read_aloud} onChange={e=>onRead(e.currentTarget.checked)}/></label>
+      <label className={TK.toggle}><span>Leer en voz alta<small>Para toda la lista de {person.name}</small></span><input type="checkbox" disabled={busy} checked={payload.read_aloud} onChange={e=>onRead(e.currentTarget.checked)}/></label>
       <form className="tasks-field" onSubmit={async e=>{e.preventDefault();const value=pin;setPin('');setPinMessage('');try{await onPin(value);setPinMessage('PIN guardado.');}catch(error){setPinMessage(error instanceof Error?error.message:'No se pudo guardar el PIN.');}}}><label className="tasks-field">{payload.pin_set?'Cambiar':'Establecer'} el PIN de pared de {person.name}<input type="password" inputMode="numeric" autoComplete="new-password" pattern="[0-9]{4}" minLength={4} maxLength={4} required value={pin} onChange={e=>setPin(e.currentTarget.value.replace(/\D/g,''))}/></label><button className="btn btn-quiet" disabled={busy}>Guardar PIN</button><p role="status" className="tasks-meta">{pinMessage}</p></form>
     </details>
   </section>;

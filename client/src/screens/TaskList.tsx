@@ -1,4 +1,5 @@
 import type { TaskItem, TasksToday } from '../api.ts';
+import { TK } from './tasks-styles.ts';
 import { TASK_PART_LABEL, taskPays, taskWeekday, taskKey, taskSections } from '../tasks-client.ts';
 import { tapPoint, type TapPoint } from '../tick.ts';
 import { KitPicture } from '../wall/kit/KitPicture.tsx';
@@ -56,15 +57,15 @@ export function TasksListView({today,actions,title='Tuyas hoy',phoneTitle,deskHe
   const twoWords = phoneTitle !== undefined && phoneTitle !== title;
   return <section className="tasks-list" aria-label={twoWords ? undefined : title} aria-labelledby={twoWords ? 'tasks-list-title' : undefined}>
     <header className="tasks-bar"><Title id={twoWords ? 'tasks-list-title' : undefined} className={deskHead?'page-title touch-only':'page-title'}>{twoWords ? <><span className="desk-only">{title}</span><span className="touch-only">{phoneTitle}</span></> : title}</Title><span className="tasks-sub">{taskWeekday(today.day)} · {today.items.filter(item=>!item.done).length} pendientes</span></header>
-    {next?<section className="card tasks-next" aria-label="Siguiente">
+    {next?<section className={TK.next} aria-label="Siguiente">
       <p className="label">Siguiente · {TASK_PART_LABEL[next.part]}{next.part===today.current_part?' · ahora':''}</p>
       <TaskPicture item={next} enabled={today.read_aloud} onHear={actions.onHear}/>
-      <h2 className="page-title">{next.name}</h2><TaskStreak item={next}/>
+      <h2 className={TK.nextTitle}>{next.name}</h2><TaskStreak item={next}/>
       {next.your_turn?<span className="chip">Tu turno</span>:null}
       {next.state==='sent_back'?<p className="tasks-note">↩ Échale otro vistazo{next.note?`: ${next.note}`:'.'}</p>:null}
       <TaskSteps item={next} actions={actions}/>
       <button className="btn tasks-main" data-saving={savingMark(actions,next)} onClick={event=>actions.onMark(next,undefined,tapPoint(event))}>Listo ✓</button>
-    </section>:<section className="card tasks-next tasks-all-done"><h2 className="page-title">Todo listo por hoy.</h2><span aria-hidden="true">✓</span></section>}
+    </section>:<section className={TK.allDone}><h2 className={TK.allDoneTitle}>Todo listo por hoy.</h2><span className={TK.allDoneTick} aria-hidden="true">✓</span></section>}
     <section className="card"><h2 className="label">Pendientes</h2>{todo.length?todo.map(item=><TaskRow key={taskKey(item)} item={item} readAloud={today.read_aloud} actions={actions}/>):<p className="tasks-meta">Nada más por ahora.</p>}</section>
     <details className="card tasks-done"><summary className="label">Listas hoy</summary>{done.length?done.map(item=><TaskRow key={taskKey(item)} item={item} readAloud={today.read_aloud} actions={actions}/>):<p className="tasks-meta">Aquí aparecerán las tareas terminadas.</p>}</details>
   </section>;

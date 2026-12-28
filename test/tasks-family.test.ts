@@ -154,7 +154,7 @@ test('family cards render names, labelled part states, streaks, open work and ho
   Object.assign(eli, { done: 0, total: 0, habits: [], zones: [], open: [] });
   const render = () => renderToStaticMarkup(createElement(TasksFamilyView, { family, go: () => {} }));
   let html = render();
-  expect(html.match(/class="card tasks-family-card"/g)).toHaveLength(4);
+  expect(html.match(/class="card tasks-family-card /g)).toHaveLength(4);
   for (const girl of family.lists) expect(html).toContain(girl.name);
   expect(html).toContain('Hábitos'); expect(html).toContain('Zonas'); expect(html).toContain('Abrir');
   expect(html).toContain('Mañana'); expect(html).toContain('Noche');

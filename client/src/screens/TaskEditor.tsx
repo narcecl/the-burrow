@@ -1,4 +1,5 @@
 import { useId, useRef, useState } from 'react';
+import { TK } from './tasks-styles.ts';
 import type { SavedTask, TaskInput, TaskSendBack } from '../api.ts';
 import { acknowledgeTaskSteps, taskDraft, taskInput, type TaskPerson, type TaskOccurrence } from '../tasks-client.ts';
 import { TASK_PICTURE_KEYS, taskPicture, taskPictureToStore } from '../../../shared/tasks-pictures.ts';
@@ -30,8 +31,8 @@ export function TaskEditor({person,people,saved,readAloud,busy,onSave,onBack,onA
       <TaskRepeat rule={draft.rule} onChange={rule=>setDraft(current=>({...current,rule,habit:rule.freq==='once'?false:current.habit}))}/>
       <fieldset className="tasks-field"><legend className="label">Momento del día</legend><div className="tasks-chips">{[[1,'Mañana'],[2,'Tarde'],[4,'Noche'],[0,'A cualquier hora']].map(([bit,label])=><button key={bit} type="button" className="btn btn-quiet" aria-pressed={bit===0?draft.parts===0:!!(draft.parts&Number(bit))} onClick={()=>update('parts',bit===0?0:draft.parts^Number(bit))}>{label}</button>)}</div></fieldset>
       <fieldset className="tasks-field"><legend className="label">Pasos (opcional)</legend>{draft.steps.map((step,i)=><div className="tasks-inline" key={step.id}><label className="tasks-field">Paso {i+1}<input maxLength={120} value={step.name} onChange={e=>{const name=e.currentTarget.value;update('steps',draft.steps.map(s=>s.id===step.id?{...s,name}:s));}}/></label><button type="button" className="btn btn-quiet" aria-label={`Borrar paso ${i+1}`} onClick={()=>update('steps',draft.steps.filter(s=>s.id!==step.id))}>×</button></div>)}<button type="button" className="btn btn-quiet" disabled={draft.steps.length>=30} onClick={()=>{const id=`${nameId}-step-${nextStep.current++}`;update('steps',[...draft.steps,{id,name:'',persisted:false}]);}}>+ Agregar paso</button></fieldset>
-      <label className="tasks-toggle"><span>Contar racha<small>{draft.rule.freq==='once'?'Para tareas repetidas':'Conviértelo en hábito'}</small></span><input type="checkbox" disabled={draft.rule.freq==='once'} checked={draft.habit} onChange={e=>update('habit',e.currentTarget.checked)}/></label>
-      <label className="tasks-toggle"><span>Leer en voz alta<small>Para toda la lista de {person.name}</small></span><input type="checkbox" checked={read} onChange={e=>setRead(e.currentTarget.checked)}/></label>
+      <label className={TK.toggle}><span>Contar racha<small>{draft.rule.freq==='once'?'Para tareas repetidas':'Conviértelo en hábito'}</small></span><input type="checkbox" disabled={draft.rule.freq==='once'} checked={draft.habit} onChange={e=>update('habit',e.currentTarget.checked)}/></label>
+      <label className={TK.toggle}><span>Leer en voz alta<small>Para toda la lista de {person.name}</small></span><input type="checkbox" checked={read} onChange={e=>setRead(e.currentTarget.checked)}/></label>
     </div>
     {error?<p role="alert" className="tasks-message">{error}</p>:null}
     <button className="btn tasks-main" type="submit" disabled={busy}>{busy?'Guardando…':'Guardar'}</button>
