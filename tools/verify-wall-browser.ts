@@ -311,7 +311,8 @@ async function main() {
         throw new Error(`Missing home board place [data-place="${requiredPlace}"]. Found: ${homeCheck.places.join(', ')}`);
       }
     }
-    if (!homeCheck.hasWeather || !homeCheck.hasTimerBtn) {
+    const wantsWeather = Boolean(process.env.BURROW_WEATHER_LAT && process.env.BURROW_WEATHER_LON);
+    if ((wantsWeather && !homeCheck.hasWeather) || !homeCheck.hasTimerBtn) {
       throw new Error(`Missing header weather (${homeCheck.hasWeather}) or timer control (${homeCheck.hasTimerBtn})`);
     }
     cdp.assertClean('home-board');
