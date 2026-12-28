@@ -100,8 +100,8 @@ export const WALL_PLACES = {
   weather: { lane: 'D3', in: 'header', width: 340, height: 104 },
   /** The header, after the running timers' pills: the wide TIMER control, or 80 by 80 when timers run (ISC-95). */
   timer: { lane: 'I', in: 'header', width: 240, minWidth: 80, height: 80 },
-  /** Pinned beside the photo, on the stage itself, its pin included. */
-  note: { lane: 'E', in: 'stage', left: 1342, top: 182, width: 228, height: 270, rotate: -2.4 },
+  /** Pinned under the photo, on the stage itself, its pin included. */
+  note: { lane: 'E', in: 'stage', left: 1344, top: 566, width: 528, height: 270, rotate: -1.1 },
   /** Over the Today card's foot, inside its padding: the dinner mark, DINNER and tonight's dish (ISC-92). */
   dinner: { lane: 'D10', in: 'today', left: 76, top: 460, width: 636, height: 66 },
   /** The Tasks card's foot, in place of "Tap your name": the nearest countdown (ISC-37). */
@@ -129,12 +129,8 @@ export const WALL_CARDS = {
   music: { left: 44, top: 580, width: 700, height: 260 },
   tasks: { left: 772, top: 152, width: 540, height: 688 },
   photo: { left: 1340, top: 152, width: 536, height: 380, rotate: 1.1 },
-  verse: { left: 1340, top: 560, width: 536, height: 280 },
   dock: { left: 44, top: 868, width: 1832, height: 172 },
 } as const satisfies Record<string, WallBox>;
-
-/** The photo card while the note is pinned beside it (the mockup's narrow, taller tilt). */
-export const PHOTO_BESIDE_NOTE: WallBox = { left: 1584, top: 156, width: 292, height: 376, rotate: 1.6 };
 
 /** The Today card's room for rows with the dinner at its foot (TODAY_BUDGET less the dinner place). */
 export const TODAY_BUDGET_WITH_DINNER = TODAY_BUDGET - WALL_PLACES.dinner.height;

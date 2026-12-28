@@ -12,7 +12,7 @@ import { NoteSlip } from '../client/src/wall/note/NoteSlip.tsx';
 import { WallNote } from '../client/src/wall/note/WallNote.tsx';
 import { undoLeftWords } from '../client/src/wall/note/words.ts';
 import { NoteSection, whenWords } from '../client/src/screens/wall-settings/NoteSection.tsx';
-import { WALL_PLACES } from '../client/src/wall/home/places.ts';
+import { WALL_CARDS, WALL_PLACES } from '../client/src/wall/home/places.ts';
 import * as server from '../server/modules/owlery/note.ts';
 import { line, note, rig, source } from './wall-note-rig.ts';
 import { STAMP, freshDocument, json, openAs } from './fixtures/smooth-document.ts';
@@ -130,6 +130,21 @@ describe('the board on the stage: its controls, its words, and nothing drawn ove
     expect(w).toBeLessThanOrEqual(WALL_PLACES.note.width - 28);
     // Its pin, label, sheet, foot and padding stay inside the place's 270 px.
     expect(30 + 24 + 10 + h + 28 + 12).toBeLessThanOrEqual(WALL_PLACES.note.height);
+  });
+});
+
+describe('the note below the photo', () => {
+  test('the photo keeps the full column and the note sits under it, inside the stage', () => {
+    const { photo, dock } = WALL_CARDS;
+    const note = WALL_PLACES.note;
+    expect(note.top).toBeGreaterThanOrEqual(photo.top + photo.height);
+    expect(note.top + note.height).toBeLessThan(dock.top);
+    expect(note.left).toBeGreaterThanOrEqual(photo.left);
+    expect(note.left + note.width).toBeLessThanOrEqual(photo.left + photo.width);
+    const places = source('client/src/wall/wall-places.css');
+    expect(places).toContain(`left: ${note.left}px; top: ${note.top}px; width: ${note.width}px; height: ${note.height}px;`);
+    expect(places).not.toMatch(/data-places~="note"\] \.wall-photo \{/);
+    expect('verse' in WALL_CARDS).toBe(false);
   });
 });
 
