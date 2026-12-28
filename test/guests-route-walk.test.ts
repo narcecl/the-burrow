@@ -7,7 +7,7 @@ import { COOKIE, createUser, familyGrants, getUser, mintToken, scopesForUser, se
 import { rid, sha256 } from '../server/lib/ids.ts';
 import { matchPath } from '../server/lib/http.ts';
 import { MODULES } from '../server/modules/index.ts';
-import { dayKey } from '../server/modules/scriptorium/day.ts';
+import { dayKey } from '../server/lib/day.ts';
 import { ensureStates } from '../server/modules/scriptorium/index.ts';
 import { insertCard as insertStudyCard, insertDeck as insertStudyDeck, insertNote as insertStudyNote } from '../server/modules/scriptorium/study/store.ts';
 import { seedUsers, userId } from '../server/seed.ts';

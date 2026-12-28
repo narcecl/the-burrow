@@ -4,7 +4,7 @@
  * Lives in its own file because both the queue and the scheduler need it and
  * neither should have to import the other to get it.
  */
-import { houseTimeZone } from '../calendar/time.ts';
+import { houseTimeZone } from '../modules/calendar/time.ts';
 
 /** `2026-07-27`. A 9pm review counts as today; a 1am one does not count as tomorrow. */
 export function dayKey(iso: string | Date): string {

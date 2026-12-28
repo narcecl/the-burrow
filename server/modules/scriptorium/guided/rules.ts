@@ -7,7 +7,7 @@
  * only touched progress, day totals and task/global counters, never the library.
  */
 import { buildPassagePlan, type PassagePlan, type GuidedTarget } from '../../../../shared/guided-passage.ts';
-import { dayKey } from '../day.ts';
+import { dayKey } from '../../../lib/day.ts';
 
 export type Stage = 'new' | 'waiting' | 'read' | 'learning' | 'supported' | 'recall' | 'maintaining';
 export type PassageDefinition = {

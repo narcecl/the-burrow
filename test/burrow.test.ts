@@ -55,7 +55,7 @@ import {
 } from '../server/modules/scriptorium/queue.ts';
 import { DEFAULT_PREFS, prefsFor, setPrefs } from '../server/modules/scriptorium/prefs.ts';
 import { forecast, retention, shelf } from '../server/modules/scriptorium/stats.ts';
-import { weekday } from '../server/modules/scriptorium/day.ts';
+import { weekday } from '../server/lib/day.ts';
 import {
   bandOf,
   passageKey,

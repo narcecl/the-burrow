@@ -1,4 +1,4 @@
-import { dayKey } from './day.ts';
+import { dayKey } from '../../lib/day.ts';
 import { maxLevelFor, type Rung } from './ladder-order.ts';
 import {
   emptyState,

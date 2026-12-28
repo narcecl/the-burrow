@@ -3,7 +3,7 @@ import { requireOldScheduler, usesOldScheduler } from './anki-state.ts';
 import { studySwitched } from './study/state.ts';
 import { badRequest, notFound } from '../../lib/http.ts';
 import { READ_TEMPLATE, renderCard, type NoteRow } from './content.ts';
-import { dayKey } from './day.ts';
+import { dayKey } from '../../lib/day.ts';
 import {
   maxLevelFor,
   rungsFor,

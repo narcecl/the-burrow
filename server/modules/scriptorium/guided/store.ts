@@ -2,7 +2,7 @@ import type { DB } from '../../../db.ts';
 import { requireOldScheduler } from '../anki-state.ts';
 import { badRequest, HttpError } from '../../../lib/http.ts';
 import { buildPassagePlan } from '../../../../shared/guided-passage.ts';
-import { dayKey } from '../day.ts';
+import { dayKey } from '../../../lib/day.ts';
 import { prefsFor } from '../prefs.ts';
 import { gradeVerse, rederiveVerse, verseCandidatesFor, type WaitingFor } from '../verse-queue.ts';
 import type { NoteRow } from '../content.ts';

@@ -1,5 +1,5 @@
 import type { DB } from '../../db.ts';
-import { dayKey } from './day.ts';
+import { dayKey } from '../../lib/day.ts';
 import { MASTERED_DAYS } from './scheduler.ts';
 import { prefsFor } from './prefs.ts';
 import { loadGuided } from './guided/store.ts';

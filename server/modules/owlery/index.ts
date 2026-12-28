@@ -10,7 +10,7 @@ import { rid } from '../../lib/ids.ts';
 import { getMedia } from '../../media.ts';
 import { exactKeys, fileText, jsonArray, textOrNull } from '../../lib/restore.ts';
 import type { BurrowModule, Ctx, ExportFile, RestorePeople, ViewCtx } from '../../module.ts';
-import { dayKey } from '../scriptorium/day.ts';
+import { dayKey } from '../../lib/day.ts';
 import { careFor, feedOwl, preenOwl } from './care.ts';
 import { inkPoints } from './ink.ts';
 import { exportNote, NOTE_ROUTES, notePanelApi, noteView, restoreNote } from './note.ts';

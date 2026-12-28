@@ -1,5 +1,5 @@
 import type { DB } from '../../db.ts';
-import { dayKey, weekday } from './day.ts';
+import { dayKey, weekday } from '../../lib/day.ts';
 import type { DayLoad } from './prefs.ts';
 import { placeDue, shiftWindow } from './scheduler.ts';
 

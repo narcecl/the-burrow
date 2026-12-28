@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, setSystemTime, test } from 'bun:test';
-import { dayKey } from '../server/modules/scriptorium/day.ts';
+import { dayKey } from '../server/lib/day.ts';
 import {
   admitPassage, answerTask, createPractice, definePassage, openTargets,
   revealTask, serveTask, undoAnswer,

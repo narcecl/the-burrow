@@ -30,7 +30,7 @@ import { aiImageUsage } from './ai.ts';
 import { badRequest, forbidden, matchPath, notFound } from './lib/http.ts';
 import { now } from './lib/ids.ts';
 import { MODULES } from './modules/index.ts';
-import { dayKey } from './modules/scriptorium/day.ts';
+import { dayKey } from './lib/day.ts';
 import { effort } from './modules/scriptorium/stats.ts';
 
 type BodyReader = <T>() => Promise<T>;

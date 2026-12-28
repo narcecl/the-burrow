@@ -2,7 +2,7 @@ import type { DB } from '../../db.ts';
 import { requireOldScheduler, usesOldScheduler } from './anki-state.ts';
 import { studySwitched } from './study/state.ts';
 import { badRequest, notFound } from '../../lib/http.ts';
-import { dayKey, weekday } from './day.ts';
+import { dayKey, weekday } from '../../lib/day.ts';
 import { parseVerseMasks, renderCard, type NoteRow } from './content.ts';
 import { prefsFor, weightsFor } from './prefs.ts';
 import { guidedPlan, latestGuidedAnswer, undoGuidedAnswer } from './guided/store.ts';

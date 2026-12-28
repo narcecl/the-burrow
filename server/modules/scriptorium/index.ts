@@ -72,7 +72,7 @@ import { exportGuided, parseGuidedRecords, restoreGuided, retiredCardId } from '
 import { generateVerseNote as legacyGenerateVerseNote } from './generate-v1.ts';
 import { deriveVerseStates, migrateScrambleLadders } from './verse-derive.ts';
 import { effort, statsFor } from './stats.ts';
-import { dayKey } from './day.ts';
+import { dayKey } from '../../lib/day.ts';
 import { deckIdentity } from './deck-identity.ts';
 import { restoreNoteIdentities, restoreReviewIdentities } from './restore-identities.ts';
 import { exportStudy } from './study/export.ts';
@@ -104,7 +104,7 @@ import {
  * family's day boundary). Splitting a file should not break every import that
  * pointed at it.
  */
-export { dayKey } from './day.ts';
+export { dayKey } from '../../lib/day.ts';
 export { NEW_PER_DAY, MAX_REVIEWS_PER_DAY, prefsFor, setPrefs } from './prefs.ts';
 export {
   actOnCard,

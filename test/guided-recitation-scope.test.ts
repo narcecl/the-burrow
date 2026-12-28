@@ -2,7 +2,7 @@ import { fixture, START, type Fixture } from './guided-harness.ts';
 import { afterEach, beforeEach, expect, setSystemTime, test } from 'bun:test';
 import { addMember, ensureStates, ensureVerseStates, saveNote, upsertDeck } from '../server/modules/scriptorium/index.ts';
 import { guidedPlan, loadGuided } from '../server/modules/scriptorium/guided/store.ts';
-import { dayKey } from '../server/modules/scriptorium/day.ts';
+import { dayKey } from '../server/lib/day.ts';
 import { ONE_CORINTHIANS_10_31 } from './fixtures/family-verses.ts';
 
 // 2026-11-12: Maya picked her Recitation deck and could not study it. Her
