@@ -707,6 +707,11 @@ details[open] > :is(.disclosure, .tk-summary)::after,
 .panel-column { display: grid; min-width: 0; align-content: start; gap: var(--sp-4); }
 .panel-column-left { grid-area: left; }
 .panel-column-right { grid-area: right; }
+/* El día del Calendario en la pared de la cocina. Los ajustes de abajo dependen del orden. */
+.panel .cal-panel { display: flex; flex-direction: column; align-items: center; gap: var(--sp-3); width: min(100%, 980px); min-width: 0; margin: var(--sp-7) auto 0; padding-top: var(--sp-5); border-top: 1px solid var(--line-soft); text-align: center; }
+.panel .cal-panel .label { margin: 0; color: var(--on-accent); }
+.panel .cal-panel .cal-events { align-items: center; max-width: 760px; }
+.panel .cal-panel .cal-event { justify-content: center; }
 .panel .panel-column > :is(.cal-panel, .telly-panel, .ty-panel, .quill-panel, .ch-panel-section, .panel-groceries, .bread-panel, .ow-panel-post) { width: 100%; margin: 0; padding-top: var(--sp-3); border-top: 1px solid var(--on-bg-3); }
 .panel .panel-column :is(.cal-panel, .telly-panel, .bread-panel) { text-align: left; align-items: stretch; }
 .panel .panel-column :is(.cal-panel, .bread-panel, .ow-panel-post) > .label { color: var(--on-bg-2); text-align: left; margin-bottom: var(--sp-3); }

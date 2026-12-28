@@ -9,7 +9,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { api, type GroceryPanelState, type OwleryPanelBlock } from '../../api.ts';
 import { createAnswerOrder } from '../../answer-order.ts';
-import { CalendarPanelSection } from '../../screens/CalendarToday.tsx';
+import { CalendarPanelSection, QUIET, SYNC, WALL_PANEL } from '../../screens/CalendarToday.tsx';
 import { PensieveWallSection, usePensieveTurn, wallSlides } from '../../screens/PensieveWall.tsx';
 import { BreadPanelSection, GroceryPanelSection, QuillPanelRows, runPanelGroceryAdd } from '../../screens/Panel.tsx';
 import { FlyingOwl, LayeredLetter, postDay } from '../../screens/Owlery.tsx';
@@ -200,10 +200,10 @@ function useWallGroceries() {
  */
 function UnsureCalendar({ card }: { card: TodayView }) {
   return (
-    <section className="cal-panel" aria-label="El Calendario">
+    <section className={WALL_PANEL} aria-label="El Calendario">
       <p className="label">Hoy</p>
-      <span className="cal-empty cal-empty-ground">{card.empty}</span>
-      {card.notices.map((line) => <span key={line} className="cal-sync cal-sync-ground" role="status">{line}</span>)}
+      <span className={`cal-empty cal-empty-ground ${QUIET.ground}`}>{card.empty}</span>
+      {card.notices.map((line) => <span key={line} className={`cal-sync cal-sync-ground ${SYNC.ground}`} role="status">{line}</span>)}
     </section>
   );
 }

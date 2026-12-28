@@ -289,7 +289,7 @@ describe('ISC-29 and ISC-30 each door opens a full-stage view with one Home cont
 describe('ISC-33 THE DAY opens today\'s calendar with the Pensieve\'s photos and the house list', () => {
   test('day: calendar with its who-is-home line, photos, bread, groceries, post, copywork, stickers', () => {
     const html = render('day');
-    expect(html).toContain('class="cal-panel"');
+    expect(html).toContain('class="cal-panel ');
     expect(html).toContain('Dad is free');
     expect(html).toContain('class="pv-panel"');
     expect(html).toContain('class="bread-panel"');
@@ -370,7 +370,7 @@ describe('ISC-21 a ring tapped on the home board opens her list behind her PIN',
 
 describe('ISC-13 each block behind a door is on that door', () => {
   const marks: Record<string, string> = {
-    calendar: 'class="cal-panel"', pensieve: 'class="pv-panel"', devotions: 'class="bread-panel"', grocery: 'panel-groceries',
+    calendar: 'class="cal-panel ', pensieve: 'class="pv-panel"', devotions: 'class="bread-panel"', grocery: 'panel-groceries',
     owlery: 'ow-panel-post', copywork: 'quill-panel', christmas: 'data-christmas-wall', tasks: 'aria-label="Tablero de tareas"',
     typing: 'typing', telly: 'telly-panel',
   };

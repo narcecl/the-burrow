@@ -4,7 +4,6 @@ import {
   type CalendarFeed,
   type CalendarPill,
 } from '../api.ts';
-import '../calendar-today.css';
 
 /**
  * TODAY, in three places: the house card on every family login's home page,
@@ -18,7 +17,50 @@ import '../calendar-today.css';
  * Ink: the house card paints cream, so everything inside it takes the
  * --ink* scale. The panel section sits directly on the jewel ground, so it
  * takes --on-*. Getting that backwards makes text invisible, not merely dim.
+ *
+ * The cal-* class names that remain are hooks: app.css and wall-views.css
+ * adjust them on the kitchen wall. No colour here is ever transitioned: each
+ * one is chosen by an attribute, and a transitioned one pins at its old value.
  */
+
+type Surface = 'card' | 'ground';
+
+const SHRINK = 'min-w-0 wrap-anywhere';
+const LINE = `block w-full ${SHRINK}`;
+
+// The pill is read across a room by a six-year-old: the largest type in either
+// surface, and still legible on a 320px phone.
+export const PILL: Record<Surface, string> = {
+  card: `${LINE} m-0 font-display leading-[1.25] text-[22px] max-[431px]:text-[19px]`,
+  ground: `${LINE} m-0 font-display leading-[1.25] text-[36px]`,
+};
+// Busy is the work feed's own contrast-corrected ink, never raw --accent.
+export const PILL_INK: Record<Surface, Record<CalendarPill['kind'], string>> = {
+  card: { busy: 'text-[var(--cal-work,var(--accent))]', free: 'text-accent-2', unknown: 'text-ink-2' },
+  ground: { busy: 'text-[var(--on-cal-work,var(--on-accent))]', free: 'text-on-ok', unknown: 'text-on-bg-3' },
+};
+export const EVENTS = 'flex w-full min-w-0 flex-col gap-2';
+export const EVENT: Record<Surface, string> = {
+  card: `flex w-full flex-wrap items-baseline gap-2 ${SHRINK} text-[15px] max-[431px]:text-[14px]`,
+  ground: `flex w-full flex-wrap items-baseline gap-2 ${SHRINK} text-[26px]`,
+};
+const WHEN: Record<Surface, string> = {
+  card: `flex-none ${SHRINK} tabular-nums text-ink-2`,
+  ground: `flex-none ${SHRINK} tabular-nums text-on-bg-3`,
+};
+const FEED_INK: Record<Surface, Record<CalendarEvent['feed'], string>> = {
+  card: { family: 'text-[var(--cal-family,var(--accent-2))]', work: 'text-[var(--cal-work,var(--accent))]' },
+  ground: { family: 'text-[var(--on-cal-family,var(--on-ok))]', work: 'text-[var(--on-cal-work,var(--on-accent))]' },
+};
+export const QUIET: Record<Surface, string> = {
+  card: `${LINE} text-[15px] text-ink-2`,
+  ground: `${LINE} text-[26px] text-on-bg-2`,
+};
+export const SYNC: Record<Surface, string> = {
+  card: `${LINE} text-[12px] tracking-[.04em] text-ink-2`,
+  ground: `${LINE} text-[17px] tracking-[.04em] text-on-bg-3`,
+};
+export const WALL_PANEL = 'cal-panel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
 
 /** A clock the family reads: 9:40 AM, in the browser's own timezone. */
 const CLOCK = new Intl.DateTimeFormat('es', {
@@ -93,7 +135,7 @@ export function CalendarPillLine({
 }) {
   return (
     <span
-      className={`cal-pill cal-pill-${surface}`}
+      className={`cal-pill cal-pill-${surface} ${PILL[surface]} ${PILL_INK[surface][pill.kind]}`}
       data-cal-pill={pill.kind}
       data-cal-surface={surface}
     >
@@ -117,13 +159,13 @@ function CalendarEventLine({
   const label = event.feed === 'work' ? calendarFeedLabel(feeds, 'work') : null;
   return (
     <span
-      className={`cal-event cal-event-${surface}`}
+      className={`cal-event cal-event-${surface} ${EVENT[surface]}`}
       data-cal-feed={event.feed}
       data-cal-event={event.id}
     >
-      {when ? <span className="cal-when">{when}</span> : null}
-      <span className="cal-title">{event.title}</span>
-      {label ? <span className="cal-feed-label">{label}</span> : null}
+      {when ? <span className={`cal-when ${WHEN[surface]}`}>{when}</span> : null}
+      <span className={`cal-title ${SHRINK} ${FEED_INK[surface][event.feed]}`}>{event.title}</span>
+      {label ? <span className={`cal-feed-label ${SHRINK} text-[.82em] tracking-[.06em] ${FEED_INK[surface][event.feed]}`}>{label}</span> : null}
     </span>
   );
 }
@@ -145,7 +187,7 @@ export function CalendarDayBody({
   // it gets one quiet line and none of the day's furniture.
   if (!calendarIsConnected(view.feeds)) {
     return (
-      <span className={`cal-quiet cal-quiet-${surface}`} data-cal-state="not_connected">
+      <span className={`cal-quiet cal-quiet-${surface} ${QUIET[surface]}`} data-cal-state="not_connected">
         El Calendario aún no está conectado
       </span>
     );
@@ -155,7 +197,7 @@ export function CalendarDayBody({
     <>
       <CalendarPillLine pill={view.pill} surface={surface} />
       {events.length > 0 ? (
-        <span className="cal-events">
+        <span className={`cal-events ${EVENTS}`}>
           {events.map((event) => (
             <CalendarEventLine
               key={event.id}
@@ -166,11 +208,11 @@ export function CalendarDayBody({
           ))}
         </span>
       ) : (
-        <span className={`cal-empty cal-empty-${surface}`}>
+        <span className={`cal-empty cal-empty-${surface} ${QUIET[surface]}`}>
           No hay nada en el calendario hoy
         </span>
       )}
-      <span className={`cal-sync cal-sync-${surface}`} data-cal-stale={view.stale ? 'true' : 'false'}>
+      <span className={`cal-sync cal-sync-${surface} ${SYNC[surface]}`} data-cal-stale={view.stale ? 'true' : 'false'}>
         {calendarSyncLine(view, now)}
       </span>
     </>
@@ -191,7 +233,7 @@ export function CalendarPanelSection({
 }) {
   if (!block) return null;
   return (
-    <section className="cal-panel" aria-label="El Calendario">
+    <section className={WALL_PANEL} aria-label="El Calendario">
       <p className="label">Hoy</p>
       <CalendarDayBody view={block} surface="ground" now={now} />
     </section>

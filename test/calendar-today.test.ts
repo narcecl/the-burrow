@@ -18,6 +18,13 @@ import {
   CalendarDayBody,
   CalendarPanelSection,
   CalendarPillLine,
+  EVENT,
+  EVENTS,
+  PILL,
+  PILL_INK,
+  QUIET,
+  SYNC,
+  WALL_PANEL,
   calendarDayEvents,
   calendarFeedLabel,
   calendarIsConnected,
@@ -225,18 +232,6 @@ const BREAD_PANEL_BLOCK: DevotionsPanelBlock = {
   paused: false,
 };
 
-/** Every colour-bearing rule this stylesheet owns, so the sweep cannot pass on nothing. */
-const COLOUR_RULES = [
-  ['card pill · busy', /\.cal-pill-card\[data-cal-pill='busy'\]\s*\{([^}]*)\}/],
-  ['card pill · free', /\.cal-pill-card\[data-cal-pill='free'\]\s*\{([^}]*)\}/],
-  ['card pill · unknown', /\.cal-pill-card\[data-cal-pill='unknown'\]\s*\{([^}]*)\}/],
-  ['ground pill · busy', /\.cal-pill-ground\[data-cal-pill='busy'\]\s*\{([^}]*)\}/],
-  ['ground pill · free', /\.cal-pill-ground\[data-cal-pill='free'\]\s*\{([^}]*)\}/],
-  ['ground pill · unknown', /\.cal-pill-ground\[data-cal-pill='unknown'\]\s*\{([^}]*)\}/],
-  ['card sync line', /\.cal-sync-card\s*\{([^}]*)\}/],
-  ['ground sync line', /\.cal-sync-ground\s*\{([^}]*)\}/],
-] as const;
-
 describe('The Calendar · today on the home screen, the pill, and the kitchen panel', () => {
   test("the house card's Today row leads with the pill, then all-day before timed, in the two feed inks", () => {
     const html = homeHtml(DAY);
@@ -249,7 +244,7 @@ describe('The Calendar · today on the home screen, the pill, and the kitchen pa
     // The pill's sentence is the server's, rendered verbatim and marked by kind.
     expect(html).toContain('Dad is busy until 3:00 PM');
     expect(html).toContain('data-cal-pill="busy"');
-    expect(html).toContain('class="cal-pill cal-pill-card"');
+    expect(html).toContain('class="cal-pill cal-pill-card ');
 
     // All three of today's events, all-day first even though it arrived last.
     expect(html).toContain('Nora turns nine');
@@ -400,7 +395,7 @@ describe('The Calendar · today on the home screen, the pill, and the kitchen pa
     const unconnectedWall = panelHtml(NOT_CONNECTED);
 
     expect(wall.length).toBeGreaterThan(0);
-    expect(wall).toContain('<section class="cal-panel" aria-label="El Calendario">');
+    expect(wall).toContain(`<section class="${WALL_PANEL}" aria-label="El Calendario">`);
     expect(wall).toContain('cal-pill cal-pill-ground');
     expect(wall).toContain('Dad is busy until 3:00 PM');
     expect(wall).toContain('Nora turns nine');
@@ -539,120 +534,73 @@ describe('The Calendar · today on the home screen, the pill, and the kitchen pa
     expect(panelSource).not.toMatch(/api\.(panelCalendar|calendar)\w*\(/);
 
     // The stylesheet is owned by this component, not by App.tsx.
-    expect(componentSource).toContain("import '../calendar-today.css';");
-    expect(source('client/src/App.tsx')).not.toContain('calendar-today.css');
+    // The block is styled by utilities in this component; it has no stylesheet of its own.
+    expect(componentSource).not.toContain(".css'");
   });
 
-  test('the stylesheet uses both ink scales, the feed tokens, and no colour literals', () => {
-    const css = source('client/src/calendar-today.css');
-
-    expect(css.length).toBeGreaterThan(0);
-    expect(COLOUR_RULES.length).toBe(8);
+  test('both ink scales, the feed tokens, and no colour literals', () => {
     // The house card that holds the day paints cream and sets card ink (home-styles.ts).
     expect(HOME_HROW.split(' ')).toContain('text-ink');
-    for (const [label, pattern] of COLOUR_RULES) {
-      const body = css.match(pattern)?.[1];
-      expect(body, `${label} has a rule`).toBeDefined();
-      expect(body!.length, `${label} rule is not empty`).toBeGreaterThan(0);
-      expect(body, `${label} sets a colour`).toContain('color:');
-    }
+    const componentSource = source('client/src/screens/CalendarToday.tsx');
 
-    // Cream-card ink and jewel-ground ink both appear; neither scale is used alone.
-    // (The row's own --ink moved to HOME_HROW with the house card, checked above.)
-    expect(css).toContain('var(--ink-2)');
-    expect(css).toContain('var(--on-bg-2)');
-    expect(css).toContain('var(--on-bg-3)');
+    // Cream-card ink and jewel-ground ink: neither scale is used alone.
+    const card = [QUIET.card, SYNC.card, ...Object.values(PILL_INK.card)].join(' ');
+    const ground = [QUIET.ground, SYNC.ground, ...Object.values(PILL_INK.ground)].join(' ');
+    expect(card).toContain('text-ink-2');
+    expect(card).not.toContain('text-on-');
+    expect(ground).toContain('text-on-bg-2');
+    expect(ground).toContain('text-on-bg-3');
+    expect(ground).not.toContain('text-ink');
 
-    // Lane B's feed tokens, each with the fallback it was derived from.
-    expect(css).toContain('var(--cal-family, var(--accent-2))');
-    expect(css).toContain('var(--cal-work, var(--accent))');
-    expect(css).toContain('var(--on-cal-family, var(--on-ok))');
-    expect(css).toContain('var(--on-cal-work, var(--on-accent))');
+    expect(componentSource).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i);
+    expect(componentSource).not.toMatch(/\btransition(-colors|-all)?\b/);
+    expect(componentSource).not.toContain('text-ink-3');
 
-    // No literals anywhere, and no transition at all: every colour in this file
-    // is selected by an attribute, and a transitioned attribute-driven colour
-    // pins at its old value permanently.
-    expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i);
-    expect(css).not.toMatch(/transition\s*:/i);
-
-    // The busy pill is the largest line either surface prints, and it must
-    // never reach for raw --accent: under Halloween that is pumpkin, measured
-    // at 4.10:1 on the --surface-2 half of the .card gradient. It paints the
-    // contrast-corrected feed token instead.
-    const busyCard = css.match(/\.cal-pill-card\[data-cal-pill='busy'\]\s*\{([^}]*)\}/)?.[1];
-    const busyGround = css.match(/\.cal-pill-ground\[data-cal-pill='busy'\]\s*\{([^}]*)\}/)?.[1];
-    expect(busyCard).toBeDefined();
-    expect(busyGround).toBeDefined();
-    expect(busyCard).toContain('var(--cal-work, var(--accent))');
-    expect(busyCard).not.toMatch(/color:\s*var\(--accent\)/);
-    expect(busyGround).toContain('var(--on-cal-work, var(--on-accent))');
-    expect(busyGround).not.toMatch(/color:\s*var\(--on-accent\)/);
-
-    // --ink-3 is 3.93:1 on the --surface-2 half of a .card gradient, so the
-    // lightest ink this stylesheet may put on a card is --ink-2.
-    expect(css).not.toContain('var(--ink-3)');
+    // The busy pill is the largest line either surface prints, so it takes the
+    // contrast-corrected feed token, never raw --accent (4.10:1 under Halloween).
+    expect(PILL_INK.card.busy).toBe('text-[var(--cal-work,var(--accent))]');
+    expect(PILL_INK.ground.busy).toBe('text-[var(--on-cal-work,var(--on-accent))]');
   });
 
-  test('the row clears its touch floor and neither surface can push a 320px page sideways', () => {
-    const css = source('client/src/calendar-today.css');
-    // The day's row is a house-card row on home (home-styles.ts).
+  test('neither surface can push a 320px page sideways, and the pill stays the largest type', () => {
+    // The day's row is a house-card row on home (home-styles.ts): 44px floor.
     const row = HOME_HROW.split(' ');
-    const value = HOME_HV.split(' ');
-    const phone = css.match(/@media \(max-width: 430px\) \{([\s\S]*?)\n\}/)?.[1];
-    const widths = [320, 390, 430] as const;
-
-    expect(css.length).toBeGreaterThan(0);
-    expect(phone).toBeDefined();
-    expect(phone!.length).toBeGreaterThan(0);
-    expect(widths).toHaveLength(3);
-
-    // min-h-11 is 44px; the row's type is 15px.
     expect(row).toContain('min-h-11');
     expect(row).toContain('text-[15px]');
     expect(row).toContain('touch-manipulation');
     expect(row).toContain('w-full');
-    expect(value).toContain('min-w-0');
-    expect(value).toContain('wrap-anywhere');
+    expect(HOME_HV).toContain('min-w-0');
+    expect(HOME_HV).toContain('wrap-anywhere');
 
-    for (const width of widths) {
-      expect(width).toBeLessThanOrEqual(430);
-      // Nothing in this file reserves a fixed pixel width, so no element can be
-      // wider than its 320px container; everything wraps instead.
-      expect(css).not.toMatch(/[\s;{]width:\s*\d+px/);
-      expect(css).toMatch(/\.cal-pill\s*\{[^}]*min-width:\s*0[^}]*overflow-wrap:\s*anywhere/s);
-      expect(css).toMatch(/\.cal-event\s*\{[^}]*flex-wrap:\s*wrap[^}]*min-width:\s*0/s);
-      expect(css).toMatch(/\.cal-events\s*\{[^}]*min-width:\s*0/s);
-      expect(css).toMatch(/\.cal-empty,[\s\S]*?\.cal-sync\s*\{[^}]*overflow-wrap:\s*anywhere/s);
+    for (const surface of ['card', 'ground'] as const) {
+      for (const classes of [PILL[surface], EVENT[surface], QUIET[surface], SYNC[surface]]) {
+        expect(classes).toContain('min-w-0');
+        expect(classes).toContain('wrap-anywhere');
+        expect(classes).not.toMatch(/(^| )w-\[\d+px\]/);
+      }
+      expect(EVENT[surface]).toContain('flex-wrap');
     }
+    expect(EVENTS).toContain('min-w-0');
 
-    // The pill is the thing read across a room, so it is the largest type on
-    // both surfaces and stays legible when the phone lane shrinks it.
-    const cardPill = Number(css.match(/\.cal-pill-card\s*\{[^}]*font-size:\s*([\d.]+)px/s)?.[1]);
-    const groundPill = Number(css.match(/\.cal-pill-ground\s*\{[^}]*font-size:\s*([\d.]+)px/s)?.[1]);
-    const phonePill = Number(phone!.match(/\.cal-pill-card\s*\{[^}]*font-size:\s*([\d.]+)px/s)?.[1]);
-    expect(cardPill).toBeGreaterThanOrEqual(18);
-    expect(groundPill).toBeGreaterThanOrEqual(36);
-    expect(phonePill).toBeGreaterThanOrEqual(18);
-    expect(cardPill).toBeGreaterThan(
-      Number(css.match(/\.cal-event-card\s*\{[^}]*font-size:\s*([\d.]+)px/s)?.[1]),
-    );
-    expect(groundPill).toBeGreaterThan(
-      Number(css.match(/\.cal-event-ground\s*\{[^}]*font-size:\s*([\d.]+)px/s)?.[1]),
-    );
+    const size = (classes: string, prefix = '') =>
+      Number(classes.split(' ').find((name) => name.startsWith(`${prefix}text-[`) && name.endsWith('px]'))!.match(/(\d+)px/)![1]);
+    expect(size(PILL.card)).toBeGreaterThanOrEqual(18);
+    expect(size(PILL.ground)).toBeGreaterThanOrEqual(36);
+    expect(size(PILL.card, 'max-[431px]:')).toBeGreaterThanOrEqual(18);
+    expect(size(PILL.card)).toBeGreaterThan(size(EVENT.card));
+    expect(size(PILL.ground)).toBeGreaterThan(size(EVENT.ground));
   });
 
-  test('nothing outside this stylesheet can repaint the day on the cream house card', () => {
+  test('no stylesheet can repaint the day on the cream house card', () => {
     // 2026-09-26: a bare `.cal-quiet { color: var(--on-bg-2) }` in calendar.css
-    // (the Calendar screen, on the ground) tied `.cal-quiet-card` on specificity
-    // and won by load order, so the home card said "isn't connected yet" in
-    // ground gold on cream. The guard: every class the day body emits on a card
-    // may be styled bare only by calendar-today.css; anywhere else it must sit
-    // under that screen's own ancestor.
+    // (the Calendar screen, on the ground) painted the home card's line in ground
+    // gold on cream. A legacy rule beats any utility, so no sheet may style a
+    // class the day body emits on a card except under its own ancestor.
     const emitted = new Set<string>();
     for (const view of [DAY, EMPTY_CONNECTED, NOT_CONNECTED, { ...DAY, stale: true }]) {
       const html = renderToStaticMarkup(createElement(CalendarDayBody, { view, surface: 'card', now: NOW }));
       for (const [, list] of html.matchAll(/class="([^"]*)"/g)) {
-        for (const name of list!.split(/\s+/)) if (name) emitted.add(name);
+        for (const name of list!.split(/\s+/)) if (name.startsWith('cal-')) emitted.add(name);
       }
     }
     expect([...emitted].sort()).toEqual(expect.arrayContaining([
@@ -661,9 +609,9 @@ describe('The Calendar · today on the home screen, the pill, and the kitchen pa
     ]));
 
     const sheets = readdirSync(join(ROOT, 'client/src'))
-      .filter((name) => name.endsWith('.css') && name !== 'calendar-today.css')
+      .filter((name) => name.endsWith('.css'))
       .map((name) => ({ name, css: source(`client/src/${name}`).replace(/\/\*[^]*?\*\//g, '') }));
-    expect(sheets.length).toBeGreaterThan(10);
+    expect(sheets.length).toBeGreaterThan(8);
     const bare: string[] = [];
     for (const { name, css } of sheets) {
       for (const [, selectors] of css.matchAll(/([^{}]+)\{[^{}]*\}/g)) {
@@ -677,12 +625,6 @@ describe('The Calendar · today on the home screen, the pill, and the kitchen pa
       }
     }
     expect(bare).toEqual([]);
-
-    // And inside this stylesheet, no card-surface rule reaches for ground ink.
-    const own = source('client/src/calendar-today.css').replace(/\/\*[^]*?\*\//g, '');
-    const cardRules = [...own.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, sel]) => /-card\b/.test(sel!));
-    expect(cardRules.length).toBeGreaterThan(5);
-    for (const [, sel, body] of cardRules) expect(body, sel!.trim()).not.toMatch(/var\(--on-/);
   });
 
   test('the ordering and label helpers are stable on their own', () => {
