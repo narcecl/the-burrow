@@ -94,8 +94,7 @@ function familyPayload(ctx: Ctx) {
       id, name, glyph, done: items.filter(item => item.done).length, total: items.length,
       habits: group(items.filter(item => item.habit)).map(task => {
         const item = items.find(item => item.id === task.id)!;
-        // A habit another module keeps carries where it lives; a parent opens it there, never in the task editor.
-        return { ...task, streak: 'streak' in item ? item.streak ?? 0 : 0, href: item.href };
+        return { ...task, streak: 'streak' in item ? item.streak ?? 0 : 0 };
       }),
       zones: group(items.filter(isZone)),
       open: items.filter(item => !item.done && !item.habit && !isZone(item)).map(item => ({ id: item.id, name: item.name, picture: item.picture, part: item.part, sent_back: item.state === 'sent_back' })),

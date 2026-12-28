@@ -1162,8 +1162,6 @@ export type TaskItem = {
   habit: boolean; streak: number | null; your_turn: boolean; repeat: string;
   /** What a tick pays her now in whole Burrow Koin (wall beats F9, ISC-121); null when it pays nothing or she does not earn. Her own list only, never the board. */
   pays?: number | null;
-  /** A habit another module keeps (the Remembrall task): it ticks itself, and tapping it opens this page. */
-  href?: string;
 };
 export type TasksToday = { day: string; current_part: TaskPart; user_id: string; read_aloud: boolean; items: TaskItem[] };
 /**

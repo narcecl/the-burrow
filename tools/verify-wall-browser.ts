@@ -301,12 +301,12 @@ async function main() {
     if (homeCheck.scrollWidth !== 1920 || homeCheck.scrollHeight !== 1080) {
       throw new Error(`Expected 1920x1080 no-scroll wall stage, got ${homeCheck.scrollWidth}x${homeCheck.scrollHeight}`);
     }
-    for (const requiredCard of ['today', 'tasks', 'music', 'photo', 'verse', 'dock']) {
+    for (const requiredCard of ['today', 'tasks', 'music', 'photo', 'dock']) {
       if (!homeCheck.cards.includes(requiredCard)) {
         throw new Error(`Missing home board card [data-wall-card="${requiredCard}"]. Found: ${homeCheck.cards.join(', ')}`);
       }
     }
-    for (const requiredPlace of ['dinner', 'note', 'koin', 'countdown', 'weather', 'timer']) {
+    for (const requiredPlace of ['dinner', 'note', 'koin', 'countdown', 'timer']) {
       if (!homeCheck.places.includes(requiredPlace)) {
         throw new Error(`Missing home board place [data-place="${requiredPlace}"]. Found: ${homeCheck.places.join(', ')}`);
       }
@@ -391,25 +391,6 @@ async function main() {
       cdp.assertClean('family-pin-1111');
       console.log('✓ FAMILY view & PIN 1111 task/koin list verified at 1920×1080');
 
-      // 4. THE HOUSE (2-floor sample Map)
-      await cdp.navigate(`${baseUrl}/panel`, 700);
-      await cdp.eval(`(() => {
-        const btn = document.querySelector('[data-wall-door="house"]') || Array.from(document.querySelectorAll('button')).find(b => /THE HOUSE/i.test(b.textContent || ''));
-        if (!btn) throw new Error('THE HOUSE button not found');
-        btn.click();
-      })()`);
-      await Bun.sleep(2600);
-      const mapHasSvg = await cdp.eval<boolean>(`document.querySelectorAll('svg').length > 0`);
-      if (!mapHasSvg) throw new Error('THE HOUSE view rendered zero SVGs');
-      cdp.assertClean('the-house-map');
-      if (writeScreenshots) {
-        await cdp.screenshot(join(ROOT, 'docs/screenshots/wall-map.png'));
-      }
-      if (evidenceDir) {
-        await cdp.screenshot(join(evidenceDir, 'wall-map-1920x1080.png'));
-      }
-      console.log('✓ THE HOUSE (2-floor Marauder’s Map) verified at 1920×1080');
-
       // 5. Return Home -> Note drawing pad + Timer start sheet -> running timer pill/card
       await cdp.navigate(`${baseUrl}/panel`, 900);
       await cdp.eval(`(() => {
@@ -490,12 +471,12 @@ async function main() {
                 const clone = res.clone();
                 const data = await clone.json();
                 const iso = new MockDate().toISOString();
-                if (data?.blocks?.map?.weather) {
-                  if (data.blocks.map.weather.now) {
-                    data.blocks.map.weather.now.observed_at = iso;
-                    data.blocks.map.weather.now.stale = false;
+                if (data?.blocks?.house?.weather) {
+                  if (data.blocks.house.weather.now) {
+                    data.blocks.house.weather.now.observed_at = iso;
+                    data.blocks.house.weather.now.stale = false;
                   }
-                  data.blocks.map.weather.forecast_at = iso;
+                  data.blocks.house.weather.forecast_at = iso;
                 }
                 if (data?.blocks?.calendar) {
                   data.blocks.calendar.synced_at = iso;

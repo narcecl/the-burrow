@@ -1,8 +1,8 @@
 # The Burrow — AI Customization Prompt Playbook (`PROMPTS.md`)
 
-Software is personal. You don't need to use our family names, our chore list, our floorplan, our hardware, or even the same smart-home and photo apps we use.
+Software is personal. You don't need to use our family names, our chore list, our hardware, or even the same smart-home and photo apps we use.
 
-Open **Claude Code**, **OpenAI Codex**, **Cursor**, or **Antigravity** inside this repository (your AI agent will automatically load [`AGENTS.md`](AGENTS.md) / [`CLAUDE.md`](CLAUDE.md)), then copy and paste any of the six prompts below.
+Open **Claude Code**, **OpenAI Codex**, **Cursor**, or **Antigravity** inside this repository (your AI agent will automatically load [`AGENTS.md`](AGENTS.md) / [`CLAUDE.md`](CLAUDE.md)), then copy and paste any of the five prompts below.
 
 ---
 
@@ -38,7 +38,7 @@ Read AGENTS.md, client/src/wall/contract.ts, and client/src/wall/home/places.ts.
 First, ask me which of these changes I want to make:
 - Option A (Photos): Replace Immich in `server/modules/pensieve/` with a local directory of family photos/MP4s on disk (e.g. `var/family-photos/`) or Apple iCloud Shared Album feed.
 - Option B (Calendar): Replace the Google Calendar OAuth mirror in `server/modules/calendar/` with a standard iCal (`.ics`) feed URL, CalDAV server, or pure local SQLite family calendar events editable from the portal.
-- Option C (Simplify the Wall): Hide or remove the Smart Home Map (`THE HOUSE`) and/or `Music` card from the 1920x1080 wall home board so we have a pure, zero-dependency Family Calendar + Chores + Dinner + Note Pad dashboard.
+- Option C (Simplify the Wall): Hide or remove the `Music` card from the 1920x1080 wall home board so we have a pure, zero-dependency Family Calendar + Chores + Dinner + Note Pad dashboard.
 - Option D (Custom Integration): Connect a different tool I tell you about.
 
 Once I pick my options:
@@ -50,26 +50,7 @@ bun run verify-custom
 
 ---
 
-## Prompt 3: Draw Our House Map from a Floorplan Image
-
-Want The Marauder's Map (`THE HOUSE`) on `/panel` and `/map` to show your actual home? Hand your AI a photo, screenshot, or hand-drawn sketch of your floorplan along with this prompt:
-
-```text
-Read AGENTS.md, server/modules/map/rooms.ts, server/modules/map/plan.ts, and server/modules/map/plan-v2.ts, and inspect the existing sample room SVGs in client/public/map/plan/rooms/.
-
-I am providing an image or sketch of our home's floorplan (1 or 2 floors). I want you to redraw The Burrow's Marauder's Map to match our house:
-1. List the rooms you see in my floorplan and ask me to confirm their labels, floor numbers (1 or 2), and (optionally) any Home Assistant light/media_player entity IDs we want mapped to each room.
-2. Compute clean polygon coordinates, centers, and bounding crops on the 1067x1067 canvas in `server/modules/map/plan.ts` and `server/modules/map/plan-v2.ts` for each room.
-3. Update `ROOM_LABELS` in `server/modules/map/rooms.ts` so every room ID and label matches.
-4. Generate a matching etched-ink architectural SVG file at `client/public/map/plan/rooms/<id>.svg` for every single room in `ROOMS` (using warm parchment/ink stroke styling, doorways, and subtle furniture outlines, with `pointer-events: none` on SVG elements so HTML touch targets stay responsive).
-5. Update the demo state fallback in `server/modules/map/` so every new room has working demo candles/switches when Home Assistant is not connected.
-6. Run the map and customization validator to confirm every room in `ROOMS` has matching `MAP_PLAN` geometry and an SVG on disk:
-bun run verify-custom
-```
-
----
-
-## Prompt 4: Build a Brand-New Module
+## Prompt 3: Build a Brand-New Module
 
 Want to add a Family Recipe Book, Reading Log, Pet Care Tracker, or Workout Leaderboard? Paste this prompt to build a first-class module using the one-line registry contract:
 
@@ -90,7 +71,7 @@ bun run verify-custom
 
 ---
 
-## Prompt 5: Mockup a New Screen First
+## Prompt 4: Mockup a New Screen First
 
 Before changing how the wall or portal looks, use the Mockup-First workflow so you can inspect a self-contained HTML mockup in your browser before touching React code:
 
@@ -109,7 +90,7 @@ bun run verify-custom
 
 ---
 
-## Prompt 6: Optional Voice Assistant & Home Assistant Wiring
+## Prompt 5: Optional Voice Assistant & Home Assistant Wiring
 
 If you want to connect Home Assistant, whole-house Zone Mode chore timers, or a local voice satellite ("Hey Pat"), paste this prompt:
 
@@ -120,11 +101,11 @@ I want to wire up optional Home Assistant and/or voice assistant controls for ou
 
 Interview me briefly to ask:
 1. What is our Burrow server's LAN IP/port and our Home Assistant URL?
-2. Which Home Assistant entities do we want to connect first (e.g. our weather entity for `BURROW_WEATHER_ENTITY`, room lights/media players for the Map, speaker entities for `script.zone_mode`, or an Assist voice satellite for Pat's 3 voice webhooks and Zone Mode start)?
+2. Which Home Assistant entities do we want to connect first (e.g. speaker entities for `script.zone_mode`, or an Assist voice satellite for Pat's 3 voice webhooks and Zone Mode start)?
 
 Then:
 - Generate a customized copy of `examples/video-577-pi-and-ha/home-assistant/pat-and-zone-mode.yaml` (in `var/ha-burrow-package.yaml`) pre-filled with my Burrow LAN URL and my Home Assistant speaker/light entity IDs.
-- Show me the exact `.env` variables to uncomment in `.env` (including `BURROW_WALL_NETS`, `BURROW_HASS_URL`, `BURROW_WEATHER_ENTITY`, `BURROW_ZONE_MODE_SCRIPT`, `BURROW_PAT_USERNAME`, and `BURROW_PAT_TOKEN_ID`).
+- Show me the exact `.env` variables to uncomment in `.env` (including `BURROW_WALL_NETS`, `BURROW_HASS_URL`, `BURROW_ZONE_MODE_SCRIPT`, `BURROW_PAT_USERNAME`, and `BURROW_PAT_TOKEN_ID`).
 - If I am setting up a Raspberry Pi kiosk, verify the Pi scripts with `bash examples/video-577-pi-and-ha/wall/setup-pi.sh --dry-run` and run:
 bun run verify-custom
 ```

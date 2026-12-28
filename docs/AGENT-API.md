@@ -20,7 +20,7 @@ curl -H "Authorization: Bearer $BURROW_TOKEN" "$BURROW_URL/api/m/grocery/state"
 
 **Never put a token in a URL.** Examples below assume `BURROW_URL` is set.
 
-Every starter module (`scriptorium`, `owlery`, `grocery`, `calendar`, `music`,
+Every starter module (`owlery`, `grocery`, `calendar`, `music`,
 `pensieve`, `tasks`, `map`) is mounted at `/api/m/<id>`; the house's own routes
 live directly under `/api`. This document lists the routes for the eight starter
 modules, including the human-only and LAN panel doors.
@@ -59,7 +59,7 @@ curl -X POST "$BURROW_URL/api/admin/tokens" \
   -b "$BURROW_KEEPER_COOKIE" \
   --data '{"name":"Butler house","user_id":"user_…","scopes":[
     "core:read","core:write",
-    "scriptorium:read","scriptorium:write",
+    
     "owlery:read","owlery:write",
     "grocery:read","grocery:write",
     "calendar:read","calendar:write",
@@ -74,9 +74,8 @@ names, scopes, bindings and use timestamps without secrets;
 `POST /api/admin/tokens/:id/revoke` kills one.
 
 A token that should pass one module's grown-up gate also carries that module's
-keeper-by-proxy scope — `scriptorium:keeper`, `owlery:keeper`, `grocery:keeper`,
-`calendar:keeper`, `music:keeper`, `pensieve:keeper`, `tasks:keeper`,
-`map:keeper`. Each opens exactly the module it names. A token's requested scopes
+keeper-by-proxy scope — `owlery:keeper`, `grocery:keeper`,
+`calendar:keeper`, `music:keeper`, `pensieve:keeper`, `tasks:keeper`. Each opens exactly the module it names. A token's requested scopes
 are fixed at mint: add a new module by re-minting the house token, not by
 assuming the old token inherits its scopes.
 The mint refuses any of them on a token not bound to a Keeper, so a token cannot
@@ -122,60 +121,6 @@ bytes, so re-uploading the same file is idempotent.
 
 ---
 
-## The Remembrall — `/api/m/scriptorium`
-
-Scopes `scriptorium:read` / `scriptorium:write`. The family name is The
-Remembrall; the module id is `scriptorium` everywhere machine-readable, and
-renaming it bricks the database on boot.
-
-`?user=` on the study lanes (`/queue`, `/review`, `/undo`, `/cards/:id/act`,
-`/verses/:noteId/act`, `/prefs`, `/stats`, `/stuck`, `/ladder`,
-`/decks/:slug/study`) may name another person **from a Keeper-bound token**.
-`GET /decks` is the exception: a token always answers for its own person.
-
-**A verse is scheduled; a rung is rendered.** One FSRS schedule per
-(verse, person), plus a `level` saying how hard the next prompt is:
-level 0 is the read-through — the passage whole, nothing asked — then every
-available, unomitted `scr:<verse>` prompt in verse order, then the cloze
-rungs from the fewest blanks to the most, then first letters, then saying the
-whole passage from the reference. The rungs themselves are computed from the
-note's masks on every read and stored nowhere, and a verse never meets a rung
-more than one above the last one that person got right. Inside one sitting a
-verse climbs at most **3 times and is shown at most 6 times**, and **only the
-first graded answer of a family day moves the FSRS schedule** — the later ones
-move the level only. The catechism and `basic_reversed` twins are scheduled per
-CARD and use `/cards/:id/act`.
-
-| Route | Body / query |
-|-------|--------------|
-| `GET /queue` | `?limit` (default 40, cap 200), `?deck`, `?user` |
-| `POST /review` | a verse: `{ note_id, rating: 0–4, duration_ms? }` · a card: `{ card_id, rating: 1–4, duration_ms? }` — one or the other, never both |
-| `POST /undo` | — |
-| `POST /cards/:id/act` | `{ action: suspend\|unsuspend\|bury\|due\|forget\|unleech, days? }` — a verse's card is refused, naming the verse route |
-| `POST /verses/:noteId/act` | `{ action: suspend\|unsuspend\|bury\|due\|forget\|unleech, days? }` |
-| `GET /prefs` · `PATCH /prefs` | `{ desired_retention?, new_per_day?, new_verses_per_day?, max_reviews_per_day?, easy_days?, leech_threshold?, gate_days?, params_id? }` |
-| `GET /stats` · `GET /stuck` · `GET /ladder` · `GET /progress` | `?user` where noted |
-| `GET /decks` · `POST /decks` | `{ name, description? }` |
-| `PATCH /decks/:slug` [admin] | `{ learn_in_order: boolean }`; needs `scriptorium:keeper` for a Keeper-bound token |
-| `POST /decks/:slug/study` | `{ studying?: boolean }` — anything but literal `false` subscribes |
-| `GET /decks/:slug/notes` | `?q` |
-| `POST /preview` | a note shape plus `masks?`, `extras?` |
-| `POST /decks/:slug/notes` | `{ kind?: basic\|basic_reversed\|cloze\|verse, text, prompt?, reference?, tags?, media?, source?, sort? }` |
-| `GET /notes/:id` · `PATCH /notes/:id` · `DELETE /notes/:id` | the patch merges onto the current note |
-| `POST /decks/:slug/members` [admin] | `{ user_id }` |
-| `GET /overview` [admin] · `GET /ai-status` [admin] | — |
-| `GET /passage` [admin] | `?ref=` |
-| `POST /generate-set` [admin] | `{ ref }` (409 if that passage is already a note) |
-| `POST /illustrate` [admin] | `{ prompt, model: nano-banana-2\|gpt-image-2.6-sunburst, raw? }` |
-| `PATCH /draft/:id` [admin] | `{action:'regenerate'}` · `{action:'illustrate', model?, prompt?}` · `{component_id, set_aside?, prompt?, answer?}` · `{user_id, checked}` |
-| `POST /draft/:id/approve` [admin] | `{ user_ids: string[] }`, each already on the `family-verses` shelf |
-| `DELETE /draft/:id` [admin] | drafts only; an approved draft is part of the record |
-| `POST /bulk` [admin] | `{ user, action: forget-deck\|forget-all\|unsuspend-all\|clear-leeches\|unbury-all, deck? }` |
-
-A cloze note needs a `{{c1::…}}` blank; a verse note needs a reference; a basic
-note needs a prompt.
-
----
 
 ## The Owlery — `/api/m/owlery`
 
@@ -348,45 +293,6 @@ opened through `X-Burrow-Wall-Session`, held only in page memory. Burrow Koin
 
 ---
 
-## The Map — `/api/m/map`
-
-Scopes `map:read` / `map:write`. Driven by Home Assistant in live mode or the
-two-floor in-memory sample house in zero-key demo mode.
-
-| Route | Body |
-|-------|------|
-| `GET /state` | two-floor house geometry, entities (`map_entities`), spells (`map_spells`), and weather |
-| `GET /controls` | device capabilities, current state, spells, environment, music topology and control holders |
-| `POST /controls/claim` | `{ device_ids, client_id, kind: switch\|remote\|music\|book, anchor_id?, control_token? }`; acquire a control lease |
-| `POST /controls/renew` | `{ client_id, control_token }`; renew the caller's lease |
-| `POST /controls/release` | `{ client_id, control_token }`; release the caller's lease |
-| `POST /power` | `{ entity_id, state: on\|off, client_id?, control_token? }`; light or switch |
-| `POST /light` | `{ entity_id, state?, brightness?, rgb_color?, color_temp_kelvin?, client_id?, control_token? }` |
-| `POST /media/settings` | `{ entity_id, client_id?, control_token?, power?: on\|off, volume_level?: 0..1, is_volume_muted?: boolean }` |
-| `GET /artwork/:entityId` | artwork bytes for a visible media device |
-| `GET /music/library` | `?offset=`; paged playlists with selection tokens |
-| `GET /music/search` | `?q=&offset=`; tracks and playlists with selection tokens; query 1–120 characters |
-| `POST /music/play` | `{ entity_id, topology, selection, target: room\|all, include_tv?, client_id?, control_token? }` |
-| `POST /music/control` | `{ entity_id, topology, action: play\|pause, include_tv?, client_id?, control_token? }` |
-| `POST /toggle` | `{ entity_id }` — lights and switches only |
-| `POST /media` | `{ entity_id, action: play\|pause }` — the media PLAYER, not a file upload |
-| `POST /remote` | `{ entity_id, command: up\|down\|left\|right\|select\|menu\|home\|play_pause }` |
-| `GET /snapshot/:entityId` | raw image bytes from a camera |
-| `GET /stream/:entityId` | a live video feed |
-| `GET /mapping` [admin] | every entity, hidden included, plus castable spell candidates |
-| `POST /mapping` [admin] | `{ entity_id, room?, floor?, x?, y?, room_x?, room_y?, hidden?, display_name?, hero?: 0\|1, drive_by?: adults\|all }` |
-| `POST /mapping/refresh` [admin] | — |
-| `POST /spells` [admin] | `{ entity_id, display_name?, glyph?, cast_by?: adults\|all, zone? }` |
-| `POST /spells/cast` | exactly `{ entity_id, verb }` |
-| `PATCH /spells/:id` [admin] | `{ display_name?, glyph?, cast_by?, sort?, zone? }` |
-| `DELETE /spells/:id` [admin] | — |
-
-**The cast verb is the entity's own domain verb** and nothing else:
-`scene.turn_on`, `script.turn_on`, `automation.trigger`. An adults-only spell or
-remote refuses a caller who is not a grown-up. A floor that disagrees with its
-room is a 400 naming the room's real floor.
-
----
 
 ## Login and wall panel — `/api`
 
@@ -406,7 +312,7 @@ and LAN only; requests carrying untrusted reverse-proxy headers (`cf-connecting-
 | `GET /api/panel/m/pensieve/asset/:id/preview` | a photo of today's wall slide set; LAN only. For networks named in `BURROW_WALL_NETS` it also answers any photo of today's stored set |
 | `GET /api/panel/m/pensieve/memories` | the kitchen wall's memories viewer: today's stored photos by year; answers only networks named in `BURROW_WALL_NETS`, 404 anywhere else |
 | `ANY /api/panel/m/tasks/…` | Tasks board and PIN-session API prefix; LAN only |
-| `ANY /api/panel/m/map/…` | Map and Timer panel API prefix; LAN only |
+| `POST /api/panel/m/house/timer-start`, `/timer-cancel` | Wall timers; LAN only |
 | `ANY /api/panel/m/owlery/…` | Wall Note Board read/write API prefix; writes gated by `BURROW_WALL_NETS` |
 | `ANY /api/panel/m/music/…` | Wall Music player state and controls; LAN only |
 

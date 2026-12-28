@@ -4,31 +4,11 @@ A locally hosted family operating system. Its words for the family's durable rec
 
 ## Language
 
-### Features (The 8 Starter Modules)
+### Features (The Starter Modules)
 
 **Module**:
-One family feature (`scriptorium`, `owlery`, `grocery`, `calendar`, `music`, `pensieve`, `tasks`, `map`), owning its own shared content and each person's interaction with it.
+One family feature (`owlery`, `grocery`, `calendar`, `music`, `pensieve`, `tasks`, `house`), owning its own shared content and each person's interaction with it.
 _Avoid_: app, plugin, section
-
-**The Remembrall** (`scriptorium`):
-The scripture-, quote-, and catechism-memory module; every person keeps their own FSRS-6.0 schedule over the shared verses and cards. It studies the way Anki does, by design: Anki's deck list, study screen, words, and scheduling, in The Burrow's look.
-_Avoid_: scriptorium (its machine name only), flashcards
-
-**Deck**:
-A named set of cards the family shares, such as Family Verses or Catechism, carrying study options (new cards a day, reviews a day, learning steps). A person studies the decks they are a member of; their deck list shows each with its New, Learn, and Due numbers.
-_Avoid_: course, set, collection
-
-**Card**:
-One prompt and its answer that a person studies on its own: the front, Show Answer, the back, then Again, Hard, Good, or Easy. Shared by the family; each person keeps an independent schedule for it.
-_Avoid_: flashcard, item, level
-
-**Pile**:
-All the cards of one verse in its deck, in their order: single words hidden, then phrases, then the whole verse from its reference, then the verse back to its reference, then meaning cards. Adding a verse builds a pile for a parent to check before it is saved.
-_Avoid_: ladder, lesson, set
-
-**Meaning card**:
-A card that asks what a verse means, in a parent's words. The Burrow may draft one; nobody studies it until a parent has read and approved it.
-_Avoid_: question note, quiz, comprehension check
 
 **The Owlery** (`owlery`):
 The family mail and kitchen wall Note Board module (`owlery_letters`, `owlery_note_sheets`). Delivery is known; reading is private.
@@ -45,8 +25,8 @@ Shared household favorite tracks and playlists (`music_hearts`) and per-person d
 **Pensieve & The Daily Burrow** (`pensieve`):
 On-This-Day family photo memories, face rings (`pensieve_faces`), and the moving-photo broadsheet front page on the kitchen wall.
 
-**The Marauder's Map** (`map`):
-The two-floor etched-ink architectural house map (`map_entities`, `map_spells`), room candles, timers, and header weather.
+**The House** (`house`):
+The kitchen wall's timers and weather; no tables and no portal page.
 
 ### Tasks & Burrow Koin (`tasks`)
 

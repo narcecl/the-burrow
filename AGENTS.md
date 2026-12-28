@@ -4,7 +4,7 @@ Welcome! When you open **Claude Code**, **OpenAI Codex**, **Cursor**, or **Antig
 
 The Burrow is a local-first, self-hosted family command center and 1920×1080 kitchen wall dashboard built with **Bun + TypeScript**, **React + Vite**, and **SQLite (`bun:sqlite`)**. It runs on any computer, NAS, Docker host, VM, or Raspberry Pi and opens on any iPad, tablet, browser, or touchscreen monitor.
 
-Follow the six sections below whenever you customize this repository for a family, draw their house floorplan, swap integrations, or build new modules.
+Follow the six sections below whenever you customize this repository for a family, swap integrations, or build new modules.
 
 ---
 
@@ -23,7 +23,7 @@ The one load-bearing idea across the entire database is: **shared household cont
 ### Configurable Family Profile & Zero-Key Demo Mode
 
 - **Personal Family Profile (`data/family.local.json`) vs. Demo Defaults (`data/family.json`)**: `data/family.json` ships the tracked demo family (`houseName`: `"The Burrow"`, `dailyTitle`: `"The Daily Burrow"`, `coinName`: `"Burrow Koin"`, and sample members). When customizing for a real family, **always write personal family rosters to `data/family.local.json`** (which is gitignored and preferred automatically by `server/seed.ts` so public GitHub forks never commit real children's names, birthdays, or PINs!). After writing `data/family.local.json`, run `bun run reset-family --yes` to checkpoint WAL frames, archive any existing `var/burrow.sqlite`, and reseed cleanly (avoiding append-only `tasks_koin` trigger conflicts).
-- **In-Memory Demo Providers**: when `.env` credentials for Google Calendar, Immich, Home Assistant, or Music Assistant are unset, each module falls back independently to an in-memory demo provider so `/panel` and `/` work out of the box in 30 seconds.
+- **In-Memory Demo Providers**: when `.env` credentials for Google Calendar, Immich, Home Assistant, or Music Assistant are unset (weather has no demo: it needs real coordinates), each module falls back independently to an in-memory demo provider so `/panel` and `/` work out of the box in 30 seconds.
 - **Hard Rule for Demo Providers**: demo providers must **never** write fake events, photos, or smart-home states into durable SQLite tables. They compute and serve demo responses in memory only, so setting a live `.env` key switches that single integration to live data cleanly.
 
 ---
@@ -47,7 +47,7 @@ When adding or removing a module, update this exact checklist:
 
 | File | What to Update |
 |---|---|
-| `server/modules/<id>/index.ts` | Export the `BurrowModule` implementation (`id`, `title`, `nav`, `migrations`, `routes`, `panelApi`, `widget`, `panel`, `exportContent`, `restore`). |
+| `server/modules/<id>/index.ts` | Export the `BurrowModule` implementation (`id`, `title`, `nav` (omit for a wall-only module), `migrations`, `routes`, `panelApi`, `widget`, `panel`, `exportContent`, `restore`). |
 | `server/modules/index.ts` | Import the module and add it to the `MODULES` array. |
 | `server/auth.ts` | Add `'<id>:keeper'` to `KEEPER_SCOPES` (hand-written by design so registering a module never silently opens an admin-by-proxy lane). If the module is family-only or parents-only, add `'<id>'` to `FAMILY_ONLY_MODULES` or `PARENTS_ONLY_MODULES`. |
 | `server/admin.ts` | Add a human-readable label for `'<id>:keeper'` in `scopeOptions`. |
@@ -117,7 +117,7 @@ Read these carefully before writing a single line of CSS or React in `client/src
 Never claim a customization or feature is complete without running these verification commands and reading their output:
 
 ```bash
-# 1. Validate family.json / family.local.json, Map ROOMS/MAP_PLAN/SVG parity, CSS token rules, AGENTS.md, and TypeScript types:
+# 1. Validate family.json / family.local.json, CSS token rules, AGENTS.md, and TypeScript types:
 bun run verify-custom
 
 # 2. Run the TypeScript compiler check directly (must exit 0 with zero output):

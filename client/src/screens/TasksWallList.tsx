@@ -56,7 +56,7 @@ export const WALL_TILES_PER_PAGE = 6;
  * tile's place on every page.
  */
 export function youngPages(items: readonly TaskItem[], all: boolean): TaskItem[][] {
-  const tall = (item: TaskItem) => (item.steps.length > 0 && !keptItem(item)) || item.state === 'sent_back';
+  const tall = (item: TaskItem) => (item.steps.length > 0) || item.state === 'sent_back';
   const room = (page: readonly TaskItem[]) => (page.some(tall) ? 3 : WALL_TILES_PER_PAGE) - (all ? 1 : 0);
   const pages: TaskItem[][] = [];
   for (const item of items) {
@@ -108,10 +108,8 @@ function rowWords(item: TaskItem): string {
   if (item.your_turn) words.push('your turn');
   if (item.habit && item.streak !== null && item.streak > 0) words.push(`${item.streak} ${item.streak === 1 ? 'day' : 'days'} in a row`);
   if (item.part === 'anytime') words.push('any time today');
-  if (typeof item.href === 'string') words.push('ticks itself');
   return words.join(' · ');
 }
-const keptItem = (item: TaskItem) => typeof item.href === 'string';
 
 /** Her whole day is done: every task on her list today ticked. */
 export function allDone(today: TasksToday): boolean {
@@ -200,7 +198,6 @@ function TickBox({ item, saving, onMark, size }: { item: TaskItem; saving: boole
   // The tick is an element of its own, drawn only when done: the box is then never an empty control, so it takes the
   // press like every other button (test/smooth-press.test.ts) and its tick scales with it.
   const mark = <span className="twl-tick-mark" aria-hidden="true" />;
-  if (keptItem(item)) return <span className={`twl-tick is-${size}`} data-tick={item.done ? '' : undefined} role="img" aria-label={`${label} · ticks itself`}>{mark}</span>;
   return (
     <button type="button" className={`btn btn-quiet twl-tick is-${size}`} data-tick={item.done ? '' : undefined} aria-pressed={item.done}
       aria-label={`${item.done ? 'Untick' : 'Tick'} ${item.name} · ${TASK_PART_LABEL[item.part]}`} data-saving={saving ? '' : undefined}
@@ -211,7 +208,7 @@ function TickBox({ item, saving, onMark, size }: { item: TaskItem; saving: boole
 /** The picture: a button that reads the task aloud when her list is read to her, else the picture alone. */
 function RowPicture({ item, size, readAloud, onHear }: { item: TaskItem; size: number; readAloud: boolean; onHear: TasksWallListProps['onHear'] }) {
   const picture = <TaskPictureMark picture={item.picture} name={item.name} size={size} />;
-  return readAloud && !keptItem(item)
+  return readAloud
     ? <button type="button" className="btn btn-quiet twl-pic" aria-label={`Hear ${item.name} in Daddy’s voice`} onClick={() => onHear(item)}>{picture}</button>
     : <span className="twl-pic">{picture}</span>;
 }
@@ -231,7 +228,7 @@ function Pays({ item, size }: { item: TaskItem; size: number }) {
 
 /** A task's steps as tick chips, each its own tap (a task that ticks itself has none to tap). */
 function Steps({ item, saving, onMark }: { item: TaskItem; saving: TasksWallListProps['saving']; onMark: TasksWallListProps['onMark'] }) {
-  if (!item.steps.length || keptItem(item)) return null;
+  if (!item.steps.length) return null;
   return (
     <span className="twl-steps">
       {item.steps.map((step) => (
@@ -476,7 +473,7 @@ export function TasksWallList({ person, today, koin, canGet, saving, onMark, onH
   const tiles = tilePages[onPage] ?? [];
   const slots = tiles.length + (all ? 1 : 0);
   // A tile's step chips take the room of the big picture: a page with steps draws the smaller one (still over 96 px).
-  const stepped = tiles.some((item) => item.steps.length > 0 && !keptItem(item));
+  const stepped = tiles.some((item) => item.steps.length > 0);
   const tilePicture = slots > 3 || stepped ? WALL_TILE_PICTURE.two : WALL_TILE_PICTURE.one;
   return (
     <div className="twl" data-young={young ? 'true' : undefined} data-all-done={all ? 'true' : undefined} ref={root}>
