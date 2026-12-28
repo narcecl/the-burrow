@@ -31,6 +31,7 @@ import {
   lastSyncedWord,
   nothingConfigured,
 } from '../client/src/screens/CalendarKeeper.tsx';
+import { CAL } from '../client/src/screens/Calendar.tsx';
 
 const ROOT = join(import.meta.dir, '..');
 const NOW = new Date('2026-11-05T15:00:00.000Z');
@@ -277,9 +278,9 @@ describe('The Calendar — the month page', () => {
     expect(dst).toContain('>Dad · work · </span>');
     expect(cellFor(html, '2026-11-02')).not.toContain('Dad · work');
     // The legend sits under the masthead, one row per feed, on the ground.
-    expect(html).toContain('class="cal-legend"');
-    expect(html).toContain('class="cal-legend-row" data-feed="family"');
-    expect(html).toContain('class="cal-legend-row" data-feed="work"');
+    expect(html).toMatch(/class="cal-legend [^"]*"/);
+    expect(html).toMatch(/class="cal-legend-row [^"]*" data-feed="family"/);
+    expect(html).toMatch(/class="cal-legend-row [^"]*" data-feed="work"/);
     expect(html).toContain('>Dad · work</span>');
   });
 
@@ -314,18 +315,18 @@ describe('The Calendar — the month page', () => {
     const quiet = monthHtml(RANGE, { selected: '2026-11-09' });
 
     expect(html).toContain('data-cal-detail="2026-11-07"');
-    expect(html).toContain('class="cal-detail-time">10:30 PM – 12:30 AM<');
-    expect(html).toContain('class="cal-detail-where">I-30<');
+    expect(html).toMatch(/class="cal-detail-time [^"]*">10:30 PM – 12:30 AM</);
+    expect(html).toMatch(/class="cal-detail-where [^"]*">I\-30</);
     expect(html).toContain('aria-label="Cerrar este día"');
     // A backdrop exists only on glass; the desk shows the same node as a column.
-    expect(html).toContain('class="cal-detail-backdrop touch-only"');
+    expect(html).toContain('class="cal-detail-backdrop touch-only ');
     expect(quiet).toContain('No hay nada este día.');
 
     const work = monthHtml(RANGE, { selected: '2026-11-01' });
-    expect(work).toContain('class="cal-detail-time">2:00 PM – 3:00 PM<');
-    expect(work).toContain('class="cal-detail-feed">Dad · work · <');
+    expect(work).toMatch(/class="cal-detail-time [^"]*">2:00 PM – 3:00 PM</);
+    expect(work).toMatch(/class="cal-detail-feed [^"]*">Dad · work · </);
     expect(monthHtml(RANGE, { selected: '2026-11-02' }))
-      .toContain('class="cal-detail-time">Todo el día<');
+      .toMatch(/class="cal-detail-time [^"]*">Todo el día</);
     expect(eventTimeLabel(EVENTS[1]!)).toBe('Todo el día');
     expect(eventTimeLabel(EVENTS[0]!)).toBe('2:00 PM – 3:00 PM');
   });
@@ -336,7 +337,7 @@ describe('The Calendar — the month page', () => {
   });
 
   test('the Keeper door is offered to a Keeper and to nobody else', () => {
-    expect(monthHtml(RANGE, { keeper: true })).toContain('class="cal-keeper-link"');
+    expect(monthHtml(RANGE, { keeper: true })).toMatch(/class="cal-keeper-link [^"]*"/);
     expect(monthHtml(RANGE, { keeper: false })).not.toContain('cal-keeper-link');
     expect(canOpenCalendarKeeper('admin')).toBe(true);
     expect(canOpenCalendarKeeper('member')).toBe(false);
@@ -567,18 +568,16 @@ describe('The Calendar leaves the rest of the Burrow alone', () => {
     const app = source('client/src/App.tsx');
     const screen = source('client/src/screens/Calendar.tsx');
     const keeper = source('client/src/screens/CalendarKeeper.tsx');
-    const css = source('client/src/calendar.css');
-    const corpus = [app, screen, keeper, css];
+    const corpus = [app, screen, keeper];
 
     expect(corpus.every((text) => text.length > 0)).toBe(true);
     expect(app).toContain("path === '/calendar'");
     expect(app).toContain("path === '/calendar/keeper'");
-    expect(app).toContain("import './calendar.css';");
     expect(screen).toContain("go('/calendar/keeper')");
     // The family name lives in the masthead only.
     expect(screen).toContain('title="El Calendario"');
     expect(keeper).toContain('title="El Calendario"');
-    expect(css).toContain('.cal-page');
+    expect(screen).toContain('cal-page');
     for (const text of corpus) {
       expect(text).not.toMatch(/["'`]\/calender/i);
     }
@@ -587,17 +586,12 @@ describe('The Calendar leaves the rest of the Burrow alone', () => {
 
 describe('month chip — the clock keeps a breath from the title', () => {
   test('.cal-chip-time carries a right margin (caught on real pixels 2026-08-29: "7:44 PMHomeschool")', () => {
-    const css = source('client/src/calendar.css');
-    expect(css.length).toBeGreaterThan(1000);
-    const rule = css.match(/\.cal-chip-time\s*\{[^}]*\}/);
-    expect(rule).not.toBeNull();
-    expect(rule![0]).toMatch(/margin-right:\s*0?\.[2-9]em|margin-right:\s*[1-9]px/);
+    expect(CAL.chipTime).toContain('mr-[0.3em]');
   });
 });
 
 describe('day sheet on a phone — the page holds still and nothing hides under the bar', () => {
   const screen = source('client/src/screens/Calendar.tsx');
-  const css = source('client/src/calendar.css');
 
   test('DayDetail locks body scroll while open, the way Training and the More sheet do (caught on real glass 2026-08-30: dragging the sheet scrolled the month behind it)', () => {
     expect(screen).toContain("import { lockBodyScroll } from '../App.tsx';");
@@ -607,12 +601,11 @@ describe('day sheet on a phone — the page holds still and nothing hides under 
   });
 
   test('the fixed sheet docks ABOVE the tab bar instead of running underneath it', () => {
-    const rule = css.match(/\.card\.cal-detail\s*\{[^}]*\}/g)?.find((r) => r.includes('position: fixed'));
-    expect(rule).toBeDefined();
+    const classes = CAL.detail.split(' ');
+    expect(classes).toContain('max-[1100px]:fixed!');
     // bottom must reserve the bar (70px = 8+52+10 from family-shell.css) plus the safe area,
     // and the max-height must shrink by the same amount so the sheet never exceeds the visible band.
-    expect(rule!).toMatch(/bottom:\s*calc\([^)]*env\(safe-area-inset-bottom\)\)/);
-    expect(rule!).not.toMatch(/bottom:\s*0\b/);
-    expect(rule!).toMatch(/max-height:\s*calc\(100dvh[^;]*env\(safe-area-inset-bottom\)\)\s*;/);
+    expect(classes).toContain('max-[1100px]:bottom-[calc(72px+env(safe-area-inset-bottom))]');
+    expect(classes).toContain('max-[1100px]:max-h-[calc(100dvh-var(--sp-7)-72px-env(safe-area-inset-bottom))]');
   });
 });

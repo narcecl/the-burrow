@@ -18,6 +18,7 @@ import {
   weekTitle,
   writeCalendarView,
 } from '../client/src/screens/Calendar.tsx';
+import { CAL } from '../client/src/screens/Calendar.tsx';
 
 const ROOT = join(import.meta.dir, '..');
 const NOW = new Date('2026-11-05T15:00:00.000Z');
@@ -344,9 +345,9 @@ describe('the wrapper', () => {
 describe('the week view', () => {
   test('draws seven ordered days with the week bar and selected view control', () => {
     const html = weekHtml();
-    const days = [...html.matchAll(/class="cal-wk-day"[^>]*data-cal-day="([^"]+)"/g)]
+    const days = [...html.matchAll(/class="cal-wk-day [^"]*"[^>]*data-cal-day="([^"]+)"/g)]
       .map((match) => match[1] ?? '');
-    const viewButtons = [...html.matchAll(/<button class="cal-view"[^>]*>/g)]
+    const viewButtons = [...html.matchAll(/<button class="cal-view [^"]*"[^>]*>/g)]
       .map((match) => match[0]);
 
     expect(html.length).toBeGreaterThan(0);
@@ -363,8 +364,8 @@ describe('the week view', () => {
     expect(html).toContain(`>${weekTitle('2026-11-01')}<`);
     expect(html).toContain('aria-label="La semana anterior"');
     expect(html).toContain('aria-label="La semana siguiente"');
-    expect(html).toContain('class="cal-viewbar"');
-    expect(html).toContain('class="cal-viewtoggle"');
+    expect(html).toMatch(/class="cal-viewbar [^"]*"/);
+    expect(html).toMatch(/class="cal-viewtoggle [^"]*"/);
     expect(viewButtons.length).toBeGreaterThan(0);
     expect(viewButtons).toHaveLength(2);
     expect(viewButtons.find((button) => button.includes('data-view="month"')))
@@ -409,10 +410,10 @@ describe('the week view', () => {
     expect(offline.length).toBeGreaterThan(0);
     expect(html.match(/data-today="true"/g) ?? []).toHaveLength(1);
     expect(today).toContain('data-today="true"');
-    expect(today).toContain('class="cal-wk-head"');
+    expect(today).toMatch(/class="cal-wk-head [^"]*"/);
     expect(selected).toContain('data-cal-detail="2026-11-07"');
-    expect(selected).toContain('class="cal-detail-backdrop touch-only"');
-    expect(offline.match(/class="cal-wk-day"/g) ?? []).toHaveLength(7);
+    expect(selected).toContain('class="cal-detail-backdrop touch-only ');
+    expect(offline.match(/class="cal-wk-day /g) ?? []).toHaveLength(7);
     expect(offline).toContain('data-cal-state="not-connected"');
     expect(offline).toContain('El Calendario aún no está conectado');
   });
@@ -438,41 +439,12 @@ describe('the week view', () => {
     expect(viewSource).not.toContain('Date.now(');
   });
 
-  test('week CSS is token-only, one column on glass, seven on a wide desk, and touch-safe', () => {
-    const css = source('client/src/calendar.css');
-    const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
-      .map((match) => ({ selector: (match[1] ?? '').trim(), body: match[2] ?? '' }))
-      .filter(({ selector }) => /(?:^|[\s,])\.cal-wk-/.test(selector));
-    const single = bodies(css, '.cal-wk');
-    const dayRules = bodies(css, '.cal-wk-day');
-    const wideStart = css.indexOf('@media (min-width: 700px) {');
-    const wide = css.slice(wideStart);
-    const seven = bodies(wide, '.cal-wk');
-
-    expect(css.length).toBeGreaterThan(0);
-    expect(rules.length).toBeGreaterThan(0);
-    for (const { selector, body } of rules) {
-      expect(selector.length, 'a week selector is present').toBeGreaterThan(0);
-      expect(body.length, `${selector} has a non-empty rule`).toBeGreaterThan(0);
-      expect(body, `${selector} carries no colour literal`).not.toMatch(
-        /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i,
-      );
-      const paint = [...body.matchAll(
-        /(?:^|;)\s*(?:color|background(?:-color)?|border|box-shadow|outline)\s*:\s*([^;]+)/gi,
-      )].map((match) => (match[1] ?? '').trim());
-      for (const value of paint) {
-        if (value === '0' || value === 'none') continue;
-        expect(value, `${selector} paint resolves through a token`).toMatch(/var\(--[\w-]+\)/);
-      }
-    }
-    expect(single.length).toBeGreaterThan(0);
-    expect(single[0]).toMatch(/grid-template-columns:\s*minmax\(0,\s*1fr\)/);
-    expect(wideStart).toBeGreaterThan(-1);
-    expect(wide.length).toBeGreaterThan(0);
-    expect(seven.length).toBeGreaterThan(0);
-    expect(seven[0]).toMatch(/grid-template-columns:\s*repeat\(7,\s*minmax\(0,\s*1fr\)\)/);
-    expect(dayRules.length).toBeGreaterThan(0);
-    expect(dayRules[0]).toMatch(/overflow-wrap:\s*anywhere/);
-    expect(dayRules[0]).toMatch(/touch-action:\s*manipulation/);
+  test('the week is token-only, one column on glass, seven on a wide desk, and touch-safe', () => {
+    const rules = [CAL.wk, CAL.wkDay, CAL.wkHead, CAL.wkList, CAL.wkChip, CAL.wkTime, CAL.wkEmpty];
+    for (const classes of rules) expect(classes).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i);
+    expect(CAL.wk).toContain(' grid-cols-[minmax(0,1fr)]');
+    expect(CAL.wk).toContain('min-[700px]:grid-cols-[repeat(7,minmax(0,1fr))]');
+    expect(CAL.wkDay).toContain('wrap-anywhere');
+    expect(CAL.wkDay).toContain('touch-manipulation');
   });
 });

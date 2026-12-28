@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -10,6 +10,8 @@ import {
 } from '../client/src/App.tsx';
 import type { NavItem } from '../client/src/api.ts';
 import { CHRISTMAS_THEMES, themeBlock, tokenThemes } from './fixtures/christmas-looks.ts';
+import { CAL } from '../client/src/screens/Calendar.tsx';
+import { KEEPER } from '../client/src/screens/CalendarKeeper.tsx';
 
 const ROOT = join(import.meta.dir, '..');
 
@@ -17,12 +19,13 @@ function source(path: string): string {
   return readFileSync(join(ROOT, path), 'utf8');
 }
 
-/** Every rule body for a selector — the narrow lane redeclares some of them. */
-function bodies(css: string, selector: string): string[] {
-  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return [...css.matchAll(new RegExp(`(^|[,{}\\s])${escaped}\\s*\\{([^}]*)\\}`, 'g'))]
-    .map((match) => match[2] ?? '');
+/** The pixel heights a utility list declares (min-h-11 is 44px). */
+function heights(classes: string): number[] {
+  return [...classes.matchAll(/(?:^| )(?:min-h|h|size)-(?:(\d+)|\[(\d+)px\])(?= |$)/g)]
+    .map((match) => (match[1] ? Number(match[1]) * 4 : Number(match[2])));
 }
+
+const SCREENS = ['client/src/screens/Calendar.tsx', 'client/src/screens/CalendarKeeper.tsx'];
 
 /** A phone-sized nav so the six slots are the ones a child actually taps. */
 const NAV: NavItem[] = [
@@ -35,37 +38,19 @@ const NAV: NavItem[] = [
   { href: '/tasks', label: 'Tasks', glyph: '✅', order: 6 },
 ];
 
-/** Everything a finger can land on in The Calendar, and its declared floor. */
-const TARGET_RULES = [
-  '.cal-cell',
-  '.cal-step',
-  '.cal-view',
-  '.cal-today-btn',
-  '.cal-wk-day',
-  '.cal-detail-close',
-  '.cal-keeper-action',
-  '.cal-keeper-link',
-] as const;
+/** Everything a finger can land on in The Calendar. */
+const TARGETS = {
+  cell: CAL.cell, step: CAL.step, view: CAL.view, today: CAL.todayBtn, weekDay: CAL.wkDay,
+  close: CAL.close, keeperAction: KEEPER.action, keeperLink: CAL.keeperLink,
+};
 
 /** Everything a reader reads inside or beside a control. */
-const LABEL_RULES = [
-  '.cal-cell-date',
-  '.cal-chip',
-  '.cal-cell-more',
-  '.cal-weekday',
-  '.cal-wk-head',
-  '.cal-wk-chip',
-  '.cal-wk-time',
-  '.cal-view',
-  '.cal-today-btn',
-  '.cal-legend-label',
-  '.cal-legend-note',
-  '.cal-detail-time',
-  '.cal-detail-where',
-  '.cal-keeper-state',
-  '.cal-keeper-action',
-  '.cal-keeper-link',
-] as const;
+const LABELS = {
+  cellDate: CAL.cellDate, chip: CAL.chip, more: CAL.cellMore, weekday: CAL.weekday, weekHead: CAL.wkHead,
+  weekChip: CAL.wkChip, weekTime: CAL.wkTime, view: CAL.view, today: CAL.todayBtn, legend: CAL.legendLabel,
+  legendNote: CAL.legendNote, detailTime: CAL.detailTime, detailWhere: CAL.detailWhere, state: KEEPER.state,
+  keeperAction: KEEPER.action, keeperLink: CAL.keeperLink,
+};
 
 describe('The Calendar on glass', () => {
   test('the phone bar has four pinned destinations and five rendered slots, none of them the Calendar', () => {
@@ -96,118 +81,59 @@ describe('The Calendar on glass', () => {
     expect(mobileNavigationModel(NAV).sheet.map(({ href }) => href)).toContain('/calendar');
   });
 
-  test('every tappable rule declares at least a 44px box', () => {
-    const css = source('client/src/calendar.css');
-
-    expect(css.length).toBeGreaterThan(0);
-    expect(TARGET_RULES.length).toBeGreaterThan(0);
-    for (const selector of TARGET_RULES) {
-      const rules = bodies(css, selector);
-      expect(rules.length, `${selector} has at least one rule`).toBeGreaterThan(0);
-      const floors = rules.flatMap((body) => [
-        ...(body.match(/min-height\s*:\s*([\d.]+)px/g) ?? []),
-        ...(body.match(/(?<!min-|max-)\bheight\s*:\s*([\d.]+)px/g) ?? []),
-      ]);
-      expect(floors.length, `${selector} declares a height floor`).toBeGreaterThan(0);
-      for (const declaration of floors) {
-        const value = Number(declaration.match(/([\d.]+)px/)![1]);
-        expect(value, `${selector} keeps a 44px floor (${declaration})`).toBeGreaterThanOrEqual(44);
-      }
+  test('every tappable element declares at least a 44px box', () => {
+    for (const [name, classes] of Object.entries(TARGETS)) {
+      const floors = heights(classes);
+      expect(floors.length, `${name} declares a height floor`).toBeGreaterThan(0);
+      for (const value of floors) expect(value, `${name} keeps a 44px floor`).toBeGreaterThanOrEqual(44);
     }
   });
 
   test('every label a control carries keeps an 11px source floor', () => {
-    const css = source('client/src/calendar.css');
-
-    expect(css.length).toBeGreaterThan(0);
-    expect(LABEL_RULES.length).toBeGreaterThan(0);
-    for (const selector of LABEL_RULES) {
-      const rules = bodies(css, selector);
-      expect(rules.length, `${selector} has at least one rule`).toBeGreaterThan(0);
-      const sizes = rules.flatMap((body) => body.match(/font-size\s*:\s*([\d.]+)px/g) ?? []);
-      expect(sizes.length, `${selector} declares a pixel font size`).toBeGreaterThan(0);
-      for (const declaration of sizes) {
-        const value = Number(declaration.match(/([\d.]+)px/)![1]);
-        expect(value, `${selector} stays at or above 11px (${declaration})`).toBeGreaterThanOrEqual(11);
-      }
+    for (const [name, classes] of Object.entries(LABELS)) {
+      const sizes = [...classes.matchAll(/text-\[(\d+)px\]/g)].map((match) => Number(match[1]));
+      expect(sizes.length, `${name} declares a pixel font size`).toBeGreaterThan(0);
+      for (const value of sizes) expect(value, `${name} stays at or above 11px`).toBeGreaterThanOrEqual(11);
     }
   });
 
   test('a chip’s words leave the screen but never the accessibility tree', () => {
-    const css = source('client/src/calendar.css');
-    const chipText = bodies(css, '.cal-chip-text');
-
-    expect(chipText.length).toBeGreaterThan(1);
-    for (const body of chipText) {
-      expect(body.length).toBeGreaterThan(0);
-      expect(body, 'the chip text is clipped, never display:none').not.toMatch(/display\s*:\s*none/i);
-      expect(body, 'the chip text is never visibility:hidden').not.toMatch(/visibility\s*:\s*hidden/i);
-    }
+    const classes = CAL.chipText.split(' ');
+    expect(classes).not.toContain('hidden');
+    expect(classes).not.toContain('invisible');
     // Clipped below the text breakpoint; printed above it.
-    expect(chipText[0]).toMatch(/clip-path\s*:\s*inset\(50%\)/);
-    expect(css).toMatch(/@media \(min-width: 700px\) \{[\s\S]*clip-path:\s*none/);
+    expect(classes).toContain('[clip-path:inset(50%)]');
+    expect(classes).toContain('min-[700px]:[clip-path:none]');
   });
 
   test('seven columns clear 44px on a 320px phone by arithmetic, not by hope', () => {
-    const css = source('client/src/calendar.css');
-    const narrowStart = css.indexOf('@media (max-width: 430px) {');
-    const narrowEnd = css.indexOf('\n}', narrowStart);
-    const narrow = css.slice(narrowStart, narrowEnd);
-
-    expect(narrowStart).toBeGreaterThanOrEqual(0);
-    expect(narrow.length).toBeGreaterThan(0);
     // 320 − 8px of rail − 2px of grid border = 310; 310 / 7 = 44.28.
-    expect(narrow).toMatch(/\.cal-stack\s*\{\s*padding:\s*0 var\(--sp-1\);/);
-    expect(source('design/tokens.css')).toMatch(/--sp-1:\s*4px/);
-    expect(bodies(css, '.cal-weekdays,\n.cal-week')[0] ?? bodies(css, '.cal-week')[0])
-      .toMatch(/gap:\s*0/);
-    expect(bodies(css, '.cal-grid')[0]).toMatch(/border:\s*1px solid var\(--line-soft\)/);
-    // The narrow lane is module-scoped: it never reaches outside the Calendar.
-    for (const selector of narrow.match(/^\s{2}\.[\w-]+/gm) ?? []) {
-      expect(selector.trim(), 'the narrow lane only touches Calendar classes')
-        .toMatch(/^\.cal-/);
-    }
+    expect(CAL.stack).toContain('max-[431px]:px-1');
+    expect(CAL.week).toContain('gap-0');
+    expect(CAL.grid).toMatch(/(^| )border border-line-soft( |$)/);
   });
 
   test('the day detail is a sheet on glass and a column at the desk', () => {
-    const css = source('client/src/calendar.css');
-
-    expect(css).toMatch(/@media \(max-width: 1099px\) \{[\s\S]*\.card\.cal-detail\s*\{[\s\S]*position:\s*fixed/);
-    expect(css).toMatch(/@media \(min-width: 1100px\) \{[\s\S]*\.cal-body\[data-open="true"\]/);
+    expect(CAL.detail).toContain('max-[1100px]:fixed!');
+    expect(CAL.bodyOpen).toContain('min-[1100px]:grid-cols-');
     // 100dvh, never a percentage against a min-height ancestor.
-    expect(css).toContain('100dvh');
-    expect(css).not.toMatch(/min-height:\s*100%/);
+    expect(CAL.detail).toContain('100dvh');
     // clip, never hidden — hidden makes a scroll container and kills sticky.
-    expect(css).toContain('overflow-x: clip');
-    expect(css).not.toMatch(/overflow-x:\s*hidden/);
-    expect(css).toMatch(/env\(safe-area-inset-bottom\)/);
+    expect(CAL.gridWrap).toContain('overflow-x-clip');
+    expect(CAL.detail).toContain('env(safe-area-inset-bottom)');
+    for (const path of SCREENS) {
+      expect(source(path)).not.toContain('overflow-x-hidden');
+      expect(source(path)).not.toContain('min-h-full');
+    }
   });
 
-  test('the non-empty style corpus carries no colour literal and no background transition', () => {
-    const requested = ['client/src/calendar.css'];
-    const styles = requested
-      .filter((path) => existsSync(join(ROOT, path)))
-      .map((path) => ({ path, content: source(path) }));
-
-    expect(requested.length).toBeGreaterThan(0);
-    expect(styles).toHaveLength(requested.length);
-    for (const { path, content } of styles) {
-      expect(content.length, `${path} is a non-empty sweep target`).toBeGreaterThan(0);
-      expect(content, `${path} holds no colour literal`).not.toMatch(
-        /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i,
-      );
-      expect(content, `${path} never transitions a background`).not.toMatch(
-        /transition\s*:[^;]*background/i,
-      );
-      expect(content, `${path} never transitions a colour at all`).not.toMatch(
-        /transition\s*:[^;]*colou?r/i,
-      );
-      // --ink-3 measures 3.43:1 on --surface-3 (the days outside the month)
-      // and 3.93:1 on the --surface-2 half of a card gradient. Both are below
-      // the project's floor, so the lightest ink on a card is --ink-2.
-      expect(content, `${path} never reaches for the lightest card ink`).not.toMatch(
-        /var\(--ink-3\)/,
-      );
+  test('the screens carry no colour literal and no colour transition', () => {
+    for (const path of SCREENS) {
+      const content = source(path);
+      expect(content, `${path} holds no colour literal`).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i);
+      expect(content, `${path} never transitions`).not.toMatch(/\btransition(-colors|-all)?\b/);
+      // --ink-3 is below the contrast floor on these surfaces.
+      expect(content, `${path} never reaches for the lightest card ink`).not.toMatch(/text-ink-3|--ink-3\)/);
     }
   });
 
@@ -234,8 +160,10 @@ describe('The Calendar on glass', () => {
         expect(block, `${name} is declared in this theme`).toContain(`${name}:`);
       }
     }
-    // The screen only ever reaches them through var(); no literal escapes.
-    const css = source('client/src/calendar.css');
-    for (const name of names) expect(css).toContain(`var(${name})`);
+    // The screen only reaches them through tokens: a theme utility or var().
+    const screen = source('client/src/screens/Calendar.tsx');
+    for (const name of names) {
+      expect(screen).toMatch(new RegExp(`var\\(${name}\\)|(text|bg|outline)-${name.slice(2)}\\b`));
+    }
   });
 });
