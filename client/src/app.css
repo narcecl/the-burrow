@@ -560,84 +560,6 @@ details[open] > :is(.disclosure, .tk-summary)::after,
   font-size: 12px;
   font-style: italic;
 }
-.fc-ground-actions { padding: 0 16px 12px; }
-.fc-back {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 7px 0;
-  cursor: pointer;
-  background-color: transparent;
-  border: 0;
-  color: var(--on-bg-2);
-  font-family: var(--display);
-  font-size: 11px;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-}
-.fc-back:focus-visible {
-  outline: 2px solid var(--on-accent);
-  outline-offset: 3px;
-}
-.fc-ground-note {
-  margin: 8px 16px;
-  color: var(--on-bg-2);
-  text-align: center;
-}
-.fc-profile-stack {
-  display: grid;
-  gap: 16px;
-  padding: 0 16px 32px;
-}
-.fc-profile-card {
-  color: var(--ink);
-}
-.fc-profile-card h2 {
-  margin: 0 0 13px;
-  color: var(--ink);
-  font-family: var(--display);
-  font-size: 18px;
-  font-weight: 400;
-  letter-spacing: .08em;
-}
-.fc-profile-glyph {
-  display: grid;
-  width: 84px;
-  height: 84px;
-  margin: 0 auto 14px;
-  place-items: center;
-  background-color: var(--surface-3);
-  border: 1px solid var(--line-soft);
-  border-radius: 50%;
-  font-size: 42px;
-}
-.fc-profile-line {
-  margin: -6px 0 12px;
-  color: var(--gold-ink);
-  font-family: var(--display);
-  font-size: 11px;
-  letter-spacing: .2em;
-  text-transform: uppercase;
-}
-.fc-facts { margin: 0; }
-.fc-facts div {
-  display: flex;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 8px 0;
-  border-bottom: 1px dotted var(--line-soft);
-}
-.fc-facts dt { color: var(--ink-2); }
-.fc-facts dd {
-  margin: 0;
-  color: var(--ink);
-  text-align: right;
-}
-.fc-owl-line {
-  margin: 14px 0 0;
-  color: var(--ink-2);
-  font-family: var(--hand);
-  font-size: 18px;
-}
 .fc-prayer-group + .fc-prayer-group {
   margin-top: 16px;
   padding-top: 14px;
@@ -653,33 +575,6 @@ details[open] > :is(.disclosure, .tk-summary)::after,
   text-transform: uppercase;
 }
 .fc-prayer-group li { color: var(--ink); }
-.fc-empty {
-  margin: 0;
-  color: var(--ink-2);
-  padding: var(--sp-2) var(--sp-3);
-  background-color: var(--surface-2);
-  border: 1px dashed var(--line-soft);
-  border-radius: var(--radius-sm);
-}
-.fc-letters { display: grid; gap: 12px; }
-.fc-letter {
-  padding-top: 12px;
-  border-top: 1px solid var(--line-soft);
-}
-.fc-letter:first-child {
-  padding-top: 0;
-  border-top: 0;
-}
-.fc-letter-route {
-  margin-bottom: 7px;
-  color: var(--ink-2);
-  font-family: var(--display);
-  font-size: 11px;
-  letter-spacing: .16em;
-  text-transform: uppercase;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-}
 .fc-letter-body {
   position: relative;
   min-height: 108px;
@@ -691,46 +586,12 @@ details[open] > :is(.disclosure, .tk-summary)::after,
   color: var(--ink);
   font-family: var(--hand);
 }
-.fc-letter-voice {
-  display: block;
-  width: 100%;
-  margin-top: 8px;
-  padding: var(--sp-1);
-  background-color: var(--surface-3);
-  border: 1px solid var(--line-soft);
-  border-radius: 999px;
-  color-scheme: light;
-}
-.fc-letter-voice::-webkit-media-controls-panel { background-color: var(--surface-3); }
 
 /* Owlery letters keep their authored drawing geometry in the original body;
    only preview text and stamps move into readable, unclipped chrome. */
 .fc-letter-art .ow-message,
 .fc-letter-art .ow-positioned-reader-text,
 .fc-letter-art .ow-pressed { visibility: hidden; }
-.fc-letter-copy {
-  padding: 10px 12px;
-  background-color: var(--surface-2);
-  border: 1px solid var(--line-soft);
-  border-radius: var(--radius-sm);
-  color: var(--ink-2);
-  font: 18px/28px var(--hand);
-  overflow-wrap: anywhere;
-}
-.fc-letter-art + .fc-letter-copy { margin-top: var(--sp-2); }
-.fc-letter-copy p { margin: 0; white-space: pre-wrap; }
-.fc-letter-copy p + p { margin-top: var(--sp-2); }
-.fc-letter-stamps { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-2); }
-.fc-letter-stamps span {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border: 2.4px solid var(--gold-ink);
-  border-radius: 50%;
-  color: var(--gold-ink);
-  font-size: 19px;
-}
 
 /* Desk pass (2026-10-31), lane 2c: Family Cards and a person's page. The 5 px
    double gold frame is the family cards' character (D-30) and stays at every
@@ -747,22 +608,10 @@ details[open] > :is(.disclosure, .tk-summary)::after,
 
 /* A-20: a person's card titles take the house card-title role (the Keeper's
    Desk and Training card h2: 19 px display serif, no tracking). */
-.fc-profile-card h2 { font-size: 19px; letter-spacing: normal; }
 
 /* D-19: one letter frame. Every letter (drawing, words, stamps or any mix)
    sits in one bordered sheet; its words and stamps are type inside it, never
    a second box. */
-.fc-letter-preview {
-  display: grid;
-  gap: var(--sp-2);
-  padding: 10px 12px;
-  background-color: var(--surface-2);
-  border: 1px solid var(--line-soft);
-  border-radius: var(--radius-sm);
-}
-.fc-letter-preview .fc-letter-copy { padding: 0; background-color: transparent; border: 0; border-radius: 0; }
-.fc-letter-art + .fc-letter-copy { margin-top: 0; }
-.fc-letter-copy > .fc-letter-stamps:first-child { margin-top: 0; }
 
 @media (min-width: 1100px) {
   /* D-17 (D7): the drawing keeps a letter's shape instead of being squashed
@@ -1112,7 +961,7 @@ svg.perch-owl { width: 26px; height: 26px; color: var(--on-accent); }
   }
   /* The shell's own page blocks that spelled the gutter as 16px read the
      token instead, so they sit on the root's edge too. */
-  .shell > .main :is(.masthead, .fc-ground-actions, .fc-profile-stack, .il-desk) {
+  .shell > .main :is(.masthead, .il-desk) {
     padding-inline: var(--page-gutter);
   }
   /* A page's stack (the house's *-stack wrapper under the root: bread, margins,
@@ -5116,27 +4965,15 @@ header.ad-section-head { display: grid; justify-content: start; gap: var(--sp-1)
   /* ── Family ── */
   /* A-14: the way back is the shared .back: 13 px display type in its quiet
      keyline, as on the decks page. */
-  .fc-back {
-    display: inline-flex;
-    align-items: center;
-    padding: var(--sp-2) var(--sp-3);
-    border: 1px solid var(--on-bg-3);
-    border-radius: var(--radius-sm);
-    font: 13px/1.4 var(--display);
-    letter-spacing: normal;
-    text-transform: none;
-  }
   /* A-17: a card's last fact row draws no rule of its own, so the card's
      border is its only bottom edge. */
-  .fc-facts div:last-child { border-bottom: 0; }
   /* A-18: inside the one letter frame a drawing draws no second keyline or
      paper of its own (its box and its strokes keep their exact geometry). */
-  .fc-letter-preview .fc-letter-art .fc-letter-body { border-color: transparent; background-color: transparent; }
+  .fc-letter-art .fc-letter-body { border-color: transparent; background-color: transparent; }
   /* A-10: a person's sub-labels take the shared label tracking (11 px
      capitals at .26em, the .label role). */
   .fc-prayer-group h3,
-  .fc-prayer-label,
-  .fc-profile-line { letter-spacing: .26em; }
+  .fc-prayer-label { letter-spacing: .26em; }
 
   /* ── the Map's chrome (its floor art, hotspots and markers are untouched) ── */
   /* G01/D-04: the Map's frame takes the page gutter, so its head and floor
