@@ -524,53 +524,12 @@ details[open] > :is(.disclosure, .tk-summary)::after,
 
 /* ---------------- family cards ---------------- */
 
-.fcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: var(--sp-4); padding: 0 var(--page-gutter) var(--sp-4); }
-.fcard {
-  width: 100%; min-width: 0; position: relative; overflow: hidden; padding: var(--card-padding);
-  background-color: var(--surface);
-  background-image: linear-gradient(168deg, var(--surface-2), var(--surface));
-  border: 5px double var(--gold);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-}
-.fcard .portrait {
-  height: 158px; display: grid; place-items: center; position: relative; overflow: hidden;
-  border-radius: var(--radius-sm);
-  background-color: var(--surface-3);
-  border: 1px solid var(--line-soft);
-}
-.fcard .glyph { font-size: 62px; }
-.fcard h3 { font-family: var(--display); font-size: 23px; letter-spacing: .16em; text-transform: uppercase; text-align: center; margin: 16px 0 2px; color: var(--ink); font-weight: 400; }
-.fcard .yr { text-align: center; font-family: var(--display); font-size: 11px; letter-spacing: .26em; text-transform: uppercase; color: var(--gold-ink); margin: 0; }
-.fcard dl { margin: 16px 0 0; font-size: 12.5px; }
-.fcard dl div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px dotted var(--line-soft); }
-.fcard dt { color: var(--ink-2); }
-.fcard dd { margin: 0; color: var(--ink); text-align: right; }
-.fcard .fc-owl-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-1); }
-.fcard .fc-owl-row dt { overflow-wrap: normal; }
-.fcard .fc-owl-row dd { text-align: left; }
 .fc-season .card { margin: 0; }
 .fc-season .grades { margin-top: 0; }
 
 /* Family actions and profiles. Every new selector in this issue is fc-prefixed.
    Cards paint cream and use --ink*; the back/error lines sit on the jewel
    ground and use --on-*. */
-.fc-card-hit { cursor: pointer; }
-.fc-card-hit > :not(.fc-card-link):not(.fc-send) {
-  position: relative;
-  z-index: 0;
-  pointer-events: none;
-}
-.fc-card-link {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  border-radius: var(--radius);
-}
-.fc-card-link:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: -7px;
-}
 .fc-prayers {
   margin-top: 14px;
   padding-top: 12px;
@@ -600,33 +559,6 @@ details[open] > :is(.disclosure, .tk-summary)::after,
   color: var(--ink-2);
   font-size: 12px;
   font-style: italic;
-}
-.fc-send {
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  min-height: 44px;
-  margin-top: 15px;
-  padding: 10px 12px;
-  cursor: pointer;
-  background-color: var(--surface-3);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  color: var(--ink);
-  font-family: var(--display);
-  font-size: 11px;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-}
-.fc-send:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-.fc-waiting {
-  cursor: default;
-  color: var(--ink);
-  line-height: 1.4;
-  opacity: 1;
 }
 .fc-ground-actions { padding: 0 16px 12px; }
 .fc-back {
@@ -809,9 +741,6 @@ details[open] > :is(.disclosure, .tk-summary)::after,
 /* D-15/A-23: a card is a column and its letter button sits on the card's
    foot, so every button in a row shares one line; what is above it keeps its
    natural rhythm and the room left over gathers above the button. */
-.fcard { display: flex; flex-direction: column; }
-.fcard > .fc-send { margin-top: auto; }
-.fcard > :has(+ .fc-send) { margin-bottom: 15px; }
 
 /* D-16/A-24: the Season track has exactly as many columns as options. */
 .fc-season .grades { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
@@ -3595,12 +3524,6 @@ body > .tasks-family-modal > .tasks-overlay {
 .quill-rep { min-height: 48px; }
 .fc-quill-row dt,
 .fc-quill-row dd { color: var(--accent-ink); }
-.fc-owl-row dt,
-.fc-owl-row dd {
-  min-width: 0;
-  color: var(--ink-2);
-  overflow-wrap: anywhere;
-}
 .quill-panel {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

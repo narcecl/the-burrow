@@ -499,20 +499,12 @@ describe('one line on her Family card', () => {
       new URL('../client/src/screens/Family.tsx', import.meta.url),
       'utf8',
     );
-    const cssSource = readFileSync(new URL('../client/src/app.css', import.meta.url), 'utf8');
-    const owlRowStart = cssSource.indexOf('.fc-owl-row dt,');
-    const owlRowEnd = cssSource.indexOf('}', owlRowStart);
 
     expect(familySource.length).toBeGreaterThan(0);
-    expect(cssSource.length).toBeGreaterThan(0);
     expect(familySource.match(/api\.owls\(\)/g) ?? []).toHaveLength(1);
-    expect(familySource.match(/className="fc-owl-row"/g) ?? []).toHaveLength(1);
-    expect(owlRowStart).toBeGreaterThanOrEqual(0);
-    expect(owlRowEnd).toBeGreaterThan(owlRowStart);
-    const owlRowCss = cssSource.slice(owlRowStart, owlRowEnd + 1);
-    expect(owlRowCss.length).toBeGreaterThan(0);
-    expect(owlRowCss).toMatch(/min-width:\s*0/);
-    expect(owlRowCss).toMatch(/overflow-wrap:\s*anywhere/);
+    expect(familySource.match(/\{owlLine\.dd\}/g) ?? []).toHaveLength(1);
+    // Un nombre o estado largo se parte dentro de la tarjeta.
+    expect(familySource).toMatch(/<dd className="[^"]*\bmin-w-0\b[^"]*\bwrap-anywhere\b[^"]*">\{owlLine\.dd\}/);
   });
 });
 
