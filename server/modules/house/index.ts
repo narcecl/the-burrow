@@ -1,5 +1,6 @@
 import type { BurrowModule } from '../../module.ts';
 import * as timerStart from './timer-start.ts';
+import { panelWeather } from './weather.ts';
 
 /**
  * The House: the kitchen wall's timers and weather.
@@ -13,6 +14,10 @@ export const house: BurrowModule = {
   migrations: [],
   routes: [],
   widget: () => undefined,
+  panel: (ctx) => {
+    const weather = panelWeather(ctx.today);
+    return weather ? { weather } : {};
+  },
   panelApi: (ctx) => timerStart.timerStartPanelApi(ctx),
   exportContent: () => [],
 };

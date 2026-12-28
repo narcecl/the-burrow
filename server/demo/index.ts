@@ -5,7 +5,6 @@ import {
   currentHomeAssistant as rawCurrentHomeAssistant,
   sharedHomeAssistant as rawSharedHomeAssistant,
   type HACommandResult,
-  type HAForecastDay,
   type HAState,
   type HASync,
   type HomeAssistantClient,
@@ -873,12 +872,6 @@ class InMemoryDemoHomeAssistant {
     return { body, contentType: `multipart/x-mixed-replace; boundary=${boundary}` };
   }
 
-  async weatherForecasts(
-    _entityId: string,
-  ): Promise<HAForecastDay[]> {
-    return demoWeatherForecastDays();
-  }
-
   async musicPlayers(): Promise<Map<string, string>> {
     const map = new Map<string, string>();
     for (const sonosId of Object.keys(MUSIC_ROOM_NAMES)) {
@@ -1039,21 +1032,6 @@ class InMemoryDemoHomeAssistant {
   async artwork(_entityId: string): Promise<Response> {
     return demoImageResponse(join(DEMO_DIR, 'photo-3.jpg'));
   }
-}
-
-export function demoWeatherForecastDays(
-  at = Date.now(),
-): HAForecastDay[] {
-  const today = dayOf(at, tz());
-  const conditions = ['sunny', 'partlycloudy', 'sunny', 'cloudy', 'sunny'] as const;
-  const highs = [72, 75, 74, 68, 71];
-  const lows = [54, 56, 55, 51, 53];
-  return conditions.map((condition, idx) => ({
-    datetime: `${shiftDay(today, idx)}T12:00:00Z`,
-    condition,
-    temperature: highs[idx]!,
-    templow: lows[idx]!,
-  }));
 }
 
 let sharedDemoHA: InMemoryDemoHomeAssistant | null = null;

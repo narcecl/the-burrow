@@ -84,7 +84,7 @@ function panel(extra: { blocks?: Record<string, unknown>; today?: string } = {})
       calendar: calendar([event('a', 'Lunch out', -150), event('b', "Cora's piano lesson", 60), event('c', 'Delia and Mama swim', 120), event('d', 'Board game evening', 240), event('e', 'Evening walk', 300)],
         { countdowns: [{ id: 'c1', label: 'Lake trip', date: '2026-11-26', days_left: 4, words: '4 days', auto: false }] }),
       grocery: { items: [], dinner: [{ day: DAY, dish: 'Potato soup' }] },
-      map: { weather: { now: { condition: 'partlycloudy', temperature: 61.4, unit: '°F', observed_at: at(-20).toISOString(), stale: false }, forecast: [{ day: DAY, condition: 'partlycloudy', high: 64, low: 45 }], forecast_at: at(-25).toISOString() } },
+      house: { weather: { now: { condition: 'partlycloudy', temperature: 61.4, unit: '°F', observed_at: at(-20).toISOString(), stale: false }, forecast: [{ day: DAY, condition: 'partlycloudy', high: 64, low: 45 }], forecast_at: at(-25).toISOString() } },
       owlery: { flights: [], broadcasts: [], note: NOTE },
       tasks: board,
       pensieve: { status: 'ok', asOf: at(-60).toISOString(), slides: SLIDES, people: PEOPLE, front: { rest: { ...REST_DEFAULT }, live: [] } },

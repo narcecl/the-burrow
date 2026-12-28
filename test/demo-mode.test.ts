@@ -35,6 +35,8 @@ const INTEGRATION_KEYS = [
   'BURROW_MUSIC_ASSISTANT_TOKEN',
   'BURROW_MUSIC_ASSISTANT_ENTRY',
   'BURROW_MUSIC_ASSISTANT_PROVIDER',
+  'BURROW_WEATHER_LAT',
+  'BURROW_WEATHER_LON',
 ] as const;
 
 beforeEach(() => {
@@ -79,9 +81,8 @@ describe('Zero-Key Demo Mode & Sample Data (ISC-14..20)', () => {
         expect(body.blocks).toHaveProperty(id);
         expect(body.blocks[id]).not.toBeNull();
       }
-      expect(body.blocks.map.weather).not.toBeNull();
-      expect(typeof body.blocks.map.weather?.now?.temperature).toBe('number');
-      expect(body.blocks.map.weather?.forecast?.length).toBeGreaterThanOrEqual(5);
+      // No weather coordinates in this process: the House block carries no invented weather.
+      expect(body.blocks.house).toEqual({});
       expect(Array.isArray(body.blocks.map.devices)).toBe(true);
       expect(body.blocks.map.devices.length).toBeGreaterThan(10);
       expect(body.blocks.calendar.events.length).toBeGreaterThan(0);

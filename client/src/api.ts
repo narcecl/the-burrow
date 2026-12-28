@@ -787,7 +787,9 @@ export type MapWeather = {
   /** When the house gave the forecast, or null with none; the wall withholds a forecast held over two hours (ISC-32). */
   forecast_at: string | null;
 };
-export type MapPanelBlock = MapLiveState & { weather?: MapWeather };
+export type MapPanelBlock = MapLiveState;
+/** The kitchen wall's House block: weather from Open-Meteo, absent without coordinates. */
+export type HousePanelBlock = { weather?: MapWeather };
 export type TrainingMeal = 'breakfast' | 'lunch' | 'dinner' | 'snack';
 export type TrainingTrackerSet = {
   id: string;
@@ -3719,6 +3721,7 @@ export const api = {
         tasks?: TasksBoard;
         grocery?: GroceryPanelBlock;
         map?: MapPanelBlock;
+        house?: HousePanelBlock;
         /** null whenever no plan is on the table, or the plan has finished. */
         devotions?: DevotionsPanelBlock | null;
         calendar?: CalendarDayView;

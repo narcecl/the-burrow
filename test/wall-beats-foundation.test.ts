@@ -26,7 +26,7 @@ import * as week from '../server/modules/calendar/week.ts';
 import * as wallWrite from '../server/modules/calendar/write/index.ts';
 import { map } from '../server/modules/map/index.ts';
 import * as timerStart from '../server/modules/house/timer-start.ts';
-import * as weather from '../server/modules/map/weather.ts';
+import * as weather from '../server/modules/house/weather.ts';
 import { pensieve } from '../server/modules/pensieve/index.ts';
 import * as faces from '../server/modules/pensieve/faces.ts';
 import * as front from '../server/modules/pensieve/front.ts';
@@ -246,10 +246,7 @@ describe('the Pensieve and Map seams, while their lanes are off', () => {
   test('each stub is off and answers nothing', async () => {
     // Lane F's motion read is on (release Fb, test/wall-motion-server.test.ts holds it whole) and lane I's timer start/cancel is on (test/wall-touch-timer.test.tsx holds it whole); neither adds a table or answers another route.
     expect([motion.READY, timerStart.READY]).toEqual([true, true]);
-    // Lane D3 is on (beats/weather, joined); with no house client its field is still nothing (test/map-weather.test.ts holds it whole).
-    expect(weather.READY).toBe(true);
     expect([motion.MIGRATIONS]).toEqual([[]]);
-    expect(weather.panelWeather(null as never, undefined, new Date())).toBeUndefined();
     for (const api of [motion.motionPanelApi, timerStart.timerStartPanelApi]) expect(await api(panelCtx('/x'))).toBeNull();
   });
 
@@ -291,9 +288,8 @@ describe('the Pensieve and Map seams, while their lanes are off', () => {
     const blocks = (await (await app.fetch(new Request('http://burrow.local/api/panel'), '192.0.2.42')).json()).blocks;
     expect(Object.keys(blocks.pensieve).sort()).toEqual(['asOf', 'slides', 'status', ...(faces.READY ? ['people'] : []), ...(front.READY ? ['front'] : [])].sort());
     expect(Object.keys(blocks.map).length).toBeGreaterThan(3);
-    // Lane D3 is on, and dormant here: no house client and no BURROW_WEATHER_ENTITY, so the Map block still carries no weather key.
-    expect(weather.READY).toBe(true);
-    expect(Object.keys(blocks.map)).not.toContain('weather');
+    // No coordinates are configured here, so the House block still carries no weather key.
+    expect(Object.keys(blocks.house ?? {})).not.toContain('weather');
     const wall = (path: string, method = 'GET') =>
       app.fetch(new Request(`http://burrow.local/api/panel/m${path}`, { method }), '192.0.2.42').then((res) => res.status);
     if (!timerStart.READY) expect(await wall('/house/timer-start', 'POST')).toBe(404);

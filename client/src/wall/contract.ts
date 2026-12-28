@@ -44,6 +44,7 @@ export const WALL_BLOCK_PLACES: Record<string, readonly WallView[]> = {
   tasks: ['home', 'family'],
   scriptorium: ['home', 'family'],
   map: ['home', 'house'],
+  house: ['home'],
 };
 
 /** Pat, as the page sees her. */

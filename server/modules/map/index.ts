@@ -42,8 +42,6 @@ import {
   reprojectV1MapEntity,
   reprojectV2MapEntity,
 } from './placement-migration.ts';
-import { withLaneFields } from '../../lib/lane-seams.ts';
-import * as weather from './weather.ts';
 import { houseControlRoutes } from './controls.ts';
 import { dinnerControl, dinnerRoute, isDinnerScript } from './dinner.ts';
 import { sonosMembers } from './music.ts';
@@ -1859,13 +1857,7 @@ export const map: BurrowModule = {
 
   panel: (ctx: ViewCtx) => {
     warmHomeAssistant();
-    const client = currentHomeAssistant();
-    // The weather is lane D3's (`weather.ts`); while it is off the block is the house state alone.
-    return withLaneFields(anonymousPanelState(
-      ctx.db,
-      client,
-      ctx.today,
-    ), [['weather', weather, () => weather.panelWeather(ctx.db, client, ctx.today)]]);
+    return anonymousPanelState(ctx.db, currentHomeAssistant(), ctx.today);
   },
 
   panelApi,

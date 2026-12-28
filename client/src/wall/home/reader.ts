@@ -43,7 +43,7 @@ type Blocks = WallPanel['blocks'];
 /**
  * The fields that hold one house day inside blocks that do not (run ISA
  * wall-kit ISC-133): the dinners, counted from the panel's
- * `today`, ride the grocery block, and the weather the Map's. Withholding the
+ * `today`, ride the grocery block, and the weather the House's. Withholding the
  * whole block would blank the grocery count and THE HOUSE, so only the field
  * goes. The weather goes whole: its forecast is counted from `today`, and a
  * reading from another house day is hours old in any case (ISC-32).
@@ -53,7 +53,7 @@ type Blocks = WallPanel['blocks'];
  */
 export const DAY_FIELDS = {
   grocery: ['dinner'],
-  map: ['weather'],
+  house: ['weather'],
 } as const satisfies { [K in keyof Blocks]?: readonly (keyof NonNullable<Blocks[K]>)[] };
 
 /**

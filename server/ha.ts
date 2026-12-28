@@ -196,50 +196,11 @@ function validServiceData(
   return keys.length === 0;
 }
 
-/** A weather entity the forecast read may name. */
-export const HA_WEATHER_ENTITY = /^weather\.[a-z0-9_]+$/;
 /** Home Assistant's fifteen sky conditions (homeassistant/components/weather/const.py, ATTR_CONDITION_*). */
 export const HA_WEATHER_CONDITIONS = [
   'clear-night', 'cloudy', 'exceptional', 'fog', 'hail', 'lightning', 'lightning-rainy', 'partlycloudy',
   'pouring', 'rainy', 'snowy', 'snowy-rainy', 'sunny', 'windy', 'windy-variant',
 ] as const;
-export type HAWeatherCondition = (typeof HA_WEATHER_CONDITIONS)[number];
-export const isWeatherCondition = (value: unknown): value is HAWeatherCondition =>
-  typeof value === 'string' && (HA_WEATHER_CONDITIONS as readonly string[]).includes(value);
-/** One day of a daily forecast, as checked: `temperature` is the high and `templow` the low, in the entity's unit. */
-export type HAForecastDay = { datetime: string; condition: HAWeatherCondition | null; temperature: number | null; templow: number | null };
-/** The most days one answer may carry; a daily forecast is a week or ten days. */
-export const HA_FORECAST_MAX_DAYS = 16;
-
-const finiteOrNull = (value: unknown): number | null => typeof value === 'number' && Number.isFinite(value) && Math.abs(value) < 200 ? value : null;
-
-/**
- * `{ changed_states, service_response: { <entity>: { forecast: [...] } } }`
- * from `weather.get_forecasts?return_response`, narrowed to the four fields the
- * wall reads; null for anything else. A day without a readable time is
- * dropped, an unknown sky becomes null, and a number out of range is null.
- */
-export function forecastDays(entityId: string, answer: unknown): HAForecastDay[] | null {
-  if (!answer || typeof answer !== 'object' || Array.isArray(answer)) return null;
-  const response = (answer as { service_response?: unknown }).service_response;
-  if (!response || typeof response !== 'object' || Array.isArray(response)) return null;
-  const entry = (response as Record<string, unknown>)[entityId];
-  const list = entry && typeof entry === 'object' && !Array.isArray(entry) ? (entry as { forecast?: unknown }).forecast : undefined;
-  if (!Array.isArray(list)) return null;
-  const days: HAForecastDay[] = [];
-  for (const item of list.slice(0, HA_FORECAST_MAX_DAYS)) {
-    if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
-    const { datetime, condition, temperature, templow } = item as Record<string, unknown>;
-    if (typeof datetime !== 'string' || datetime.length > 40 || !Number.isFinite(Date.parse(datetime))) continue;
-    days.push({
-      datetime: new Date(datetime).toISOString(),
-      condition: isWeatherCondition(condition) ? condition : null,
-      temperature: finiteOrNull(temperature),
-      templow: finiteOrNull(templow),
-    });
-  }
-  return days;
-}
 
 export class MusicServiceError extends Error {
   constructor(readonly status: number) { super('Speaker did not accept the music command.'); }
@@ -638,28 +599,6 @@ export class HomeAssistantClient {
     });
     if (!response.ok) throw new Error('Speaker queue unavailable');
     return JSON.parse(new TextDecoder().decode(await boundedHABytes(response, 1_048_576)));
-  }
-
-  /**
-   * The days ahead from one weather entity: the wall's forecast (run ISA
-   * wall-kit ISC-105, named to Alex 2026-11-22 as
-   * `weather.get_forecasts`). A door of its own, as `sonosQueue` is, and never
-   * an entry in ALLOWED_SERVICES: only a `weather.<slug>` entity, only the
-   * `daily` forecast, a body of exactly those two keys, and `return_response`,
-   * which Home Assistant requires for a call that only returns data (without it
-   * the call is a 400). Its answer is checked before anyone reads it
-   * (`forecastDays`). A read: nothing in the house changes.
-   */
-  async weatherForecasts(entityId: string, signal?: AbortSignal): Promise<HAForecastDay[]> {
-    if (!HA_WEATHER_ENTITY.test(entityId)) throw new Error('Invalid weather entity');
-    const response = await this.request('/api/services/weather/get_forecasts?return_response', {
-      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ entity_id: entityId, type: 'daily' }),
-      signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(5_000)]) : AbortSignal.timeout(5_000),
-    });
-    if (!response.ok) throw new Error('Weather forecast unavailable');
-    const days = forecastDays(entityId, JSON.parse(new TextDecoder().decode(await boundedHABytes(response, 262_144))));
-    if (!days) throw new Error('Weather forecast was malformed');
-    return days;
   }
 
   async timerIntent(body: TimerIntent, signal?: AbortSignal): Promise<unknown> {
