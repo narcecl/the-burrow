@@ -12,7 +12,7 @@ import type { IconName } from './icons.tsx';
  */
 export const NAV_GROUPS: readonly { id: string; title: string | null; hrefs: readonly string[] }[] = [
   { id: 'today', title: null, hrefs: ['/'] },
-  { id: 'house', title: 'La casa', hrefs: ['/calendar', '/music', '/tasks', '/grocery', '/wall-settings'] },
+  { id: 'house', title: 'La casa', hrefs: ['/calendar', '/music', '/tasks', '/grocery', '/wall-settings', '/panel'] },
   { id: 'together', title: 'Juntos', hrefs: ['/owlery', '/pensieve', '/family'] },
 ];
 
@@ -45,6 +45,7 @@ const NAV_ICON: Record<string, IconName> = {
   '/': 'home',
   '/calendar': 'cal',
   '/wall-settings': 'tv',
+  '/panel': 'arrow',
   '/music': 'music',
   '/tasks': 'broom',
   '/grocery': 'basket',

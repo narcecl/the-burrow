@@ -55,7 +55,11 @@ export function navigation(
       .map((m) => m.nav!),
     ...(viewer?.family === false
       ? []
-      : [{ label: 'Familia', glyph: '🃏', href: '/family', order: 90 }]),
+      : [
+          // The wall is not a module page: the client leaves the app to open it.
+          { label: 'Abrir pantalla de cocina', glyph: '📺', href: '/panel', order: 80 },
+          { label: 'Familia', glyph: '🃏', href: '/family', order: 90 },
+        ]),
     ...(viewer?.admin
       ? [
           { label: 'La pared de la cocina', glyph: '🖼', href: '/wall-settings', order: 79, adminOnly: true },

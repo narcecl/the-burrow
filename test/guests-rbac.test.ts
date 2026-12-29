@@ -17,6 +17,7 @@ const MEMBER_NAV = [
   { label: 'Tareas', glyph: '✅', href: '/tasks', order: 72 },
   { label: 'Compras', glyph: '🧺', href: '/grocery', order: 74 },
   { label: 'El Pensadero', glyph: '🌀', href: '/pensieve', order: 77 },
+  { label: 'Abrir pantalla de cocina', glyph: '📺', href: '/panel', order: 80 },
   { label: 'Familia', glyph: '🃏', href: '/family', order: 90 },
 ];
 

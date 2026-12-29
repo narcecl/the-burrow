@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { MobileNavigation, SideGroup, mobileNavigationModel, navHrefIsActive } from '../client/src/App.tsx';
+import { MobileNavigation, SideGroup, doorwayNeedsHardNavigation, mobileNavigationModel, navHrefIsActive } from '../client/src/App.tsx';
 import type { NavItem } from '../client/src/api.ts';
 import {
   BAR_LABELS,
@@ -35,7 +35,7 @@ describe('ISC-18 the desk sidebar, grouped', () => {
     const { groups, keeper } = groupNavigation(ADMIN_NAV);
     expect(groups.map((group) => group.title)).toEqual([null, 'La casa', 'Juntos']);
     expect(groups[0]!.items.map(navLabel)).toEqual(['Hoy']);
-    expect(groups[1]!.items.map(({ href }) => href)).toEqual(['/calendar', '/music', '/tasks', '/grocery', '/wall-settings']);
+    expect(groups[1]!.items.map(({ href }) => href)).toEqual(['/calendar', '/music', '/tasks', '/grocery', '/wall-settings', '/panel']);
     expect(groups[2]!.items.map(({ href }) => href)).toEqual(['/owlery', '/pensieve', '/family']);
     expect(keeper?.href).toBe(KEEPER_HREF);
     expect(groups.flatMap((group) => group.items).some(({ href }) => href === KEEPER_HREF)).toBe(false);
@@ -49,6 +49,15 @@ describe('ISC-18 the desk sidebar, grouped', () => {
     expect(navIcon('/wall-settings')).toBe('tv');
     expect(navHrefIsActive('/wall-settings', '/wall-settings')).toBe(true);
     expect(navHrefIsActive('/wall-settings', '/wall-settings/asks')).toBe(true);
+  });
+
+  test('the kitchen wall has a door for the family, not for guests, and leaves the app to open', () => {
+    for (const nav of [ADMIN_NAV, MEMBER_NAV]) {
+      expect(nav.find(({ href }) => href === '/panel')?.label).toBe('Abrir pantalla de cocina');
+    }
+    expect(navigation(MODULES, { family: false }).some(({ href }) => href === '/panel')).toBe(false);
+    expect(navIcon('/panel')).toBe('arrow');
+    expect(doorwayNeedsHardNavigation('/panel')).toBe(true);
   });
 
   test('an empty group is dropped rather than drawn as a bare heading', () => {
