@@ -110,7 +110,7 @@ The Burrow stores all durable data in a single local SQLite file (`var/burrow.sq
 
 ```bash
 bun start                        # Start the server on http://0.0.0.0:7780
-bun run dev                      # Start with hot reload
+bun run dev                      # Development: open http://localhost:5173 (no build needed)
 bun run build                    # Build the React client (client/dist)
 bun run seed                     # Seed initial database from data/family.local.json or data/family.json
 bun run reset-family --yes       # Checkpoint WAL, archive var/burrow.sqlite, and reseed cleanly

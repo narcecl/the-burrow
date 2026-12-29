@@ -4,7 +4,7 @@
   "type": "module",
   "description": "The Burrow — an open-source family portal and wall dashboard",
   "scripts": {
-    "dev": "bun --hot server/index.ts",
+    "dev": "bun tools/dev.ts",
     "start": "bun server/index.ts",
     "build": "bunx --bun vite build",
     "seed": "bun server/seed.ts",
